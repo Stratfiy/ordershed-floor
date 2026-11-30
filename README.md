@@ -15,6 +15,7 @@ A product of NAutomation Labs Private Limited.
 ## Run locally
 ```
 ./scripts/fetch_oca.sh      # pull pinned OCA modules into third_party/
+pip install -r requirements-oca.txt   # Python packages the OCA modules need
 docker compose up -d        # Odoo 19 CE + Postgres on http://localhost:8069
 ```
 
