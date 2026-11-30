@@ -1,6 +1,6 @@
 # Module and feature checklist
 
-Base: **Odoo 19 Community** + OCA modules (19.0 branches) + our add-ons. Upgrade to 20 once OCA ports land (checked 1 Dec 2026: OCA 20.0 lacks quality, reconciliation, barcode, helpdesk, sign, contracts). Module names below were checked against OCA 19.0 branches the same day.
+Base: **Odoo 20 Community** + OCA modules + our add-ons. OCA modules come from OCA's 20.0 releases where they exist (`third_party20/`) and from our own ports of 19.0 otherwise (`oca20/`, see docs/PORTING_20.md). Status checked 1 Dec 2026.
 
 Tags: **CE** = Odoo Community · **OCA** = free community module (repo/module) · **Build** = our add-on.
 Sides: **B** = buyer portal · **H** = our side (Hub) · **S** = supplier side (Floor).
@@ -81,8 +81,10 @@ Tick an item only when it is built **and** tested on a real or sample database.
 ### 3.8 Accounting and compliance
 - [ ] GST invoicing, credit notes, payments — CE `l10n_in`
 - [ ] E-invoice, e-way bill — CE `l10n_in_edi`, `l10n_in_edi_ewaybill` (verify on 19 CE)
-- [ ] Bank reconciliation — OCA `account-reconcile/account_reconcile_oca`
-- [ ] P&L, balance sheet, ledgers, aging, tax balance — OCA `account_financial_report`, `account_tax_balance`, `mis_builder`
+- [ ] Bank reconciliation — OCA `account-reconcile/account_reconcile_oca` (ported to 20)
+- [ ] P&L, balance sheet — OCA `mis_builder` (OCA 20.0); tax balance — `account_tax_balance` (OCA 20.0)
+- [ ] Ledgers, trial balance, aging — OCA `account_financial_report` (**not yet ported**: Odoo 20 removed account groups)
+- [ ] Import Bill of Entry, customs duty in stock cost — CE `l10n_in_boe` (new in 20)
 - [ ] Tally export / sync — Build `floor_tally_sync`
 
 ### 3.9 Export documents

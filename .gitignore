@@ -2,3 +2,4 @@ third_party/
 *.pyc
 __pycache__/
 .env
+third_party20/

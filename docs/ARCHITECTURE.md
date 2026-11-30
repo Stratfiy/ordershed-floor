@@ -1,6 +1,6 @@
 # Architecture
 
-OrderShed is one product with three sides, all built on Odoo 19 Community plus our own add-ons.
+OrderShed is one product with three sides, all built on Odoo 20 Community plus our own add-ons.
 
 | Side | Who uses it | Where it lives | What it does |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Buyer ──> OrderShed portal (Hub DB) ──> OrderShed team (Hub backend)
 - **Data separation:** each shop has its own database. The Hub only sees data on OrderShed jobs, never the shop's own customers or prices (opt-in only).
 - **Buyers never see shop identity**; shops never see buyer identity unless needed for compliance.
 - **Pricing logic stays in the Hub** (internal); shops only see the offer price.
-- **One codebase:** Hub and Floor are the same Odoo 19 Community + add-ons, installed with different module sets.
+- **One codebase:** Hub and Floor are the same Odoo 20 Community + add-ons, installed with different module sets.
 
 ## Modules by side
 
@@ -55,4 +55,4 @@ WhatsApp and voice updates come from Decibyl, integrated through `ordershed_conn
 ## Open decisions
 
 - **Where the Hub runs.** Odoo Online does not allow custom modules, so the Hub cannot live on the current `nautomation-labs-work.odoo.com` database. Options: (a) Hub on self-hosted Community alongside Floor, with the Enterprise database kept for company accounting only; (b) move the Enterprise database to Odoo.sh and install the Hub modules there.
-- **Odoo version (decided).** Start on Odoo 19 Community: OCA's 19.0 branches have the quality, accounting, barcode, helpdesk, sign and contract modules; 20.0 does not yet. Upgrade to 20 when those ports land. Note the company's own Enterprise database is on 20; Hub ⇄ that database sync goes through the API, so versions can differ.
+- **Odoo version (decided).** Odoo 20 Community. OCA had released few modules for 20.0, so we port the ones we need from 19.0 ourselves (`oca20/`, docs/PORTING_20.md). 20 Community adds India Bill of Entry (`l10n_in_boe`), offline mode and the MRP improvements.
