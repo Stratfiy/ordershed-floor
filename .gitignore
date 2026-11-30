@@ -1,0 +1,4 @@
+third_party/
+*.pyc
+__pycache__/
+.env
