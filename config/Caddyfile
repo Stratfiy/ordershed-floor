@@ -15,6 +15,9 @@
 		X-Content-Type-Options "nosniff"
 		-Server
 	}
+	# databases are created and removed from the server, never from a browser
+	@dbmanager path /web/database /web/database/*
+	respond @dbmanager 404
 	@websocket path /websocket*
 	reverse_proxy @websocket odoo:8072
 	reverse_proxy odoo:8069 {
