@@ -3,3 +3,4 @@ third_party/
 __pycache__/
 .env
 third_party20/
+config/odoo.server.conf

@@ -1,0 +1,22 @@
+# Added on a server: HTTPS in front, nothing else reachable from outside.
+services:
+  odoo:
+    ports: !reset []
+    volumes:
+      - ./config/odoo.server.conf:/etc/odoo/odoo.conf:ro
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [odoo]
+    ports: ["80:80", "443:443"]
+    environment:
+      ROOT_HOST: ${ROOT_HOST}
+      DEFAULT_HOST: ${DEFAULT_HOST}
+      FLOOR_HOSTS: ${FLOOR_HOSTS}
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  caddy-data:
+  caddy-config:

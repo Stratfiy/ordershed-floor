@@ -1,0 +1,25 @@
+# HTTPS for Floor. Certificates are issued and renewed automatically.
+# ROOT_HOST     the product address, e.g. floor.ordershed.com
+# DEFAULT_HOST  where the product address sends people for now
+# FLOOR_HOSTS   every factory address, comma separated: one database each
+{$ROOT_HOST} {
+	redir https://{$DEFAULT_HOST}{uri}
+}
+
+{$FLOOR_HOSTS} {
+	encode zstd gzip
+	header {
+		# a business system is not for search engines
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	@websocket path /websocket*
+	reverse_proxy @websocket odoo:8072
+	reverse_proxy odoo:8069 {
+		transport http {
+			read_timeout 1200s
+		}
+	}
+}

@@ -1,25 +1,50 @@
+# One setup for every place Floor runs.
+#   Laptop:  docker compose up -d                      -> http://localhost:8069
+#   Server:  docker compose -f docker-compose.yml -f docker-compose.server.yml up -d
+# Settings come from .env (see .env.example); nothing secret is in this file.
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: odoo
       POSTGRES_PASSWORD: ${DB_PASSWORD:-odoo-local-only}
       POSTGRES_DB: postgres
     volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
   odoo:
-    image: odoo:20.0
-    depends_on: [db]
-    ports: ["8069:8069"]
+    build: .
+    image: ordershed-floor:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["${ODOO_PORT:-8069}:8069"]
     environment:
       HOST: db
       USER: odoo
       PASSWORD: ${DB_PASSWORD:-odoo-local-only}
+      FLOOR_DEMO_PASSWORD: ${FLOOR_DEMO_PASSWORD:-floor-demo}
+    command:
+      - odoo
+      - --db-filter=${DB_FILTER:-.*}
+      - --workers=${WORKERS:-0}
+      - --max-cron-threads=${CRON_THREADS:-1}
+      - --limit-time-cpu=600
+      - --limit-time-real=1200
+      - --limit-memory-soft=1610612736
+      - --limit-memory-hard=2684354560
     volumes:
       - odoo-data:/var/lib/odoo
-      - ./addons:/mnt/extra-addons
-      - ./third_party20:/mnt/third-party
-      - ./oca20:/mnt/oca20
-      - ./config/odoo.conf:/etc/odoo/odoo.conf
+      - ./addons:/mnt/extra-addons:ro
+      - ./third_party20:/mnt/third-party:ro
+      - ./oca20:/mnt/oca20:ro
+      - ./scripts:/mnt/scripts:ro
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
 volumes:
   db-data:
   odoo-data:

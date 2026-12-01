@@ -16,9 +16,24 @@ A product of NAutomation Labs Private Limited.
 ## Run locally
 ```
 ./scripts/fetch_oca20.sh    # OCA modules already released for 20.0 -> third_party20/
-pip install -r requirements-oca.txt   # Python packages the OCA modules need
-docker compose up -d        # Odoo 20 CE + Postgres on http://localhost:8069
+docker compose up -d --build        # Odoo 20 CE + Postgres on http://localhost:8069
+./scripts/demo_build.sh docker shop demo_shop.py      # optional: the machine-shop demo
 ```
+
+## Run on a server
+
+The same setup, with HTTPS in front. One database per address: `shop.floor.ordershed.com` opens the database `shop`.
+
+```
+git clone https://github.com/Stratfiy/ordershed-floor /opt/floor && cd /opt/floor
+scripts/server_setup.sh floor.ordershed.com shop.floor.ordershed.com,box.floor.ordershed.com <backup bucket> /floor
+scripts/demo_reset.sh       # builds the demo databases
+```
+
+- `scripts/server_setup.sh` writes `.env` with generated passwords (never in git), starts everything and schedules the nightly jobs.
+- `scripts/server_deploy.sh` brings the server up to date with the repo.
+- `scripts/backup.sh` (nightly) copies every factory database and its files to S3; `scripts/restore.sh` brings one back under a new name. Demo databases are not backed up: `scripts/demo_reset.sh` rebuilds them every night.
+- A new factory = a new database, its address added to `FLOOR_HOSTS` in `.env`, and a DNS record.
 
 ## Layout
 ```

@@ -5,6 +5,11 @@ from datetime import timedelta
 
 from odoo import Command, fields
 
+import os
+
+# local demos use "floor-demo"; a server sets its own in .env
+DEMO_PASSWORD = os.environ.get("FLOOR_DEMO_PASSWORD") or "floor-demo"
+
 company = env.company
 owner = env.ref("base.user_admin")
 company.write({"floor_approval_owner_id": owner.id})
@@ -18,7 +23,7 @@ def demo_user(name, login, groups):
             {
                 "name": name,
                 "login": login,
-                "password": "floor-demo",  # local demo only
+                "password": DEMO_PASSWORD,  # local demo only
                 "tour_enabled": False,
                 "notification_type": "inbox",  # the demo has no mail server
                 "group_ids": [Command.link(env.ref(g).id) for g in groups],

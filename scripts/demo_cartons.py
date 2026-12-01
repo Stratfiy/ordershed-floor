@@ -4,6 +4,11 @@ from datetime import date, timedelta
 
 from odoo import Command
 
+import os
+
+# local demos use "floor-demo"; a server sets its own in .env
+DEMO_PASSWORD = os.environ.get("FLOOR_DEMO_PASSWORD") or "floor-demo"
+
 today = date.today()
 company = env.company
 IN, TN = env.ref("base.in"), env.ref("base.state_in_tn")
@@ -25,7 +30,7 @@ if gst:
     company.account_sale_tax_id = gst
 
 admin = env.ref("base.user_admin")
-admin.write({"name": "Plant Head", "password": "floor-demo", "tour_enabled": False})
+admin.write({"name": "Plant Head", "password": DEMO_PASSWORD, "tour_enabled": False})
 admin.group_ids = [Command.link(env.ref(x).id) for x in (
     "mrp.group_mrp_routings", "mrp.group_mrp_manager", "stock.group_stock_manager",
     "sales_team.group_sale_manager", "account.group_account_manager",
