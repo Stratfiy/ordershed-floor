@@ -6,7 +6,7 @@
                 type="button"
                 class="btn btn-primary o_sign_oca_button_sign"
                 accesskey="s"
-                t-if="to_sign"
+                t-if="this.to_sign"
             >
                 Sign
             </button>

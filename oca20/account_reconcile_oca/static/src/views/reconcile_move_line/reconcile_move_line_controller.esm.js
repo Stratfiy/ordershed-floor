@@ -1,6 +1,8 @@
+import {useProps} from "@odoo/owl";
 import {ListController} from "@web/views/list/list_controller";
 
 export class ReconcileMoveLineController extends ListController {
+    props = useProps();  // Owl 3: props are declared with useProps
     async openRecord(record) {
         // Selecting a counterpart updates the parent record, which re-renders
         // the whole reconcile form and reloads this list. Keep the scroll
@@ -41,8 +43,3 @@ export class ReconcileMoveLineController extends ListController {
 }
 
 ReconcileMoveLineController.template = `account_reconcile_oca.ReconcileMoveLineController`;
-ReconcileMoveLineController.props = {
-    ...ListController.props,
-    parentRecord: {type: Object, optional: true},
-    parentField: {type: String, optional: true},
-};

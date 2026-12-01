@@ -1,8 +1,8 @@
 import {FetchRecordError} from "@web/model/relational_model/errors";
+import { useRef } from "@web/owl2/utils";
 import {FormController} from "@web/views/form/form_controller";
 import {useService} from "@web/core/utils/hooks";
 import {useViewButtons} from "@web/views/view_button/view_button_hook";
-const {useRef} = owl;
 
 export class ReconcileFormController extends FormController {
     setup() {

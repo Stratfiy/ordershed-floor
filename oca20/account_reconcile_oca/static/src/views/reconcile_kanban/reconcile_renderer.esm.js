@@ -1,12 +1,16 @@
+import {t, useProps} from "@odoo/owl";
+import {kanbanRendererProps} from "@web/views/kanban/kanban_renderer";
+
 import {KanbanRenderer} from "@web/views/kanban/kanban_renderer";
 import {ReconcileKanbanRecord} from "./reconcile_kanban_record.esm.js";
 import {formatMonetary} from "@web/views/fields/formatters";
 import {useService} from "@web/core/utils/hooks";
 
 export class ReconcileRenderer extends KanbanRenderer {
+    props = useProps({...kanbanRendererProps, selectedRecordId: t.any().optional()});  // Owl 3: props are declared with useProps
     setup() {
         super.setup();
-        this.action = useService("action");
+        this.action = useService("action")  // no action plugin in this Odoo 20 build;
         this.orm = useService("orm");
     }
     getAggregates() {
@@ -59,4 +63,3 @@ ReconcileRenderer.components = {
     KanbanRecord: ReconcileKanbanRecord,
 };
 ReconcileRenderer.template = "account_reconcile_oca.ReconcileRenderer";
-ReconcileRenderer.props = [...KanbanRenderer.props, "selectedRecordId?"];

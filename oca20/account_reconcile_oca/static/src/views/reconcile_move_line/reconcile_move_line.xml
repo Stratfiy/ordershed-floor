@@ -5,12 +5,12 @@
         t-inherit="web.ListView"
         t-inherit-mode="primary"
     >
-        <xpath expr="//t[@list='model.root']" position="attributes">
-            <attribute name="parentRecord">props.parentRecord</attribute>
-            <attribute name="parentField">props.parentField</attribute>
+        <xpath expr="//t[@list='this.model.root']" position="attributes">
+            <attribute name="parentRecord">this.props.parentRecord</attribute>
+            <attribute name="parentField">this.props.parentField</attribute>
         </xpath>
     </t>
     <t t-name="reconcile_move_line.ListView.Buttons">
-        <button class="btn btn-primary" t-on-click="clickAddAll">Add all</button>
+        <button class="btn btn-primary" t-on-click="this.clickAddAll">Add all</button>
     </t>
 </templates>

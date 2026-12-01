@@ -1,6 +1,7 @@
-import {Component, onMounted, onWillStart, useState, useSubEnv} from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy } from "@odoo/owl";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {DateTimeInput} from "@web/core/datetime/datetime_input";
+import { useSubEnv } from "@web/owl2/utils";
 import {SearchBar} from "@web/search/search_bar/search_bar";
 import {SearchModel} from "@web/search/search_model";
 import {parseDate} from "@web/core/l10n/dates";
@@ -12,11 +13,11 @@ export class MisReportWidget extends Component {
     setup() {
         super.setup();
         this.orm = useService("orm");
-        this.action = useService("action");
+        this.action = useService("action")  // no action plugin in this Odoo 20 build;
         this.view = useService("view");
         this.dialog = useService("dialog");
         this.JSON = JSON;
-        this.state = useState({
+        this.state = proxy({
             mis_report_data: {header: [], body: [], notes: {}},
             pivot_date: null,
             can_edit_annotation: false,

@@ -7,7 +7,7 @@ Usage:
 Steps per module:
   1. copy from third_party/src/<repo>/<module> (19.0) to oca20/<module>
   2. bump manifest version 19.0.x -> 20.0.x
-  3. run Odoo's own `upgrade_code --from 19.0` (ir.access, owl3, etc.)
+  3. run Odoo's own upgrade_code scripts one by one (19.x, 20.x, owl3-migration)
   4. restore licence/copyright header comments the upgrade drops from XML
   5. replace t-esc with t-out in views (forbidden in Odoo 20 arch)
 Afterwards: install, run the module's tests, and fix what remains by hand
@@ -56,6 +56,7 @@ def main():
     # step deletes a file that a later step still tries to read
     scripts = sorted(p.stem for p in (Path(a.odoo) / "odoo" / "upgrade_code").glob("*.py")
                      if re.match(r"(19|20)\.\d+-", p.name))
+    scripts.append("owl3-migration")  # Owl 2 -> Owl 3 (JS + templates); review the result
     for name in scripts:
         r = subprocess.run([a.python, "odoo-bin", "upgrade_code", "--script", name,
                             "--addons-path", f"{DST},{ROOT / 'third_party20' / 'all'}"],

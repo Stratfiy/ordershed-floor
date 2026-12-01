@@ -3,7 +3,7 @@
 import {FormController} from "@web/views/form/form_controller";
 import {ListController} from "@web/views/list/list_controller";
 import {_t} from "@web/core/l10n/translation";
-import {onWillStart} from "@odoo/owl";
+import { onWillStart } from "@odoo/owl";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
@@ -14,7 +14,7 @@ export function patchControllerSignOca() {
             super.setup(...arguments);
             this.user = user;
             this.orm = useService("orm");
-            this.action = useService("action");
+            this.action = useService("action")  // no action plugin in this Odoo 20 build;
             this.showSignOcaTemplateGenerateMulti = false;
             onWillStart(async () => {
                 return Promise.all([this._showSignOcaTemplateGenerateMulti()]);

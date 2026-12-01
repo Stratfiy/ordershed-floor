@@ -1,45 +1,14 @@
 /* Copyright 2025 Kencove - Mohamed Alkobrosli
    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
-odoo.define("sign_oca.sign_tour", function (require) {
-    var tour = require("web_tour.tour");
+// Odoo 20 port: tours are registered in the "web_tour.tours" registry.
+import {registry} from "@web/core/registry";
 
-    var steps = [
-        {
-            trigger: "a:contains('Your Documents to be Signed')",
-        },
-    ];
-
-    tour.register(
-        "test_sign_tour",
-        {
-            url: "/my",
-            test: true,
-        },
-        steps
-    );
-    return {
-        steps: steps,
-    };
+registry.category("web_tour.tours").add("test_sign_tour", {
+    url: "/my",
+    steps: () => [{trigger: "a:contains('Signature Requests')", run: "click"}],
 });
 
-odoo.define("sign_oca.sign_doc_tour", function (require) {
-    var tour = require("web_tour.tour");
-
-    var steps = [
-        {
-            trigger: "td a",
-        },
-    ];
-
-    tour.register(
-        "test_sign_doc_tour",
-        {
-            url: "/my/sign_requests",
-            test: true,
-        },
-        steps
-    );
-    return {
-        steps: steps,
-    };
+registry.category("web_tour.tours").add("test_sign_doc_tour", {
+    url: "/my/sign_requests",
+    steps: () => [{trigger: "td a", run: "click"}],
 });

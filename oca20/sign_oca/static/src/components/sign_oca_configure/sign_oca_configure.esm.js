@@ -1,3 +1,4 @@
+import {useProps} from "@odoo/owl";
 /** @odoo-module **/
 
 import {ControlPanel} from "@web/search/control_panel/control_panel";
@@ -8,6 +9,7 @@ import {_t} from "@web/core/l10n/translation";
 import {registry} from "@web/core/registry";
 import {renderToString} from "@web/core/utils/render";
 export default class SignOcaConfigure extends SignOcaPdfCommon {
+    props = useProps();  // Owl 3: props are declared with useProps
     setup() {
         this.res_id =
             this.props.action.params.res_id || this.props.action.context.active_id;
@@ -316,9 +318,4 @@ export default class SignOcaConfigure extends SignOcaPdfCommon {
 }
 SignOcaConfigure.template = "sign_oca.SignOcaConfigure";
 SignOcaConfigure.components = {...SignOcaPdfCommon.components, ControlPanel};
-SignOcaConfigure.props = [];
-SignOcaConfigure.props = {
-    action: Object,
-    "*": {optional: true},
-};
 registry.category("actions").add("sign_oca_configure", SignOcaConfigure);

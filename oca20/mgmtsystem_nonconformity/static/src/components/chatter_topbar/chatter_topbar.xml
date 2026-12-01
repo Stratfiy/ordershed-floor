@@ -9,9 +9,9 @@
             <button
                 class="o_ChatterTopbar_button o_ChatterTopbar_buttonNonConformities btn btn-link"
                 type="button"
-                t-att-disabled="!state.thread.isTemporary and !state.thread.hasWriteAccess"
-                t-on-click="onClickShowNonConformities"
-                t-if="state.thread.non_conformity_count !== undefined"
+                t-att-disabled="!this.state.thread.isTemporary and !this.state.thread.hasWriteAccess"
+                t-on-click="this.onClickShowNonConformities"
+                t-if="this.state.thread.non_conformity_count !== undefined"
             >
                 <i
                     class="oi oi-lg me-1" data-icon="warning"
@@ -20,7 +20,7 @@
                 />
                 <sup
                     class="o_ChatterTopbar_buttonCount o_ChatterTopbar_buttonNonConformitiesCount"
-                    t-esc="state.thread.non_conformity_count"
+                    t-out="this.state.thread.non_conformity_count"
                 />
             </button>
         </xpath>

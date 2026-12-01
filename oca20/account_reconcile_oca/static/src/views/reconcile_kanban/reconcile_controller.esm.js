@@ -1,5 +1,7 @@
-const {onWillStart, useState, useSubEnv} = owl;
+import {onWillStart, proxy, usePlugin} from "@odoo/owl";
+import { EffectPlugin } from "@web/core/effects/effect_plugin";
 import {useBus, useService} from "@web/core/utils/hooks";
+import { useSubEnv } from "@web/owl2/utils";
 import {KanbanController} from "@web/views/kanban/kanban_controller";
 import {View} from "@web/views/view";
 import {formatMonetary} from "@web/views/fields/formatters";
@@ -11,7 +13,7 @@ export class ReconcileController extends KanbanController {
         super.setup();
         this.initialLoad = true;
         this.selectedRecordIndex = -1;
-        this.state = useState({
+        this.state = proxy({
             selectedRecordId: this.props.state?.selectedRecordId,
             journalBalance: 0,
             currency: false,
@@ -27,9 +29,9 @@ export class ReconcileController extends KanbanController {
             parentController: this,
             exposeController: this.exposeController.bind(this),
         });
-        this.effect = useService("effect");
+        this.effect = usePlugin(EffectPlugin);
         this.orm = useService("orm");
-        this.action = useService("action");
+        this.action = useService("action")  // no action plugin in this Odoo 20 build;
         this.activeActions = this.props.archInfo.activeActions;
         useBus(this.model.bus, "update", async () => {
             await this.selectRecord();
@@ -202,6 +204,3 @@ ReconcileController.components = {
 };
 
 ReconcileController.template = "account_reconcile_oca.ReconcileController";
-ReconcileController.defaultProps = {
-    ...KanbanController.defaultProps,
-};

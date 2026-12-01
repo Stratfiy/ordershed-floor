@@ -1,3 +1,4 @@
+import {useProps} from "@odoo/owl";
 /** @odoo-module **/
 /* global navigator, console */
 
@@ -8,6 +9,7 @@ const SignRegistry = registry.category("sign_oca");
 import {useService} from "@web/core/utils/hooks";
 
 export default class SignOcaPdf extends SignOcaPdfCommon {
+    props = useProps();  // Owl 3: props are declared with useProps
     setup() {
         super.setup(...arguments);
         this.orm = useService("orm");
@@ -130,6 +132,3 @@ export default class SignOcaPdf extends SignOcaPdfCommon {
         this.checkToSign();
     }
 }
-SignOcaPdf.props = {
-    to_sign: {type: Boolean, optional: true},
-};

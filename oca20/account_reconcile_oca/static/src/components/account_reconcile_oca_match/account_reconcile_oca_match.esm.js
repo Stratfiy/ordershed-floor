@@ -1,12 +1,14 @@
+import {Component, useProps} from "@odoo/owl";
+import { useSubEnv } from "@web/owl2/utils";
 import {View} from "@web/views/view";
 import {evaluateBooleanExpr} from "@web/core/py_js/py";
 import {getFieldContext} from "@web/model/relational_model/utils";
 import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
 
-const {Component, useSubEnv} = owl;
 
 export class AccountReconcileMatchWidget extends Component {
+    props = useProps();  // Owl 3: props are declared with useProps
     setup() {
         // Necessary in order to avoid a loop
         useSubEnv({
@@ -47,24 +49,6 @@ export class AccountReconcileMatchWidget extends Component {
         };
     }
 }
-AccountReconcileMatchWidget.props = {
-    ...standardFieldProps,
-    placeholder: {type: String, optional: true},
-    canOpen: {type: Boolean, optional: true},
-    canCreate: {type: Boolean, optional: true},
-    canWrite: {type: Boolean, optional: true},
-    canQuickCreate: {type: Boolean, optional: true},
-    canCreateEdit: {type: Boolean, optional: true},
-    domain: {type: [Array, Function], optional: true},
-    nameCreateField: {type: String, optional: true},
-    searchLimit: {type: Number, optional: true},
-    relation: {type: String, optional: true},
-    string: {type: String, optional: true},
-    canScanBarcode: {type: Boolean, optional: true},
-    update: {type: Function, optional: true},
-    value: {optional: true},
-    decorations: {type: Object, optional: true},
-};
 AccountReconcileMatchWidget.template = "account_reconcile_oca.ReconcileMatchWidget";
 AccountReconcileMatchWidget.components = {
     ...AccountReconcileMatchWidget.components,

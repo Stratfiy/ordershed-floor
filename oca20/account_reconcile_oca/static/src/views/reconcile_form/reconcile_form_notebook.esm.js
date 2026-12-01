@@ -1,7 +1,10 @@
+import {useProps} from "@odoo/owl";
+import {notebookProps} from "@web/core/notebook/notebook";
 import {Notebook} from "@web/core/notebook/notebook";
 import {onWillDestroy} from "@odoo/owl";
 
 export class ReconcileFormNotebook extends Notebook {
+    props = useProps({...notebookProps});  // Owl 3: props are declared with useProps
     setup() {
         super.setup(...arguments);
         const onPageNavigate = this.onPageNavigate.bind(this);
@@ -26,6 +29,3 @@ export class ReconcileFormNotebook extends Notebook {
     }
 }
 
-ReconcileFormNotebook.props = {
-    ...Notebook.props,
-};

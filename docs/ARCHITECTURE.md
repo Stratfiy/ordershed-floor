@@ -92,4 +92,4 @@ WhatsApp and voice come from Decibyl (with Sarvam for Indian languages), through
 
 ## Odoo version (decided)
 
-Odoo 20 Community. OCA had released few modules for 20.0, so we port the ones we need from 19.0 ourselves (`oca20/`, docs/PORTING_20.md). 20 Community adds India Bill of Entry (`l10n_in_boe`), offline mode and the MRP improvements.
+Odoo 20 Community. OCA had released few modules for 20.0, so we port the ones we need from 19.0 ourselves (`oca20/`, docs/PORTING_20.md). Status: 45 modules, 807/808 tests passing. 20 Community adds India Bill of Entry (`l10n_in_boe`), offline mode and the MRP improvements.

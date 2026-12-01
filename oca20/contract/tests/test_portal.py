@@ -29,7 +29,8 @@ class TestContractPortal(HttpCase, BaseCommon):
         user_portal = self._create_new_portal_user(
             partner_id=partner.id, login="portal_contract", password="portal_contract"
         )
-        self.start_tour("/", "contract_portal_tour", login="portal_contract")
+        # Odoo 20: the tour starts at the URL given here
+        self.start_tour("/my", "contract_portal_tour", login="portal_contract")
         # Contract access
         self.authenticate("portal_contract", "portal_contract")
         session_store().save(self.session)

@@ -1,3 +1,5 @@
+import {Component, useProps} from "@odoo/owl";
+
 import {formatDate, parseDate} from "@web/core/l10n/dates";
 import {floatIsZero} from "@web/core/utils/numbers";
 import {formatMonetary} from "@web/views/fields/formatters";
@@ -6,17 +8,14 @@ import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
 import {useService} from "@web/core/utils/hooks";
 
-const {Component} = owl;
 
 export class AccountReconcileDataWidget extends Component {
-    static props = {
-        ...standardFieldProps,
-    };
+    props = useProps();  // Owl 3: props are declared with useProps
     static template = "account_reconcile_oca.ReconcileDataWidget";
     setup() {
         super.setup(...arguments);
         this.orm = useService("orm");
-        this.action = useService("action");
+        this.action = useService("action")  // no action plugin in this Odoo 20 build;
         this.foreignCurrency =
             this.props &&
             this.props.record &&

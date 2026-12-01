@@ -76,10 +76,25 @@ Then: install it on a test database, run its tests, fix what is left.
 | Maintenance "done" is a request state, not a stage | Set `state = "done"` |
 | Currency rate dated D applies from D+1 (`name < date`) | Shift test rates one day; **note for users: enter the RBI/bank rate on the day before it should apply** |
 | SQL `NOW()` compared to UTC timestamps breaks when Postgres runs in IST | `NOW() AT TIME ZONE 'UTC'` (fixed in `helpdesk_mgmt_sla` report) |
+| Owl 3: `static props` / `X.props = ...` throw | `props = useProps(schema)`; extend core schemas (`kanbanRecordProps`, `listRendererProps`...) with `t.any().optional()` |
+| Owl 3 migration maps `useService("action")` to an `ActionManagerPlugin` this build lacks | Keep `useService("action")` |
+| Owl 3 templates need `this.` (`this.state`, `this.props`, `this.model.root`) | Fix xpaths and attribute values |
+| `const {..} = owl` globals | Import from `@odoo/owl` |
+| Moved JS modules: `ui_service` SIZES -> `ui_utils`; Chatter -> `@mail/chatter/web_portal_project/chatter`; badge selection -> `badges_many2one` | Update imports |
+| `KanbanRecord.getRecordClasses` -> `getCardClasses` | Rename override |
+| Public widgets removed | Rewrite as `Interaction` in `public.interactions` registry (`helpdesk_mgmt` ticket form) |
+| Legacy `odoo.define` tours | `registry.category("web_tour.tours").add(...)` |
+| Tours start at the URL passed to `start_tour` | Pass the real start page |
+| Hoot step helpers: `asyncStep`/`waitForSteps` | `expect.step` / `expect.waitForSteps` |
+| Char `name` fields get a "(copy)" suffix on copy by default | Set `copy=True` on identifier names (done in `mis_builder`) |
+| `"<>"` domain operator removed | `"!="` |
+| `compile_codeobj` not re-exported | `from odoo.tools.safe_eval.evaluation import compile_codeobj` |
 
 ## Test status (1 Dec 2026)
 
-All 43 modules install together on Odoo 20. Their own test suites: 397 of 447 passing on the last full run, before the latest maintenance/payroll fixes. Remaining failures are listed by `scripts` runs in the test log; main open items: `account_reconcile_oca` (13), `mrp_attachment_mgmt` (5), `helpdesk_mgmt` (4), `contract` (4), payroll leave-type tests that need `hr_holidays` (2).
+All 45 modules (43 OCA + `mis_builder`, `mis_builder_budget`) install together on Odoo 20 and run their own test suites, including browser tests (Hoot JS suites and tours, Chrome headless with `websocket-client`): **807 of 808 passing, none skipped.**
+
+Open: `account_reconcile_oca` JS test "Check Kanban View": the selected statement line is not highlighted in the list (the reconcile panel itself opens and works). Cosmetic; fix with the Floor UI work.
 
 ## Not ported yet
 

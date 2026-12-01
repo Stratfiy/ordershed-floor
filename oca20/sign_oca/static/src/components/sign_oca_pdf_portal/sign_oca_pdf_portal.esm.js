@@ -1,7 +1,8 @@
+import {useProps} from "@odoo/owl";
 /** @odoo-module **/
 /* global window */
 
-import {App, useRef, whenReady} from "@odoo/owl";
+import { App, whenReady } from "@odoo/owl";
 import {_t} from "@web/core/l10n/translation";
 import {makeEnv, startServices} from "@web/env";
 import SignOcaPdf from "../sign_oca_pdf/sign_oca_pdf.esm.js";
@@ -9,8 +10,10 @@ import {getTemplate} from "@web/core/templates";
 import {MainComponentsContainer} from "@web/core/main_components_container";
 import {rpc} from "@web/core/network/rpc";
 import {startSignItemNavigator} from "./sign_oca_navigator.esm";
+import { useRef } from "@web/owl2/utils";
 
 export class SignOcaPdfPortal extends SignOcaPdf {
+    props = useProps();  // Owl 3: props are declared with useProps
     setup() {
         this.rpc = rpc;
         this.signOcaFooter = useRef("sign_oca_footer");
@@ -86,10 +89,6 @@ export class SignOcaPdfPortal extends SignOcaPdf {
     }
 }
 SignOcaPdfPortal.template = "sign_oca.SignOcaPdfPortal";
-SignOcaPdfPortal.props = {
-    access_token: String,
-    signer_id: Number,
-};
 SignOcaPdfPortal.components = {MainComponentsContainer};
 
 export async function initDocumentToSign(document, sign_oca_backend_info) {

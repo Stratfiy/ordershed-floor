@@ -1,3 +1,4 @@
+import {useProps} from "@odoo/owl";
 /** @odoo-module */
 /* Copyright 2024 Tecnativa - Carlos Roca
  * License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). */
@@ -8,6 +9,7 @@ import {useChildRef} from "@web/core/utils/hooks";
 import {Component} from "@odoo/owl";
 
 export class SignOcaConfigureFieldDialog extends Component {
+    props = useProps();  // Owl 3: props are declared with useProps
     setup() {
         this.env.dialogData.dismiss = () => this._cancel();
         this.modalRef = useChildRef();
@@ -36,18 +38,3 @@ export class SignOcaConfigureFieldDialog extends Component {
 }
 SignOcaConfigureFieldDialog.template = "sign_oca.SignOcaConfigureFieldDialog";
 SignOcaConfigureFieldDialog.components = {Dialog};
-SignOcaConfigureFieldDialog.props = {
-    close: Function,
-    title: {
-        validate: (m) => {
-            return (
-                typeof m === "string" ||
-                (typeof m === "object" && typeof m.toString === "function")
-            );
-        },
-    },
-    item: Object,
-    info: Object,
-    confirm: Function,
-    delete: Function,
-};

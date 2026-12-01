@@ -1,18 +1,20 @@
-import {Component, onWillStart, useState} from "@odoo/owl";
+import {useProps} from "@odoo/owl";
+import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {SIZES} from "@web/core/ui/ui_utils";
 import {ViewButton} from "@web/views/view_button/view_button";
 
 export class HelpdeskDashboard extends Component {
+    props = useProps();  // Owl 3: props are declared with useProps
     static template = "helpdesk_mgmt.HelpdeskDashboard";
-    static props = {};
     static components = {ViewButton};
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
-        this.uiService = useService("ui");
+        this.action = useService("action")  // no action plugin in this Odoo 20 build;
+        this.uiService = usePlugin(UIPlugin);
         useBus(this.uiService.bus, "resize", this.updateGridTemplateColumns);
-        this.state = useState({
+        this.state = proxy({
             gridTemplateColumns: this._getGridTemplateColumns(),
         });
         onWillStart(async () => {

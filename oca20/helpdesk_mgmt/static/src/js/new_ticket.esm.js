@@ -1,14 +1,17 @@
-/* eslint no-undef: 0 */
+/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
+// Odoo 20 port: public widgets were replaced by Interactions.
+import {Interaction} from "@web/public/interaction";
 import {_t} from "@web/core/l10n/translation";
 import {humanNumber} from "@web/core/utils/numbers";
-import publicWidget from "@web/legacy/js/public/public_widget";
+import {registry} from "@web/core/registry";
 
-publicWidget.registry.NewTicket = publicWidget.Widget.extend({
-    selector: "form[action='/submitted/ticket']",
-    events: {
-        'change input[name="attachment"]': "_onChangeAttachment",
-    },
-    _onChangeAttachment(ev) {
+export class NewTicket extends Interaction {
+    static selector = "form[action='/submitted/ticket']";
+    dynamicContent = {
+        'input[name="attachment"]': {"t-on-change": this.onChangeAttachment},
+    };
+
+    onChangeAttachment(ev) {
         ev.preventDefault();
         const attachment_input = document.getElementById("attachment");
         const information_input = document.getElementById("attachment_information");
@@ -31,5 +34,9 @@ publicWidget.registry.NewTicket = publicWidget.Widget.extend({
             }
         }
         attachment_input.files = dt.files;
-    },
-});
+    }
+}
+
+registry
+    .category("public.interactions")
+    .add("helpdesk_mgmt.new_ticket", NewTicket);

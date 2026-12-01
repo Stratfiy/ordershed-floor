@@ -34,7 +34,7 @@ Tick an item only when it is built **and** tested on a real or sample database.
 - [ ] Export documents, editable Incoterms, CBAM per order — Build `floor_export_docs`, `floor_cbam`
 - [ ] Buyer payments (Skydo / wire), shop payouts within 15 days — CE + Build
 - [ ] Approvals: every shop PO needs founder approval for now — CE purchase approval (amount threshold) + OCA `purchase-workflow/purchase_order_approved`
-- [ ] KPI dashboards, cash-flow view — OCA `mis-builder/mis_builder`, `mis_builder_cash_flow`
+- [ ] KPI dashboards, cash-flow view — OCA `mis_builder`, `mis_builder_cash_flow` (ported to 20)
 - [ ] Email and WhatsApp templates at defined triggers, approval before send — CE + Build (Decibyl)
 
 ## 3. OrderShed Floor (every member company)
@@ -86,7 +86,7 @@ Apps are pre-selected at sign-up by profile (Supply / Buy / Both); see docs/ARCH
 - [ ] GST invoicing, credit notes, payments — CE `l10n_in`
 - [ ] E-invoice, e-way bill — CE `l10n_in_edi`, `l10n_in_edi_ewaybill` (verify on 19 CE)
 - [ ] Bank reconciliation — OCA `account-reconcile/account_reconcile_oca` (ported to 20)
-- [ ] P&L, balance sheet — OCA `mis_builder` (OCA 20.0); tax balance — `account_tax_balance` (OCA 20.0)
+- [ ] P&L, balance sheet, budgets — OCA `mis_builder`, `mis_builder_budget` (ported to 20: OCA's 20.0 branch is not migrated yet); tax balance — `account_tax_balance` (OCA 20.0)
 - [ ] Ledgers, trial balance, aging — OCA `account_financial_report` (**not yet ported**: Odoo 20 removed account groups)
 - [ ] Import Bill of Entry, customs duty in stock cost — CE `l10n_in_boe` (new in 20)
 - [ ] Tally export / sync — Build `floor_tally_sync`

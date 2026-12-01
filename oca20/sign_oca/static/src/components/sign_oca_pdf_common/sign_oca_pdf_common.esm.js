@@ -1,12 +1,15 @@
+import {useProps} from "@odoo/owl";
 /** @odoo-module **/
 /* global window, setTimeout, document, clearTimeout */
 import {_t} from "@web/core/l10n/translation";
-import {Component, onMounted, onWillStart, onWillUnmount, useRef} from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount } from "@odoo/owl";
 import {AlertDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
 import {renderToString} from "@web/core/utils/render";
 import {useService} from "@web/core/utils/hooks";
+import { useRef } from "@web/owl2/utils";
 
 export default class SignOcaPdfCommon extends Component {
+    props = useProps();  // Owl 3: props are declared with useProps
     setup() {
         super.setup(...arguments);
         this.orm = useService("orm");
@@ -213,4 +216,3 @@ export default class SignOcaPdfCommon extends Component {
     }
 }
 SignOcaPdfCommon.template = "sign_oca.SignOcaPdfCommon";
-SignOcaPdfCommon.props = [];
