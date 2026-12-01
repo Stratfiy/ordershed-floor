@@ -50,3 +50,18 @@ What is real and what is a stand-in today:
   inspection, delivery, invoice, payment, stage tracking and the order timeline.
 - Stand-in: offers are created inside the shop's database. Sending them from the OrderShed back
   office and pushing status back over the API is the next step (`ordershed_hub`).
+
+## Second demo: a corrugated-box factory
+
+`scripts/demo_build.sh <odoo 20 dir> <python> floor_cartons <db host> demo_cartons.py floor_base,l10n_in,sale_management,mrp,maintenance_plan,purchase,contacts,crm,hr_attendance,hr_holidays,quality_control_stock_oca,mgmtsystem_nonconformity`
+builds "Demo Cartons" (invented): corrugator, printer-slotter, die cutter and folder-gluer; paper
+bought by the kilo with a GSM and moisture check on arrival; 20,000 boxes made, tested for bursting
+strength and compression, dispatched and invoiced with GST; a second order running and a third
+waiting for paper. No OrderShed app: it shows Floor on its own, for any kind of factory.
+
+## Today screen
+
+`floor_base` adds the home screen: four headline figures, any OrderShed offer waiting for an answer,
+the jobs on the shop floor, and every area of the factory with live counts. An area appears only
+when its app is installed and the user may read it. App names are in factory language (Production,
+Stock, Inspection, Machines, People).

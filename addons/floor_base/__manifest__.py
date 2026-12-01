@@ -12,6 +12,7 @@
     "data": [
         "views/branding_templates.xml",
         "data/branding_data.xml",
+        "views/today_menu.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [
@@ -23,6 +24,9 @@
         "web.assets_backend": [
             "floor_base/static/src/js/floor_branding.esm.js",
             "floor_base/static/src/xml/floor_branding.xml",
+            "floor_base/static/src/today/floor_today.esm.js",
+            "floor_base/static/src/today/floor_today.xml",
+            "floor_base/static/src/today/floor_today.scss",
         ],
     },
     "auto_install": False,

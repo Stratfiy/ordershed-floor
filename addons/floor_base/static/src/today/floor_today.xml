@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="floor_base.FloorToday">
+        <div class="o_action o_floor_today">
+            <div class="ft-page" t-if="this.state.data">
+                <t t-set="d" t-value="this.state.data" />
+                <header class="ft-head">
+                    <h1 t-out="d.greeting" />
+                    <p t-out="d.date" />
+                </header>
+
+                <section class="ft-tiles" t-if="d.tiles.length">
+                    <button t-foreach="d.tiles" t-as="tile" t-key="tile.label" type="button"
+                        class="ft-tile" t-on-click="() => this.open(tile)">
+                        <span class="ft-tile-label"><i class="oi" t-att-data-icon="tile.icon" /> <t t-out="tile.label" /></span>
+                        <span class="ft-tile-value" t-out="tile.value" />
+                        <span class="ft-tile-note" t-att-data-tone="tile.tone" t-out="tile.note" />
+                    </button>
+                </section>
+
+                <section class="ft-offer" t-if="d.offer">
+                    <span class="ft-offer-mark"><i class="oi" data-icon="deployed_code" /></span>
+                    <div class="ft-offer-text">
+                        <strong t-out="d.offer.title" />
+                        <span t-out="d.offer.detail" />
+                    </div>
+                    <button type="button" class="btn btn-light" t-on-click="() => this.openRecord('ordershed.job.offer', d.offer.id)">See drawing and details</button>
+                    <button type="button" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="() => this.acceptOffer(d.offer)">Accept</button>
+                </section>
+
+                <section class="ft-jobs" t-if="d.jobs.length">
+                    <h2>On the shop floor</h2>
+                    <ul>
+                        <li t-foreach="d.jobs" t-as="job" t-key="job.id" t-on-click="() => this.openRecord('mrp.production', job.id)">
+                            <span class="ft-job-name"><t t-out="job.name" /> <em t-if="job.ordershed">OrderShed</em></span>
+                            <span class="ft-job-part"><t t-out="job.qty" /> × <t t-out="job.product" /></span>
+                            <span class="ft-job-machine" t-out="job.machine" />
+                            <span class="ft-job-due" t-out="job.due" />
+                            <span class="ft-job-status" t-att-data-tone="job.tone" t-out="job.status" />
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="ft-areas">
+                    <h2>Your whole factory</h2>
+                    <div class="ft-area-grid">
+                        <article t-foreach="d.areas" t-as="area" t-key="area.key" class="ft-area">
+                            <h3><i class="oi" t-att-data-icon="area.icon" /> <t t-out="area.name" /></h3>
+                            <button t-foreach="area.lines" t-as="line" t-key="line.label" type="button"
+                                class="ft-line" t-att-data-tone="line.tone" t-on-click="() => this.open(line)">
+                                <span t-out="line.label" />
+                                <b t-out="line.value" />
+                            </button>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="action_floor_today" model="ir.actions.client">
+        <field name="name">Today</field>
+        <field name="tag">floor_today</field>
+    </record>
+    <menuitem id="menu_floor_today" name="Today" sequence="0" action="action_floor_today"
+        web_icon="floor_base,static/description/icon.png" groups="base.group_user" />
+</odoo>

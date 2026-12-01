@@ -163,7 +163,12 @@ if flange.state == "offered":
 cover = jobs[3]
 if cover.state == "offered":
     cover.action_accept()
-    cover.production_id.action_start()
+    produce_start = cover.production_id
+    for move in produce_start.move_raw_ids:
+        stock_up(move.product_id)
+    produce_start.action_assign()
+    produce_start.action_start()
+    produce_start.workorder_ids[:1].button_start()
 # Job 3: counter sent
 bracket = jobs[2]
 if bracket.state == "offered":
