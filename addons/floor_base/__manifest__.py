@@ -8,7 +8,7 @@
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",
     "license": "LGPL-3",
-    "depends": ["web", "base_setup", "mail"],
+    "depends": ["web", "base_setup", "mail", "mail_bot", "iap", "digest"],
     "data": [
         "views/branding_templates.xml",
         "data/branding_data.xml",
@@ -22,6 +22,7 @@
         ],
         "web.assets_backend": [
             "floor_base/static/src/js/floor_branding.esm.js",
+            "floor_base/static/src/xml/floor_branding.xml",
         ],
     },
     "auto_install": False,

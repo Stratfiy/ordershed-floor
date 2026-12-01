@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <!-- Help links point to the upstream product's manual; Floor will ship its own help -->
+    <t t-inherit="web.DocumentationLink" t-inherit-mode="extension">
+        <xpath expr="//a" position="attributes">
+            <attribute name="t-if">false</attribute>
+        </xpath>
+    </t>
+
+    <!-- About block in Settings. The open-source notice stays: the licences require it. -->
+    <t t-inherit="res_config_edition" t-inherit-mode="extension">
+        <xpath expr="//h3" position="replace">
+            <h3 class="px-0">OrderShed Floor <t t-out="this.serverVersion" /></h3>
+        </xpath>
+        <xpath expr="//small" position="replace">
+            <small>
+                Built on open-source software: Odoo Community Edition (© Odoo S.A.,
+                <a target="_blank" href="http://www.gnu.org/licenses/lgpl.html" style="text-decoration: underline;">LGPL-3</a>)
+                and OCA modules (<a target="_blank" href="https://www.gnu.org/licenses/agpl-3.0.html" style="text-decoration: underline;">AGPL-3</a>).
+                <a target="_blank" href="https://github.com/Stratfiy/ordershed-floor" style="text-decoration: underline;">Source code</a>
+            </small>
+        </xpath>
+    </t>
+</templates>

@@ -6,6 +6,26 @@
         <xpath expr="//title" position="attributes">
             <attribute name="t-out">title or 'OrderShed Floor'</attribute>
         </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/floor_base/static/src/img/favicon.ico'</attribute>
+        </xpath>
+    </template>
+
+    <!-- Emails sent from Floor -->
+    <template id="mail_notification_layout" inherit_id="mail.mail_notification_layout">
+        <xpath expr="//a[@href='https://www.odoo.com?utm_source=db&amp;utm_medium=email']" position="replace">
+            <a target="_blank" href="https://ordershed.com" t-attf-style="color: {{company.email_secondary_color or '#1D4F73'}};">OrderShed Floor</a>
+        </xpath>
+    </template>
+    <template id="mail_notification_light" inherit_id="mail.mail_notification_light">
+        <xpath expr="//a[@href='https://www.odoo.com?utm_source=db&amp;utm_medium=email']" position="replace">
+            <a target="_blank" href="https://ordershed.com" t-attf-style="color: {{company.email_secondary_color or '#1D4F73'}};">OrderShed Floor</a>
+        </xpath>
+    </template>
+    <template id="digest_mail_main" inherit_id="digest.digest_mail_main">
+        <xpath expr="//a[hasclass('odoo_link')]" position="replace">
+            <a href="https://ordershed.com" target="_blank"><span>OrderShed Floor</span></a>
+        </xpath>
     </template>
 
     <template id="brand_promotion_message" inherit_id="web.brand_promotion_message">
@@ -22,4 +42,31 @@
         </xpath>
         <xpath expr="//t[@t-if='not disable_database_manager']" position="replace" />
     </template>
+
+    <!-- Settings: no upstream paid-credits block -->
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.floor</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="iap.res_config_settings_view_form" />
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='iap_portal']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Apps list: no links out to the upstream product pages -->
+    <record id="module_view_kanban" model="ir.ui.view">
+        <field name="name">ir.module.module.kanban.floor</field>
+        <field name="model">ir.module.module</field>
+        <field name="inherit_id" ref="base.module_view_kanban" />
+        <field name="arch" type="xml">
+            <xpath expr="//a[@role='menuitem'][@t-att-href='record.website.raw_value']" position="replace" />
+            <xpath expr="//footer/a[@t-att-href='record.website.raw_value']" position="replace" />
+            <xpath expr="//a[@id='module_info']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

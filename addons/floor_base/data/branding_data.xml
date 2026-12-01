@@ -18,4 +18,8 @@
         <field name="email_primary_color">#1F2933</field>
         <field name="email_secondary_color">#1D4F73</field>
     </record>
+    <record id="web_app_name" model="ir.config_parameter">
+        <field name="key">web.web_app_name</field>
+        <field name="value">OrderShed Floor</field>
+    </record>
 </odoo>
