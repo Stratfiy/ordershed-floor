@@ -12,13 +12,13 @@ if [ ! -f .env ]; then
   umask 077
   cat > .env <<EOF
 DB_PASSWORD=$(secret 32)
-DB_FILTER=^%d\$
+DB_FILTER='^%d\$'
 WORKERS=3
 CRON_THREADS=1
 ROOT_HOST=$ROOT_HOST
 DEFAULT_HOST=${HOSTS%%,*}
-FLOOR_HOSTS=${HOSTS//,/, }
-DEMO_DBS=shop:demo_shop.py box:demo_cartons.py
+FLOOR_HOSTS="${HOSTS//,/, }"
+DEMO_DBS="shop:demo_shop.py box:demo_cartons.py"
 FLOOR_DEMO_PASSWORD=$(secret 14)
 BACKUP_BUCKET=$BUCKET
 EOF
