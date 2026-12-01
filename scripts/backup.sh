@@ -9,7 +9,6 @@ set -a; . ./.env; set +a
 COMPOSE="docker compose -f docker-compose.yml -f docker-compose.server.yml"
 demos=" $(for pair in ${DEMO_DBS:-}; do printf '%s ' "${pair%%:*}" "${pair%%:*}_new"; done)"
 stamp=$(date +%F)
-prefix=daily; [ "$(date +%d)" = "01" ] && prefix=monthly
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 dbs=$($COMPOSE exec -T db psql -U odoo -d postgres -Atc "SELECT datname FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres'")
 status=0
@@ -17,9 +16,13 @@ for db in $dbs; do
   case "$demos" in *" $db "*) continue ;; esac
   if $COMPOSE exec -T db pg_dump -U odoo -Fc "$db" > "$work/$db.dump" \
      && $COMPOSE run --rm -T --no-deps --user root --entrypoint sh odoo -c "cd /var/lib/odoo/filestore && [ -d $db ] && tar -czf - $db || tar -czf - --files-from /dev/null" > "$work/$db.files.tgz" \
-     && aws s3 cp --only-show-errors "$work/$db.dump" "s3://$BACKUP_BUCKET/$prefix/$db/$stamp.dump" \
-     && aws s3 cp --only-show-errors "$work/$db.files.tgz" "s3://$BACKUP_BUCKET/$prefix/$db/$stamp.files.tgz"; then
+     && aws s3 cp --only-show-errors "$work/$db.dump" "s3://$BACKUP_BUCKET/daily/$db/$stamp.dump" \
+     && aws s3 cp --only-show-errors "$work/$db.files.tgz" "s3://$BACKUP_BUCKET/daily/$db/$stamp.files.tgz"; then
     echo "$(date -Is) backed up $db"
+    if [ "$(date +%d)" = "01" ]; then  # the copy that is kept for a year
+      aws s3 cp --only-show-errors "$work/$db.dump" "s3://$BACKUP_BUCKET/monthly/$db/$stamp.dump"
+      aws s3 cp --only-show-errors "$work/$db.files.tgz" "s3://$BACKUP_BUCKET/monthly/$db/$stamp.files.tgz"
+    fi
   else
     echo "$(date -Is) BACKUP FAILED for $db" >&2; status=1
   fi
