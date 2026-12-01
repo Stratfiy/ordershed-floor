@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="job_offer_view_kanban" model="ir.ui.view">
+        <field name="name">ordershed.job.offer.kanban</field>
+        <field name="model">ordershed.job.offer</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" records_draggable="0" group_create="0" sample="1">
+                <field name="currency_id" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold" />
+                            <field name="due_date" />
+                        </div>
+                        <div class="fs-5"><field name="part_name" /></div>
+                        <div class="text-muted">
+                            <field name="part_number" /> · <field name="material" />
+                        </div>
+                        <footer class="mt-2 align-items-center">
+                            <span class="text-nowrap"><field name="quantity" widget="float_without_trailing_zeros" class="d-inline" /> pcs</span>
+                            <field name="amount_total" widget="monetary" class="ms-auto fw-bold" />
+                        </footer>
+                        <field name="progress" widget="progressbar" class="mt-1" />
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="job_offer_view_list" model="ir.ui.view">
+        <field name="name">ordershed.job.offer.list</field>
+        <field name="model">ordershed.job.offer</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="stage in ('declined', 'cancelled')" decoration-info="stage == 'offered'">
+                <field name="name" />
+                <field name="ordershed_ref" optional="hide" />
+                <field name="part_number" />
+                <field name="part_name" />
+                <field name="quantity" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="amount_total" sum="Total" />
+                <field name="due_date" />
+                <field name="stage" widget="badge" />
+            </list>
+        </field>
+    </record>
+
+    <record id="job_offer_view_form" model="ir.ui.view">
+        <field name="name">ordershed.job.offer.form</field>
+        <field name="model">ordershed.job.offer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_accept" type="object" string="Accept job" class="oe_highlight"
+                        invisible="state not in ('offered',)" />
+                    <button name="action_counter" type="object" string="Send counter"
+                        invisible="state not in ('offered',)" />
+                    <button name="action_decline" type="object" string="Decline"
+                        invisible="state not in ('offered', 'countered')"
+                        confirm="Decline this job? OrderShed will offer it to another shop." />
+                    <button name="action_counter_agreed" type="object" string="OrderShed agreed"
+                        invisible="state != 'countered'" groups="base.group_no_one" />
+                    <button name="action_open_production" type="object" string="Start production" class="oe_highlight"
+                        invisible="stage != 'accepted'" />
+                    <button name="action_inspect" type="object" string="Final inspection" class="oe_highlight"
+                        invisible="stage not in ('in_production', 'inspection')" />
+                    <button name="action_open_delivery" type="object" string="Dispatch" class="oe_highlight"
+                        invisible="stage != 'ready'" />
+                    <button name="action_create_invoice" type="object" string="Invoice OrderShed" class="oe_highlight"
+                        invisible="stage != 'dispatched'" />
+                    <field name="stage" widget="statusbar"
+                        statusbar_visible="offered,accepted,in_production,inspection,ready,dispatched,invoiced,paid" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_sale_order" type="object" class="oe_stat_button" icon="description"
+                            invisible="not sale_order_id" string="Sales order" />
+                        <button name="action_open_production" type="object" class="oe_stat_button" icon="precision_manufacturing"
+                            invisible="not production_id" string="Production" />
+                        <button name="action_open_inspection" type="object" class="oe_stat_button" icon="fact_check"
+                            invisible="not inspection_ids" string="Inspection" />
+                        <button name="action_open_delivery" type="object" class="oe_stat_button" icon="local_shipping"
+                            invisible="not picking_ids" string="Delivery" />
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="receipt_long"
+                            invisible="not invoice_ids" string="Invoice" />
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" /></h1>
+                        <h2><field name="part_name" placeholder="Part" /></h2>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="stage in ('declined', 'cancelled')">
+                        Everything you do on this job is shared with OrderShed automatically:
+                        acceptance, production, inspection, dispatch and invoice.
+                    </div>
+                    <group>
+                        <group string="The job">
+                            <field name="part_number" readonly="state != 'offered'" />
+                            <field name="material" readonly="state != 'offered'" />
+                            <field name="tolerance" readonly="state != 'offered'" />
+                            <field name="finish" readonly="state != 'offered'" />
+                            <field name="quantity" readonly="state != 'offered'" widget="float_without_trailing_zeros" />
+                            <field name="drawing_ids" widget="many2many_binary" />
+                        </group>
+                        <group string="Price and date">
+                            <field name="currency_id" invisible="1" />
+                            <field name="state" invisible="1" />
+                            <field name="unit_price" readonly="state != 'offered'" />
+                            <field name="amount_total" />
+                            <field name="due_date" readonly="state != 'offered'" />
+                            <field name="respond_by" invisible="state != 'offered'" />
+                            <field name="ordershed_ref" />
+                            <field name="partner_id" readonly="1" />
+                            <field name="product_id" readonly="state == 'accepted'" />
+                        </group>
+                    </group>
+                    <group string="Your counter" invisible="state not in ('offered', 'countered')">
+                        <group>
+                            <field name="counter_price" readonly="state != 'offered'" />
+                            <field name="counter_date" readonly="state != 'offered'" />
+                        </group>
+                        <group>
+                            <field name="counter_note" readonly="state != 'offered'" />
+                            <field name="decline_reason" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Order timeline" name="timeline" invisible="state != 'accepted'">
+                            <field name="timeline_html" nolabel="1" />
+                        </page>
+                        <page string="Notes from OrderShed" name="notes">
+                            <field name="notes" readonly="1" />
+                        </page>
+                    </notebook>
+                    <field name="sale_order_id" invisible="1" />
+                    <field name="production_id" invisible="1" />
+                    <field name="picking_ids" invisible="1" />
+                    <field name="invoice_ids" invisible="1" />
+                    <field name="inspection_ids" invisible="1" />
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="job_offer_view_search" model="ir.ui.view">
+        <field name="name">ordershed.job.offer.search</field>
+        <field name="model">ordershed.job.offer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="part_number" />
+                <field name="part_name" />
+                <filter name="open_offers" string="Waiting for my answer" domain="[('state', '=', 'offered')]" />
+                <filter name="running" string="Running jobs"
+                    domain="[('stage', 'in', ('accepted', 'in_production', 'inspection', 'ready'))]" />
+                <filter name="late" string="Late" domain="[('due_date', '&lt;', 'today'), ('stage', 'in', ('accepted', 'in_production', 'inspection', 'ready'))]" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_job_offer" model="ir.actions.act_window">
+        <field name="name">OrderShed jobs</field>
+        <field name="res_model">ordershed.job.offer</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No OrderShed jobs yet</p>
+            <p>When OrderShed has a job that fits your machines, it appears here with the drawing,
+                quantity, price and ship-by date. You accept, counter or decline.</p>
+        </field>
+    </record>
+
+    <record id="res_company_view_form" model="ir.ui.view">
+        <field name="name">res.company.form.ordershed</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="OrderShed" name="ordershed">
+                    <group>
+                        <field name="ordershed_mode" />
+                        <field name="ordershed_final_test_id" />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+// Login and portal pages: Floor colours instead of the website default palette
+:root {
+    --bs-primary: #1D4F73;
+    --bs-link-color: #1D4F73;
+    --bs-link-color-rgb: 29, 79, 115;
+}
+.btn-primary {
+    --bs-btn-bg: #1D4F73;
+    --bs-btn-border-color: #1D4F73;
+    --bs-btn-hover-bg: #163E5B;
+    --bs-btn-hover-border-color: #163E5B;
+    --bs-btn-active-bg: #163E5B;
+    background-color: #1D4F73 !important;
+    border-color: #1D4F73 !important;
+}
+.oe_login_form a, .oe_login_form .btn-link, .o_database_list a {
+    color: #1D4F73 !important;
+}
+.oe_login_form .form-control:focus {
+    border-color: #1D4F73;
+    box-shadow: 0 0 0 0.2rem rgba(29, 79, 115, 0.2);
+}

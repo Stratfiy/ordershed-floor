@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <menuitem id="menu_root" name="OrderShed" sequence="1" web_icon="ordershed_connector,static/description/icon.png" />
+    <menuitem id="menu_jobs" name="Jobs" parent="menu_root" action="action_job_offer" sequence="10" />
+</odoo>

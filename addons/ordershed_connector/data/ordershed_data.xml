@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+    <record id="partner_ordershed" model="res.partner">
+        <field name="name">OrderShed (NAutomation Labs Private Limited)</field>
+        <field name="is_company" eval="True" />
+        <field name="website">https://ordershed.com</field>
+        <field name="email">office@nautomationlabs.com</field>
+        <field name="city">Chennai</field>
+        <field name="state_id" ref="base.state_in_tn" />
+        <field name="country_id" ref="base.in" />
+    </record>
+    <record id="seq_job_offer" model="ir.sequence">
+        <field name="name">OrderShed job</field>
+        <field name="code">ordershed.job.offer</field>
+        <field name="prefix">JOB/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

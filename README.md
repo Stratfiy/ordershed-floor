@@ -32,3 +32,17 @@ scripts/       setup and provisioning
 
 ## Licence rules
 No Odoo Enterprise code. OCA modules stay unchanged. No Odoo name or logo in the product.
+
+## Demo shop
+
+`scripts/demo_build.sh <odoo 20 dir> <python> floor_demo [db host]` builds a demo machine shop
+("Demo Precision Works", Hosur; invented) with Floor branding, the OrderShed app in Supply mode,
+Indian chart of accounts with GST, machines and a final-inspection checklist. It then runs one
+OrderShed job end to end (offer → accept → production → inspection → dispatch → GST invoice →
+payment) and leaves three more jobs at other stages. Log in as `admin` / `floor-demo` (local demo only).
+
+What is real and what is a stand-in today:
+- Real: job offers, accept / counter / decline, sales order and manufacturing order creation,
+  inspection, delivery, invoice, payment, stage tracking and the order timeline.
+- Stand-in: offers are created inside the shop's database. Sending them from the OrderShed back
+  office and pushing status back over the API is the next step (`ordershed_hub`).

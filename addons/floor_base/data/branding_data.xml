@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- Apps list shows only what Floor can install: no paid upstream apps -->
+    <record id="base.open_module_tree" model="ir.actions.act_window">
+        <field name="domain">[('to_buy', '=', False)]</field>
+    </record>
+    <!-- The system user that posts automatic messages -->
+    <record id="base.partner_root" model="res.partner">
+        <field name="name">Floor</field>
+        <field name="image_1920" type="base64" file="floor_base/static/description/icon.png" />
+    </record>
+    <!-- Floor colours for documents, emails and the portal of a new database -->
+    <record id="base.main_company" model="res.company">
+        <field name="primary_color">#1D4F73</field>
+        <field name="secondary_color">#B86B3A</field>
+        <field name="email_primary_color">#1F2933</field>
+        <field name="email_secondary_color">#1D4F73</field>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_job_user,OrderShed jobs: user,ordershed.job.offer,base.group_user,r,
+access_job_mrp,OrderShed jobs: production,ordershed.job.offer,mrp.group_mrp_user,ru,
+access_job_sale,OrderShed jobs: sales,ordershed.job.offer,sales_team.group_sale_salesman,cru,
+access_job_manager,OrderShed jobs: manager,ordershed.job.offer,mrp.group_mrp_manager,crud,
+rule_job_company,OrderShed jobs: own company,ordershed.job.offer,,crud,"[('company_id', 'in', company_ids)]"
