@@ -174,3 +174,198 @@ env.cr.commit()
 for job in jobs:
     job.invalidate_recordset()
     print(job.name, job.part_name, job.state, job.stage, job.progress)
+
+
+# ----------------------------------------------------------------------
+# The shop's own business, outside OrderShed: CRM, sales, purchase,
+# incoming inspection, work orders on machines, maintenance, quality issues,
+# people, helpdesk. All names are invented.
+# ----------------------------------------------------------------------
+Partner = env["res.partner"]
+Product = env["product.product"]
+
+
+def partner(name, city, **kw):
+    return Partner.search([("name", "=", name)], limit=1) or Partner.create(
+        {"name": name, "city": city, "is_company": True,
+         "country_id": env.ref("base.in").id, "state_id": env.ref("base.state_in_tn").id, **kw}
+    )
+
+
+pumps = partner("Sri Lakshmi Pumps", "Coimbatore", email="purchase@example.com")
+auto = partner("Krishna Auto Components", "Hosur", email="buyer@example.com")
+metals = partner("Hosur Metal Mart", "Hosur", email="sales@example.com")
+
+wc = {w.name: w for w in env["mrp.workcenter"].search([])}
+
+# incoming inspection on raw material receipts
+incoming_test = Test.search([("name", "=", "Incoming material check")], limit=1) or Test.create(
+    {
+        "name": "Incoming material check",
+        "test_lines": [
+            Command.create({"name": "Bar diameter 50 mm", "type": "quantitative",
+                            "min_value": 49.5, "max_value": 50.5, "uom_id": mm.id}),
+            Command.create({"name": "Mill test certificate received", "type": "qualitative",
+                            "ql_values": [Command.create({"name": "Yes", "ok": True}),
+                                          Command.create({"name": "No", "ok": False})]}),
+        ],
+    }
+)
+receipt_type = env.ref("stock.warehouse0").in_type_id
+receipt_trigger = env["qc.trigger"].search([("picking_type_id", "=", receipt_type.id)], limit=1)
+
+bar = Product.search([("default_code", "=", "RM-SS304-50")], limit=1)
+if not bar:
+    bar = Product.create({
+        "name": "SS304 round bar 50 mm (per piece cut)", "default_code": "RM-SS304-50",
+        "type": "consu", "is_storable": True, "sale_ok": False, "purchase_ok": True,
+        "standard_price": 180,
+        "seller_ids": [Command.create({"partner_id": metals.id, "price": 180, "delay": 2})],
+        "qc_triggers": [Command.create({"trigger": receipt_trigger.id, "test": incoming_test.id})]
+        if receipt_trigger else [],
+    })
+
+hub = Product.search([("default_code", "=", "SLP-IH-200")], limit=1)
+if not hub:
+    hub = Product.create({
+        "name": "Impeller hub", "default_code": "SLP-IH-200", "type": "consu",
+        "is_storable": True, "sale_ok": True, "list_price": 650,
+        "taxes_id": [Command.set(company.account_sale_tax_id.ids)],
+    })
+    env["mrp.bom"].create({
+        "product_tmpl_id": hub.product_tmpl_id.id, "product_qty": 1,
+        "bom_line_ids": [Command.create({"product_id": bar.id, "product_qty": 1})],
+        "operation_ids": [
+            Command.create({"name": "Turning", "workcenter_id": wc["CNC Lathe-1"].id, "time_cycle_manual": 12}),
+            Command.create({"name": "Keyway and holes", "workcenter_id": wc["VMC-1"].id, "time_cycle_manual": 8}),
+            Command.create({"name": "Deburr and wash", "workcenter_id": wc["Deburr and wash"].id, "time_cycle_manual": 3}),
+        ],
+    })
+
+# CRM: one won deal, one in the pipeline
+Lead = env["crm.lead"]
+if not Lead.search_count([]):
+    Lead.create({"name": "Impeller hubs, monthly 100", "partner_id": pumps.id, "type": "opportunity",
+                 "expected_revenue": 65000 * 12, "probability": 90, "user_id": admin.id})
+    Lead.create({"name": "Brake caliper brackets, trial lot", "partner_id": auto.id, "type": "opportunity",
+                 "expected_revenue": 240000, "probability": 30, "user_id": admin.id})
+    Lead.create({"name": "Valve body machining, 500 per month", "partner_id": metals.id, "type": "opportunity",
+                 "expected_revenue": 1800000, "probability": 10, "user_id": admin.id})
+
+SO = env["sale.order"]
+order = SO.search([("partner_id", "=", pumps.id)], limit=1)
+if not order:
+    order = SO.create({
+        "partner_id": pumps.id, "client_order_ref": "PO-SLP-1142",
+        "opportunity_id": Lead.search([("partner_id", "=", pumps.id)], limit=1).id,
+        "order_line": [Command.create({"product_id": hub.id, "product_uom_qty": 100, "price_unit": 650})],
+    })
+    order.action_confirm()
+
+    # buy the bars
+    PO = env["purchase.order"]
+    po = PO.create({"partner_id": metals.id, "origin": order.name,
+                    "order_line": [Command.create({"product_id": bar.id, "product_qty": 100, "price_unit": 180})]})
+    po.button_confirm()
+    receipt = po.picking_ids[:1]
+    for move in receipt.move_ids:
+        move.quantity = move.product_uom_qty
+        move.picked = True
+    receipt.button_validate()
+    for insp in env["qc.inspection"].search([("picking_id", "=", receipt.id)]):
+        for line in insp.inspection_lines:
+            if line.question_type == "quantitative":
+                line.quantitative_value = 50.1
+            else:
+                line.qualitative_value = line.possible_ql_values.filtered("ok")[:1]
+        insp.action_confirm()
+    po.action_create_invoice()
+    bill = po.invoice_ids[:1]
+    bill.invoice_date = today
+    bill.action_post()
+
+    # make the hubs, operation by operation
+    bom = env["mrp.bom"]._bom_find(hub)[hub]
+    mo = env["mrp.production"].create({"product_id": hub.id, "product_qty": 100, "bom_id": bom.id,
+                                       "origin": order.name})
+    mo.action_confirm()
+    mo.action_assign()
+    for wo in mo.workorder_ids.sorted("id"):
+        wo.button_start()
+        wo.button_finish()
+    mo.qty_producing = 100
+    for move in mo.move_raw_ids:
+        move.picked = True
+    mo.button_mark_done()
+
+    # ship and invoice
+    delivery = order.picking_ids.filtered(lambda p: p.state not in ("done", "cancel"))
+    delivery.action_assign()
+    for move in delivery.move_ids:
+        move.quantity = move.product_uom_qty
+        move.picked = True
+    delivery.button_validate()
+    inv = order._create_invoices()
+    inv.action_post()
+
+    # second order for the other customer, waiting on the machines
+    order2 = SO.create({
+        "partner_id": auto.id, "client_order_ref": "KAC/PO/0098",
+        "order_line": [Command.create({"product_id": hub.id, "product_uom_qty": 40, "price_unit": 680})],
+    })
+    order2.action_confirm()
+    mo2 = env["mrp.production"].create({"product_id": hub.id, "product_qty": 40, "bom_id": bom.id,
+                                        "origin": order2.name})
+    mo2.action_confirm()
+
+# machines and maintenance
+Equipment = env["maintenance.equipment"]
+kind = env["maintenance.kind"].search([("name", "=", "Monthly service")], limit=1) or env[
+    "maintenance.kind"].create({"name": "Monthly service"})
+for name, serial in (("VMC-1", "VMC-2019-0412"), ("CNC Lathe-1", "CL-2021-1187"), ("Air compressor", "AC-2018-0033")):
+    if not Equipment.search([("name", "=", name)]):
+        eq = Equipment.create({"name": name, "serial_no": serial})
+        env["maintenance.plan"].create({
+            "equipment_id": eq.id, "name": f"Monthly service: {name}", "interval": 1,
+            "interval_step": "month", "start_maintenance_date": today, "duration": 2,
+            "maintenance_plan_horizon": 2, "planning_step": "month", "maintenance_kind_id": kind.id,
+        })
+env["maintenance.equipment"]._cron_generate_requests()
+if not env["maintenance.request"].search_count([("maintenance_type", "=", "corrective")]):
+    env["maintenance.request"].create({
+        "name": "Spindle noise above 6,000 rpm", "equipment_id": Equipment.search([("name", "=", "VMC-1")]).id,
+        "maintenance_type": "corrective", "priority": "2",
+    })
+
+# quality issue
+NC = env["mgmtsystem.nonconformity"]
+if not NC.search_count([]):
+    origin = env["mgmtsystem.nonconformity.origin"].search([], limit=1) or env[
+        "mgmtsystem.nonconformity.origin"].create({"name": "Internal inspection"})
+    NC.create({
+        "name": "3 impeller hubs: bore undersize",
+        "partner_id": pumps.id, "responsible_user_id": admin.id, "manager_user_id": admin.id,
+        "origin_ids": [Command.set(origin.ids)],
+        "description": "Bore measured 19.97 mm on 3 of 100 pieces (spec 20 H7). Parts held for rework.",
+    })
+
+# people
+Employee = env["hr.employee"]
+if Employee.search_count([]) < 4:
+    for name, job in (("Murugan S", "VMC operator"), ("Karthik R", "CNC lathe operator"),
+                      ("Divya P", "Quality inspector"), ("Senthil K", "Maintenance technician")):
+        emp = Employee.create({"name": name, "job_title": job})
+        env["hr.attendance"].create({"employee_id": emp.id,
+                                     "check_in": f"{today} 03:00:00", "check_out": f"{today} 11:30:00"})
+
+# helpdesk
+if "helpdesk.ticket" in env and not env["helpdesk.ticket"].search_count([]):
+    env["helpdesk.ticket"].create({"name": "Delivery schedule for next 3 months",
+                                   "description": "<p>Please share dispatch dates for Jan to Mar.</p>",
+                                   "partner_id": pumps.id})
+
+env.cr.commit()
+print("own business:", order.name, order.invoice_ids.mapped("name"),
+      env["mrp.production"].search_count([]), "MOs,",
+      env["qc.inspection"].search_count([]), "inspections,",
+      env["maintenance.request"].search_count([]), "maintenance requests")

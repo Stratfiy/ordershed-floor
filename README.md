@@ -39,7 +39,11 @@ No Odoo Enterprise code. OCA modules stay unchanged. No Odoo name or logo in the
 ("Demo Precision Works", Hosur; invented) with Floor branding, the OrderShed app in Supply mode,
 Indian chart of accounts with GST, machines and a final-inspection checklist. It then runs one
 OrderShed job end to end (offer → accept → production → inspection → dispatch → GST invoice →
-payment) and leaves three more jobs at other stages. Log in as `admin` / `floor-demo` (local demo only).
+payment) and leaves three more jobs at other stages. It also runs the shop's own business:
+CRM pipeline, a customer order, raw material purchase with incoming inspection, a production
+order through three work orders on the machines, delivery and GST invoice, vendor bill,
+preventive maintenance plans and a breakdown request, a non-conformity, employees with
+attendance, and a helpdesk ticket. Log in as `admin` / `floor-demo` (local demo only).
 
 What is real and what is a stand-in today:
 - Real: job offers, accept / counter / decline, sales order and manufacturing order creation,

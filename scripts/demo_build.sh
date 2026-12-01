@@ -12,7 +12,7 @@ dropdb -h "$HOST" --if-exists "$DB"
 echo 'env.company.write({"country_id": env.ref("base.in").id, "currency_id": env.ref("base.INR").id}); env.ref("base.INR").active=True; env.cr.commit()' \
   | "$PY" odoo-bin shell --db_host="$HOST" --addons-path="$AP" -d "$DB" --log-level=warn
 "$PY" odoo-bin --db_host="$HOST" --addons-path="$AP" -d "$DB" \
-  -i floor_base,ordershed_connector,l10n_in,maintenance,purchase,contacts,quality_control_stock_oca \
+  -i floor_base,ordershed_connector,l10n_in,maintenance_plan,purchase,contacts,crm,hr_attendance,hr_holidays,quality_control_stock_oca,mgmtsystem_nonconformity,helpdesk_mgmt \
   --without-demo=all --stop-after-init --log-level=warn
 echo "exec(open('$R/scripts/demo_shop.py').read())" \
   | "$PY" odoo-bin shell --db_host="$HOST" --addons-path="$AP" -d "$DB" --log-level=warn
