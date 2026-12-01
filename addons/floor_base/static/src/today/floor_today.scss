@@ -109,18 +109,25 @@
         }
     }
 
-    // every area of the factory
+    // every area of the factory, one card each
     .ft-area-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px 40px;
+        gap: 14px;
     }
     .ft-area {
-        border-top: 2px solid var(--ft-ink);
-        padding: 12px 0 18px;
+        background: #fff;
+        border: 1px solid var(--ft-line);
+        border-radius: 16px;
+        padding: 16px 16px 12px;
         h3 {
-            font-size: 1rem; font-weight: 650; margin: 0 0 6px;
-            .oi { font-size: 1.2em; vertical-align: -0.18em; color: var(--ft-blue); margin-right: 4px; }
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.05rem; font-weight: 650; margin: 0 0 10px; padding: 0 4px;
+            .oi {
+                flex: none; width: 36px; height: 36px; border-radius: 10px;
+                background: #e9eef4; color: var(--ft-blue);
+                display: grid; place-items: center; font-size: 1.25rem;
+            }
         }
     }
     .ft-line {
@@ -139,6 +146,7 @@
         .ft-page { padding: 24px 16px 56px; }
         .ft-head h1 { font-size: 1.6rem; }
         .ft-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .ft-area { padding: 14px 12px 10px; }
         .ft-area-grid { grid-template-columns: 1fr; }
         .ft-offer { flex-wrap: wrap; .ft-offer-text { flex-basis: calc(100% - 60px); } .btn { flex: 1; } }
         .ft-jobs li {

@@ -47,7 +47,7 @@
                     <h2>Your whole factory</h2>
                     <div class="ft-area-grid">
                         <article t-foreach="d.areas" t-as="area" t-key="area.key" class="ft-area">
-                            <h3><i class="oi" t-att-data-icon="area.icon" /> <t t-out="area.name" /></h3>
+                            <h3><i class="oi" t-att-data-icon="area.icon" /><span t-out="area.name" /></h3>
                             <button t-foreach="area.lines" t-as="line" t-key="line.label" type="button"
                                 class="ft-line" t-att-data-tone="line.tone" t-on-click="() => this.open(line)">
                                 <span t-out="line.label" />
