@@ -38,6 +38,16 @@ class TierReview(models.Model):
         readonly=True,
         help="People added because somebody is away or because nobody answered.",
     )
+    approved_by_ids = fields.Many2many(
+        "res.users",
+        "tier_review_floor_approved_by_rel",
+        "review_id",
+        "user_id",
+        string="Approved so far",
+        readonly=True,
+        help="When a rule needs several approvals: the people who have given theirs.",
+    )
+    approvals_needed = fields.Integer(related="definition_id.floor_min_approvals")
     approved_amount = fields.Float(readonly=True, help="Document total when this approval was given.")
     document_name = fields.Char(string="Document", compute="_compute_document_name")
 
@@ -45,12 +55,17 @@ class TierReview(models.Model):
 
     @api.model
     def _get_reviewer_fields(self):
-        return super()._get_reviewer_fields() + ["extra_reviewer_ids"]
+        return super()._get_reviewer_fields() + ["extra_reviewer_ids", "approved_by_ids"]
 
     def _get_reviewers(self):
         users = super()._get_reviewers() or self.env["res.users"]
+        if self.review_type == "floor_manager":
+            record = self._floor_record()
+            if record is not None and hasattr(record, "_floor_maker_employee"):
+                users |= record._floor_maker_employee().parent_id.user_id
         users |= self.extra_reviewer_ids
-        return users - self._floor_blocked_users()
+        # somebody who has already given one of several approvals does not approve twice
+        return users - self._floor_blocked_users() - self.approved_by_ids
 
     def _floor_company(self):
         self.ensure_one()
@@ -123,6 +138,15 @@ class TierReview(models.Model):
                     return True
             becoming_pending = self.filtered(lambda r: r.status != "pending")
         if status == "approved":
+            # rules that need several approvals: count this one, and stay open until enough
+            not_enough = self.browse()
+            for review in self.filtered(lambda r: r.status == "pending" and r.approvals_needed > 1):
+                if review._floor_count_approval(vals):
+                    not_enough |= review
+            if not_enough:
+                self -= not_enough
+                if not self:
+                    return True
             for review in self.filtered(lambda r: r.status != "approved"):
                 record = review._floor_record()
                 amount = record._floor_amount() if record is not None and hasattr(record, "_floor_amount") else None
@@ -140,6 +164,29 @@ class TierReview(models.Model):
             super().write({"remind_at": False, "escalate_at": False})
             self._floor_sync_activities()
         return res
+
+    def _floor_count_approval(self, vals):
+        """Record one of several approvals. True when more are still needed."""
+        self.ensure_one()
+        user = self.env["res.users"].browse(vals.get("done_by")) or self.env.user
+        given = self.approved_by_ids | user
+        super(TierReview, self).write({"approved_by_ids": [(4, user.id)]})
+        if len(given) >= self.approvals_needed:
+            return False
+        self._floor_post(
+            self.env._(
+                "Approved by %(who)s (%(rule)s). %(given)s of %(needed)s approvals given.",
+                who=user.name,
+                rule=self.name or "",
+                given=len(given),
+                needed=self.approvals_needed,
+            ),
+            self._floor_askers(),
+        )
+        self._floor_sync_activities()
+        if not self.reviewer_ids.filtered(lambda u: not u._floor_is_away()):
+            self._floor_escalate(self.env._("Not enough people are available to approve this."))
+        return True
 
     def _floor_too_early(self):
         self.ensure_one()
@@ -185,6 +232,7 @@ class TierReview(models.Model):
             review.write(
                 {
                     "pending_since": now,
+                    "approved_by_ids": [(5, 0, 0)],
                     "reminder_count": 0,
                     "escalation_level": "none",
                     "escalation_note": False,

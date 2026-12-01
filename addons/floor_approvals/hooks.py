@@ -9,3 +9,5 @@ def post_init_hook(env):
         env["res.company"].search([("floor_approval_owner_id", "=", False)]).write(
             {"floor_approval_owner_id": admin.id}
         )
+    for definition in env["tier.definition"].with_context(active_test=False).search([]):
+        definition.floor_order = 10000 - definition.sequence

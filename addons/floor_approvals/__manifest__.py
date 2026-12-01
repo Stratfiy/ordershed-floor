@@ -3,12 +3,12 @@
 {
     "name": "Floor Approvals",
     "summary": "Approval rules by amount, reminders, escalation, cover for people on leave",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Productivity",
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",
     "license": "AGPL-3",
-    "depends": ["base_tier_validation", "purchase_tier_validation", "sale_tier_validation", "resource"],
+    "depends": ["base_tier_validation", "purchase_tier_validation", "sale_tier_validation", "resource", "hr"],
     "data": [
         "data/approval_data.xml",
         "views/approval_views.xml",

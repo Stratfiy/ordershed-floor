@@ -164,6 +164,165 @@ class TestFloorApprovals(TransactionCase):
         self.assertAlmostEqual(order._floor_amount(), 60000)
         self.assertTrue(order.need_validation)
 
+    # ------------------------------------------------------------------ each company's own levels
+
+    def test_07_five_levels_in_order(self):
+        people = self.manager | self.cover | self.owner
+        extra = [
+            new_test_user(self.env, login=f"fa_level{i}", name=f"Level {i}", groups="purchase.group_purchase_user")
+            for i in (1, 2)
+        ]
+        chain = [extra[0], extra[1], self.manager, self.cover, self.owner]
+        (self.rule_manager | self.rule_owner).active = False
+        for position, person in enumerate(chain):
+            self.env["tier.definition"].create(
+                {
+                    "name": f"Level {position + 1}",
+                    "model_id": self.po_model.id,
+                    "review_type": "individual",
+                    "reviewer_id": person.id,
+                    "floor_min_amount": 10000 * (position + 1),
+                    "approve_sequence": True,
+                    "floor_order": position + 1,
+                }
+            )
+        self.assertTrue(people)
+        small = self.po(25000)  # only the first two levels apply
+        self.assertEqual(len(self.ask(small)), 2)
+        order = self.po(80000)
+        reviews = self.ask(order).sorted("sequence")
+        self.assertEqual(reviews.mapped("name"), [f"Level {n}" for n in range(1, 6)])
+        for position, person in enumerate(chain):
+            self.assertEqual(
+                reviews.mapped("status"), ["approved"] * position + ["pending"] + ["waiting"] * (4 - position)
+            )
+            # nobody further down the chain can jump ahead
+            for later in chain[position + 1:]:
+                self.approve(order, later)
+            self.assertEqual(reviews[position].status, "pending")
+            self.approve(order, person)
+        self.assertEqual(order.validation_status, "validated")
+        order.with_user(self.buyer).button_confirm()
+        self.assertEqual(order.state, "purchase")
+
+    def test_08_dragging_a_rule_up_asks_it_first(self):
+        order = self.po(200000)
+        reviews = self.ask(order).sorted("sequence")
+        self.assertEqual(reviews.mapped("definition_id"), self.rule_manager | self.rule_owner)
+        self.assertEqual(reviews[0].definition_id, self.rule_manager)
+        order.restart_validation()
+        self.rule_owner.floor_order = 1
+        self.rule_manager.floor_order = 2
+        reviews = self.ask(order).sorted("sequence")
+        self.assertEqual(reviews[0].definition_id, self.rule_owner)
+        self.assertEqual(reviews[0].status, "pending")
+
+    def test_09_rule_for_some_vendors_only(self):
+        other = self.env["res.partner"].create({"name": "Trusted vendor"})
+        self.rule_manager.floor_partner_ids = self.vendor
+        self.assertTrue(self.po(60000).need_validation)
+        self.assertFalse(self.po(60000, partner_id=other.id).need_validation)
+
+    def test_09b_rule_for_some_item_categories_only(self):
+        capital = self.env["product.category"].create({"name": "Capital items"})
+        machines = self.env["product.category"].create({"name": "Machines", "parent_id": capital.id})
+        lathe = self.env["product.product"].create({"name": "Lathe", "type": "consu", "categ_id": machines.id})
+        self.rule_manager.write({"floor_product_categ_ids": [Command.set(capital.ids)], "floor_min_amount": 0})
+        self.assertFalse(self.po(60000).need_validation)
+        order = self.po(60000)
+        order.with_user(self.buyer).write(
+            {"order_line": [Command.create({"product_id": lathe.id, "product_qty": 1, "price_unit": 5, "tax_ids": False})]}
+        )
+        order.invalidate_recordset()
+        self.assertTrue(order.need_validation, "a line in a category under the chosen one counts")
+
+    def test_09c_rule_for_some_departments_only(self):
+        stores = self.env["hr.department"].create({"name": "Stores"})
+        toolroom = self.env["hr.department"].create({"name": "Tool room"})
+        self.env["hr.employee"].create({"name": "Buyer", "user_id": self.buyer.id, "department_id": stores.id})
+        self.rule_manager.floor_department_ids = toolroom
+        self.assertFalse(self.po(60000).need_validation)
+        self.rule_manager.floor_department_ids = stores | toolroom
+        self.assertTrue(self.po(60000).need_validation)
+
+    def test_09d_the_makers_manager_approves(self):
+        boss = self.env["hr.employee"].create({"name": "Cover", "user_id": self.cover.id})
+        self.env["hr.employee"].create({"name": "Buyer", "user_id": self.buyer.id, "parent_id": boss.id})
+        self.rule_manager.write({"review_type": "floor_manager", "reviewer_id": False})
+        order = self.po(60000)
+        review = self.ask(order)
+        self.assertEqual(review.reviewer_ids, self.cover)
+        self.approve(order, self.manager)
+        self.assertEqual(review.status, "pending")
+        self.approve(order, self.cover)
+        self.assertEqual(review.status, "approved")
+        # somebody with no manager on record: it goes to the final approver, not nowhere
+        review = self.ask(self.po(60000, user=self.manager), self.manager)
+        self.assertEqual(review.reviewer_ids, self.owner)
+        self.assertEqual(review.escalation_level, "escalated")
+
+    def test_09e_two_of_three_must_approve(self):
+        third = new_test_user(self.env, login="fa_third", name="Third", groups="purchase.group_purchase_user")
+        group = self.env["res.groups"].create(
+            {"name": "FA committee", "user_ids": [Command.set((self.manager | self.cover | third).ids)]}
+        )
+        self.rule_manager.write(
+            {"review_type": "group", "reviewer_id": False, "reviewer_group_id": group.id, "floor_min_approvals": 2}
+        )
+        order = self.po(60000)
+        review = self.ask(order)
+        self.approve(order, self.manager)
+        self.assertEqual(review.status, "pending")
+        self.assertEqual(review.approved_by_ids, self.manager)
+        self.assertNotIn(self.manager, review.reviewer_ids)
+        self.assertIn("1 of 2 approvals given", order.floor_status_note)
+        with self.assertRaises(ValidationError):
+            order.with_user(self.buyer).button_confirm()
+        # the same person cannot give the second approval
+        self.approve(order, self.manager)
+        self.assertEqual(review.status, "pending")
+        self.approve(order, third)
+        self.assertEqual(review.status, "approved")
+        self.assertEqual(review.approved_by_ids, self.manager | third)
+        order.with_user(self.buyer).button_confirm()
+        self.assertEqual(order.state, "purchase")
+
+    def test_09f_one_approval_of_two_is_lost_when_the_order_changes(self):
+        group = self.env["res.groups"].create(
+            {"name": "FA committee", "user_ids": [Command.set((self.manager | self.cover).ids)]}
+        )
+        self.rule_manager.write(
+            {"review_type": "group", "reviewer_id": False, "reviewer_group_id": group.id, "floor_min_approvals": 2}
+        )
+        order = self.po(60000)
+        self.ask(order)
+        self.approve(order, self.manager)
+        order.with_user(self.buyer).order_line.price_unit = 61000
+        order.invalidate_recordset()
+        self.assertFalse(order.review_ids)
+        review = self.ask(order)
+        self.assertFalse(review.approved_by_ids)
+        self.assertEqual(review.reviewer_ids, self.manager | self.cover)
+
+    def test_09g_several_approvals_need_a_group(self):
+        with self.assertRaises(ValidationError):
+            self.rule_manager.floor_min_approvals = 2
+        with self.assertRaises(ValidationError):
+            self.rule_manager.floor_min_approvals = 0
+
+    def test_09h_two_approvals_but_only_one_person_available(self):
+        group = self.env["res.groups"].create({"name": "FA small", "user_ids": [Command.set(self.manager.ids)]})
+        self.rule_manager.write(
+            {"review_type": "group", "reviewer_id": False, "reviewer_group_id": group.id, "floor_min_approvals": 2}
+        )
+        order = self.po(60000)
+        review = self.ask(order)
+        self.approve(order, self.manager)
+        self.assertEqual(review.status, "pending")
+        self.assertEqual(review.reviewer_ids, self.owner)
+        self.approve(order, self.owner)
+        self.assertEqual(review.status, "approved")
+
     # ------------------------------------------------------------------ who may approve
 
     def test_10_maker_cannot_approve_own_document(self):

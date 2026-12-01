@@ -63,7 +63,9 @@ waiting for paper. No OrderShed app: it shows Floor on its own, for any kind of 
 
 `floor_approvals` (ours, AGPL) on top of the OCA approval engine (`base_tier_validation`, ported from 18.0).
 
-- **Rules by amount.** "Purchase of ₹50,000 or more: purchase manager", "₹2,00,000 or more: owner". Several rules on one document are asked in order.
+- **Each company's own levels.** One rule per level, as many as needed (tested with five). Drag the rules list to set the order: the rule on top is asked first.
+- **When a rule applies.** From an amount, and optionally only for chosen vendors or customers, item categories, or departments.
+- **Who approves.** A named person, anyone in a group, the manager of the person who made the document, or a person named on the document. A group rule can need several approvals ("2 of 3").
 - **Reminders and escalation.** No answer in the set hours (working hours by default): a reminder, then the approval also goes to the next person up. With nobody left it is flagged "Nobody is answering" and keeps reminding daily. Nothing is ever approved automatically.
 - **Away and cover.** A user sets "Away until" and "Covered by" in their preferences; approved leave counts too. With no cover it goes up at once.
 - **Four-eyes rule.** The person who made a document cannot approve it. The company's final approver is the exception.
@@ -71,7 +73,7 @@ waiting for paper. No OrderShed app: it shows Floor on its own, for any kind of 
 - **Changes.** Changing quantity, price, lines or vendor resets the approval. Notes and dates do not. A confirmed order may grow by the company's tolerance (10%); more than that, or growing into a higher rule, is refused.
 - Approval messages are internal notes: vendors and customers never see them.
 
-Settings: company form, tab Approvals. Rules: Approvals > Rules. Covered for purchase and sales orders today; 48 automated cases in `addons/floor_approvals/tests`.
+Settings: company form, tab Approvals. Rules: Approvals > Rules. Covered for purchase and sales orders today; 58 automated cases in `addons/floor_approvals/tests`.
 
 The demo logs in as `admin` (owner), `manager` and `buyer`, all with the demo password, to show the three sides.
 

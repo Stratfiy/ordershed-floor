@@ -10,7 +10,7 @@ class TierValidation(models.AbstractModel):
 
     floor_status_note = fields.Char(compute="_compute_floor_status_note")
 
-    @api.depends("review_ids.status", "review_ids.reviewer_ids", "review_ids.escalation_level")
+    @api.depends("review_ids.status", "review_ids.reviewer_ids", "review_ids.escalation_level", "review_ids.approved_by_ids")
     def _compute_floor_status_note(self):
         """One line for the banner: who it is waiting for, or who rejected it and why."""
         for rec in self:
@@ -26,6 +26,13 @@ class TierValidation(models.AbstractModel):
             elif pending:
                 names = ", ".join(pending.reviewer_ids.mapped("name")) or self.env._("nobody yet")
                 note = self.env._("Waiting for %(names)s. Rule: %(rule)s.", names=names, rule=pending.name or "")
+                if pending.approvals_needed > 1:
+                    note = self.env._(
+                        "%(note)s %(given)s of %(needed)s approvals given.",
+                        note=note,
+                        given=len(pending.approved_by_ids),
+                        needed=pending.approvals_needed,
+                    )
                 if pending.escalation_level != "none" and pending.escalation_note:
                     note = f"{note} {pending.escalation_note}"
             rec.floor_status_note = note
@@ -52,7 +59,39 @@ class TierValidation(models.AbstractModel):
                 lambda r: r._floor_amount() is not None
                 and float_compare(r._floor_amount(), tier.floor_min_amount, precision_rounding=precision) >= 0
             )
+        tier = tier.sudo()
+        if records and tier.floor_partner_ids and "partner_id" in self._fields:
+            partners = tier.floor_partner_ids
+            records = records.filtered(
+                lambda r: r.partner_id in partners or r.partner_id.commercial_partner_id in partners
+            )
+        if records and tier.floor_product_categ_ids:
+            categories = self.env["product.category"].sudo().search(
+                [("id", "child_of", tier.floor_product_categ_ids.ids)]
+            )
+            records = records.filtered(lambda r: r._floor_item_categories() & categories)
+        if records and tier.floor_department_ids:
+            departments = tier.floor_department_ids
+            records = records.filtered(lambda r: r._floor_maker_employee().department_id in departments)
         return records
+
+    def _floor_item_categories(self):
+        """Categories of the items on the document (through its lines, or its own item)."""
+        self.ensure_one()
+        record = self.sudo()
+        if "order_line" in self._fields and "product_id" in record.order_line._fields:
+            return record.order_line.product_id.categ_id
+        if "product_id" in self._fields:
+            return record.product_id.categ_id
+        return self.env["product.category"]
+
+    def _floor_maker_employee(self):
+        """Employee record of the person who made the document, in the document's company."""
+        self.ensure_one()
+        maker = self.sudo().create_uid
+        company = self._get_company()
+        employees = maker.employee_ids
+        return (employees.filtered(lambda e: e.company_id == company) or employees)[:1]
 
     # ------------------------------------------------------------------ changes while or after approval
 

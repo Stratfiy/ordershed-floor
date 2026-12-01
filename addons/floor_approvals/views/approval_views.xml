@@ -86,14 +86,14 @@
         <field name="model">tier.definition</field>
         <field name="priority">50</field>
         <field name="arch" type="xml">
-            <list default_order="model, sequence desc">
+            <list default_order="floor_order, id">
+                <field name="floor_order" widget="handle" />
                 <field name="name" />
                 <field name="model_id" string="Applies to" />
                 <field name="floor_currency_id" column_invisible="1" />
                 <field name="floor_min_amount" />
                 <field name="reviewer_id" string="Approver" />
                 <field name="reviewer_group_id" string="Approver group" optional="show" />
-                <field name="sequence" string="Order" optional="show" />
                 <field name="floor_escalate_after_hours" />
                 <field name="floor_escalation_user_id" optional="show" />
                 <field name="company_id" groups="base.group_multi_company" />
@@ -120,6 +120,9 @@
                         <group string="When">
                             <field name="model_id" string="Applies to" options="{'no_create': True}" required="1" />
                             <field name="floor_min_amount" />
+                            <field name="floor_partner_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field name="floor_product_categ_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field name="floor_department_ids" widget="many2many_tags" options="{'no_create': True}" />
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
                         </group>
                         <group string="Who approves">
@@ -127,8 +130,9 @@
                             <field name="reviewer_id" string="Person" invisible="review_type != 'individual'" required="review_type == 'individual'" />
                             <field name="reviewer_group_id" string="Group" invisible="review_type != 'group'" required="review_type == 'group'" />
                             <field name="reviewer_field_id" string="Field on the document" invisible="review_type != 'field'" required="review_type == 'field'" options="{'no_create': True}" />
-                            <field name="sequence" string="Order (higher is asked first)" help="When several rules apply to one document, the rule with the highest number is asked first." />
+                            <field name="floor_min_approvals" invisible="review_type != 'group'" />
                             <field name="approve_sequence" string="Ask one level at a time" />
+                            <div class="text-muted" colspan="2">When several rules apply to one document, the order is the order of the rules list: drag a rule up to ask it earlier.</div>
                         </group>
                     </group>
                     <group>
