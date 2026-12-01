@@ -3,22 +3,24 @@
 Base: **Odoo 20 Community** + OCA modules + our add-ons. OCA modules come from OCA's 20.0 releases where they exist (`third_party20/`) and from our own ports of 19.0 otherwise (`oca20/`, see docs/PORTING_20.md). Status checked 1 Dec 2026.
 
 Tags: **CE** = Odoo Community · **OCA** = free community module (repo/module) · **Build** = our add-on.
-Sides: **B** = buyer portal · **H** = our side (Hub) · **S** = supplier side (Floor).
+Sections: **1** = ordershed.com marketplace · **2** = back office · **3** = OrderShed Floor (every member company) · **4** = SaaS layer · **5** = AI.
 
 Tick an item only when it is built **and** tested on a real or sample database.
 
-## 1. Buyer side (B)
+## 1. Marketplace — ordershed.com
 
-- [ ] Buyer sign-up, company profile, NDA acceptance — CE portal + Build `ordershed_buyer_portal`
+- [ ] One sign-up: Buy / Supply / Both, company profile, NDA acceptance; creates the linked Floor database — Build `ordershed_marketplace` + `floor_saas`
+- [ ] Supplier area: onboarding checklist, certificates, offers, jobs, payouts — Build `ordershed_marketplace`
 - [ ] RFQ form: part, qty, material, tolerance tier, finish, target date — Build
 - [ ] Drawing upload (STEP, PDF, DXF), revision per RFQ — Build `floor_drawings`
 - [ ] Quote view, accept, PO upload, advance payment instructions — CE portal + Build
 - [ ] Order timeline (Amazon-style): every status update, photos, inspection reports — Build
 - [ ] Documents: invoices, CoC, inspection, packing list, CoO, CBAM — Build
 - [ ] Past orders, reorder, messages with OrderShed team — CE portal + Build
-- [ ] Never shows partner shop identity — Build (rule)
+- [ ] Never shows supplier identity on Managed orders — Build (rule)
+- [ ] Direct orders (India): pick from 2–3 matched verified suppliers, supplier price + platform fee — Build (after GST check with CA)
 
-## 2. Our side — OrderShed Hub (H)
+## 2. Back office (internal)
 
 - [ ] CRM: buyer leads, pipeline, website visitors — CE
 - [ ] RFQ intake queue, DFM review notes — Build `ordershed_hub`
@@ -35,7 +37,9 @@ Tick an item only when it is built **and** tested on a real or sample database.
 - [ ] KPI dashboards, cash-flow view — OCA `mis-builder/mis_builder`, `mis_builder_cash_flow`
 - [ ] Email and WhatsApp templates at defined triggers, approval before send — CE + Build (Decibyl)
 
-## 3. Supplier side — OrderShed Floor (S)
+## 3. OrderShed Floor (every member company)
+
+Apps are pre-selected at sign-up by profile (Supply / Buy / Both); see docs/ARCHITECTURE.md.
 
 ### 3.1 Setup and master data
 - [ ] Company, branches, users, roles; Tamil, Hindi, English — CE
@@ -93,12 +97,13 @@ Tick an item only when it is built **and** tested on a real or sample database.
 - [ ] Excel, Word, PDF export of every document — Build
 
 ### 3.10 People
-- [ ] Employees, attendance, leave, recruitment, expenses — CE
+- [ ] Employees, attendance, time off (incl. India leave rules), recruitment, expenses, timesheets — CE (installed and checked on 20, 1 Dec 2026)
 - [ ] Operator skills per machine — Build
 - [ ] Payroll (PF, ESI, TDS, PT) — OCA `payroll` base + Build India rules; ship last, CA-tested
 
-### 3.11 OrderShed connection
-- [ ] Receive job offers: accept / counter / decline — Build `ordershed_connector`
+### 3.11 OrderShed connection (Sourcing and Supply modes)
+- [ ] Supply mode: receive job offers, accept / counter / decline — Build `ordershed_connector`
+- [ ] Sourcing mode: post RFQs with drawings, track orders and documents, reorder — Build `ordershed_connector`
 - [ ] Auto-sync status, QC docs, dispatch to Hub — Build
 - [ ] OrderShed payment tracking (15-day payout) — Build
 - [ ] Shop sees own scorecard — Build
@@ -125,14 +130,25 @@ Tick an item only when it is built **and** tested on a real or sample database.
 
 ## 4. SaaS layer (`floor_saas`)
 
-- [ ] Self-signup on floor.ordershed.com → template DB copy → `<shop>.floor.ordershed.com`
-- [ ] Plans and app gating: Partner (free) · Starter · Pro · Export
-- [ ] Trials, billing from the company's own Odoo, plan limits
+- [ ] Provisioning from the ordershed.com sign-up → template DB copy → `<company>.floor.ordershed.com`
+- [ ] Plans and app gating: Free · Starter · Pro · Export · Startup · Enterprise (per factory, user limits; partner suppliers get Pro free while active)
+- [ ] 14-day Pro trial, then automatic fall-back to Free (paid apps read-only, no data deleted); reminders day 10 and 13
+- [ ] Billing from the company's own Odoo, plan limits, extra users
 - [ ] Assisted setup flow for Pro / Export
 - [ ] Daily backups, staging, upgrade runbook, monitoring
 - [ ] Data export when a shop leaves
 
-## 5. Left out on purpose
+## 5. AI (`floor_ai`, Claude API)
+
+- [ ] Key in AWS Secrets Manager / server env var; test and live keys; Console spend limit — Build
+- [ ] Read RFQ, PO and drawing PDFs into RFQs (Sonnet) — Build
+- [ ] "Ask Floor" through the ORM with the user's access rights (Haiku) — Build
+- [ ] Draft inspection reports and CoC from measured values — Build
+- [ ] WhatsApp and voice updates in Tamil/Hindi (with Decibyl, Sarvam) — Build
+- [ ] Quote helper: suggested machining time, approved by our team — Build
+- [ ] Per-company metering, paid plans only, pause on monthly limit — Build
+
+## 6. Left out on purpose
 
 Odoo Studio (we customise for shops), Enterprise-only apps of any kind, and any Odoo name or logo in the product.
 

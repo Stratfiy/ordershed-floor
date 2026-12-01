@@ -1,15 +1,15 @@
 # OrderShed Floor
 
-One codebase for all three sides of OrderShed, built on **Odoo 20 Community** + OCA modules + our add-ons:
+**OrderShed** is the marketplace where companies buy or sell parts. **OrderShed Floor** is the operations package linked behind every OrderShed account. One codebase, built on **Odoo 20 Community** + OCA modules + our add-ons:
 
-- **Buyer side** — OrderShed portal on ordershed.com
-- **Our side** — OrderShed Hub, the team's back office
-- **Supplier side** — OrderShed Floor, the factory and MSME suite each shop runs
+- **ordershed.com** — sign up to buy parts, supply parts, or both
+- **OrderShed Floor** — each member company's own linked database to run its operations
+- **Back office** — the NAutomation Labs team's database: quotes, offers, QC, export, payments
 
 A product of NAutomation Labs Private Limited.
 
 ## Docs
-- [Architecture](docs/ARCHITECTURE.md) — the three sides, how they connect, rules
+- [Architecture](docs/ARCHITECTURE.md) — marketplace + linked Floor, order types, rules, modules, AI
 - [Modules](docs/MODULES.md) — full feature checklist, tagged CE / OCA / Build
 - [Porting to 20](docs/PORTING_20.md) — how OCA modules are ported, and what changed
 
