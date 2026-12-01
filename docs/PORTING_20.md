@@ -7,8 +7,8 @@ Floor runs on **Odoo 20 Community**. OCA had released only a few modules for 20.
 | Folder | What | How it gets there |
 | --- | --- | --- |
 | `third_party20/` | Modules OCA already released for 20.0 | `scripts/fetch_oca20.sh` (not committed) |
-| `oca20/` | Our ports of OCA 19.0 modules | `scripts/port_to_20.py`, then hand fixes below |
-| `third_party/` | OCA 19.0 sources, input to the port | `scripts/fetch_oca.sh` (not committed) |
+| `oca20/` | Our ports of OCA 19.0 modules (and a few 18.0 ones) | `scripts/port_to_20.py`, then hand fixes below |
+| `third_party/` | OCA 19.0 sources (`src/`) and 18.0 sources (`src18/`), input to the port | `scripts/fetch_oca.sh`, `scripts/fetch_oca18.sh` (not committed) |
 
 When OCA releases a module for 20.0, delete our port from `oca20/` and add it to `fetch_oca20.sh`.
 
@@ -21,6 +21,8 @@ python3 scripts/port_to_20.py --odoo <odoo 20 src> --python <odoo 20 python> man
 The script copies the 19.0 module, bumps the version, runs each of Odoo's own `upgrade_code` scripts (19.x and 20.x) one at a time, restores the licence headers the tool strips, and replaces `t-esc` with `t-out` in views.
 
 Then: install it on a test database, run its tests, fix what is left.
+
+A module OCA has only released for 18.0 is ported the same way with `--from 18` (run `scripts/fetch_oca18.sh` first). The tool rewrites every module on the addons path, so afterwards restore the already-ported ones with `git checkout -- oca20` and keep only the new folders.
 
 ## Odoo 20 changes we hit, and the fix
 
@@ -88,11 +90,23 @@ Then: install it on a test database, run its tests, fix what is left.
 | Hoot step helpers: `asyncStep`/`waitForSteps` | `expect.step` / `expect.waitForSteps` |
 | Char `name` fields get a "(copy)" suffix on copy by default | Set `copy=True` on identifier names (done in `mis_builder`) |
 | `"<>"` domain operator removed | `"!="` |
+| `res.groups.users` -> `user_ids` / `all_user_ids`; `res.users.groups_id` -> `group_ids` / `all_group_ids` | Use `all_*` where implied groups count |
+| `auto_join=True` on a field | `bypass_search_access=True` |
+| `<group expand="0" string="Group By">` in search views | Plain `<group>` |
+| `odoo.models.NewId` removed | `not record.id` |
+| Search methods get normalised operators (`= False` arrives as `in [False]`, values as `OrderedSet`) | Accept both spellings; return `NotImplemented` for the rest |
+| Stored computed fields are computed lazily, at flush | A compute with side effects (`tier.review` moves the first tier to "pending") is triggered in `create()` |
+| `odoo_test_helper.FakeModelLoader` does not support Odoo 20 | `base_tier_validation/tests/fake_model_loader.py`: same interface on `add_to_registry` + `_setup_models__` |
+| `sale.order.line.product_uom` -> `product_uom_id`; company name must be unique | Fix test data |
+| Owl 3: services no longer hang counters on `mail.store` reliably | `base_tier_validation` keeps its counters in its own service (`proxy` state) and recounts on bus notifications |
+| Many2one values in record data are objects, not `[id, name]` | Read `.display_name` |
 | `compile_codeobj` not re-exported | `from odoo.tools.safe_eval.evaluation import compile_codeobj` |
 
 ## Test status (1 Dec 2026)
 
-All 45 modules (43 OCA + `mis_builder`, `mis_builder_budget`) install together on Odoo 20 and run their own test suites, including browser tests (Hoot JS suites and tours, Chrome headless with `websocket-client`): **807 of 808 passing, none skipped.**
+All 48 modules (46 OCA + `mis_builder`, `mis_builder_budget`) install together on Odoo 20 and run their own test suites, including browser tests (Hoot JS suites and tours, Chrome headless with `websocket-client`): **862 of 863 passing, none skipped.**
+
+Added on 1 Dec, ported from 18.0: `base_tier_validation` (49 tests), `purchase_tier_validation` and `sale_tier_validation` (6 tests). Their suites are run **without** `floor_approvals` installed, because that module changes the behaviour on purpose (four-eyes rule, reason on rejection). Three `base_tier_validation` tests were adjusted: on Odoo 20 the first tier is "pending" as soon as it is requested, where 18.0 only got there at the next flush. `tier.review` also stops re-notifying reviewers each time its status is recomputed.
 
 Open: `account_reconcile_oca` JS test "Check Kanban View": the selected statement line is not highlighted in the list (the reconcile panel itself opens and works). Cosmetic; fix with the Floor UI work.
 

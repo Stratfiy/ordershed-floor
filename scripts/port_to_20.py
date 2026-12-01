@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Port OCA modules from Odoo 19.0 to 20.0.
+"""Port OCA modules from Odoo 19.0 (or 18.0 with --from 18) to 20.0.
 
 Usage:
   python3 scripts/port_to_20.py --odoo <odoo20 src> --python <odoo20 python> <repo>/<module> [...]
@@ -25,13 +25,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--odoo", required=True)
     ap.add_argument("--python", default=sys.executable)
+    ap.add_argument("--from", dest="src_version", default="19", choices=["18", "19"],
+                    help="source version; 18 reads third_party/src18 and also runs the 18.x upgrade steps")
     ap.add_argument("modules", nargs="+", help="repo/module, e.g. manufacture/quality_control_oca")
     a = ap.parse_args()
     DST.mkdir(exist_ok=True)
+    src_root = SRC if a.src_version == "19" else ROOT / "third_party" / "src18"
     headers = {}
     for spec in a.modules:
         repo, mod = spec.split("/")
-        src, dst = SRC / repo / mod, DST / mod
+        src, dst = src_root / repo / mod, DST / mod
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(src, dst)
@@ -40,7 +43,7 @@ def main():
             if m:
                 headers[dst / x.relative_to(src)] = m.group(0)
         man = dst / "__manifest__.py"
-        man.write_text(re.sub(r'"version":\s*"19\.0\.', '"version": "20.0.', man.read_text()))
+        man.write_text(re.sub(r'"version":\s*"1[89]\.0\.', '"version": "20.0.', man.read_text()))
         # "--" inside an XML comment is invalid XML; the upgrade tool cannot parse such files
         for x in dst.rglob("*.xml"):
             t = x.read_text()
@@ -55,7 +58,7 @@ def main():
     # run each 19.x/20.x upgrade script on its own: a single combined run crashes when one
     # step deletes a file that a later step still tries to read
     scripts = sorted(p.stem for p in (Path(a.odoo) / "odoo" / "upgrade_code").glob("*.py")
-                     if re.match(r"(19|20)\.\d+-", p.name))
+                     if re.match(r"(%s19|20)\.\d+-" % ("18|" if a.src_version == "18" else ""), p.name))
     scripts.append("owl3-migration")  # Owl 2 -> Owl 3 (JS + templates); review the result
     for name in scripts:
         r = subprocess.run([a.python, "odoo-bin", "upgrade_code", "--script", name,

@@ -67,6 +67,28 @@ class FloorToday(models.AbstractModel):
         cdom = [("company_id", "in", (False, company.id))]
         areas, tiles, jobs, offer = [], [], [], None
 
+        # ---------------------------------------------------------- Approvals
+        if self._can("tier.review") and "escalation_level" in env["tier.review"]._fields:
+            mine = [("status", "=", "pending"), ("reviewer_ids", "in", env.uid)]
+            areas.append({
+                "key": "approvals", "name": env._("Approvals"), "icon": "thumb_up",
+                "lines": [
+                    self._line(env._("Waiting for you"), "tier.review", mine, "attention"),
+                    self._line(env._("You asked for, not answered yet"), "tier.review",
+                               [("requested_by", "=", env.uid), ("status", "in", ("waiting", "pending"))]),
+                    self._line(env._("Escalated or nobody is answering"), "tier.review",
+                               [("status", "=", "pending"), ("escalation_level", "!=", "none")], "late"),
+                ],
+            })
+            n_mine = env["tier.review"].search_count(mine)
+            if n_mine:
+                tiles.append({
+                    "icon": "thumb_up", "label": env._("Waiting for your approval"),
+                    "value": env._("%s documents", n_mine) if n_mine != 1 else env._("1 document"),
+                    "note": env._("Open to approve or reject"), "tone": "attention",
+                    "model": "tier.review", "domain": mine,
+                })
+
         # ---------------------------------------------------------- OrderShed
         if self._can("ordershed.job.offer"):
             Job = env["ordershed.job.offer"]

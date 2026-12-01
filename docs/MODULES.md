@@ -54,7 +54,7 @@ Apps are pre-selected at sign-up by profile (Supply / Buy / Both); see docs/ARCH
 
 ### 3.3 Purchase
 - [ ] Vendors, RFQs, POs, vendor bills — CE
-- [ ] PO approval by limit — CE purchase approval threshold
+- [x] PO approval by limit, with reminders, escalation, cover and reset on change — `floor_approvals` on OCA `base_tier_validation` (our 20.0 port)
 - [ ] Vendor chat, supplier portal — CE + Build
 
 ### 3.4 Inventory
@@ -120,7 +120,7 @@ Apps are pre-selected at sign-up by profile (Supply / Buy / Both); see docs/ARCH
 | Helpdesk | OCA `helpdesk/helpdesk_mgmt` (+ `_sla`, `_rating`) |
 | Documents | OCA `dms/dms` |
 | E-signature | OCA `sign/sign_oca` |
-| Approvals (general) | Build (OCA `base_tier_validation` not yet on 19) |
+| Approvals (general) | Done for purchase and sales orders: `floor_approvals` + our 20.0 port of OCA `base_tier_validation` (from 18.0) |
 | Subscriptions / AMC | OCA `contract/contract`, `subscription_oca` |
 | Field service | OCA `field-service/fieldservice` |
 | Knowledge base / SOPs | OCA `knowledge/document_page` |

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <menuitem id="menu_root" name="Approvals" sequence="2" web_icon="floor_approvals,static/description/icon.png" />
+    <menuitem id="menu_mine" name="Waiting for me" parent="menu_root" action="action_reviews_mine" sequence="10" />
+    <menuitem id="menu_asked" name="My requests" parent="menu_root" action="action_reviews_asked" sequence="20" />
+    <menuitem id="menu_all" name="All approvals" parent="menu_root" action="action_reviews_all" sequence="30" groups="base.group_erp_manager" />
+    <menuitem id="menu_rules" name="Rules" parent="menu_root" action="action_rules" sequence="40" groups="base.group_erp_manager" />
+</odoo>

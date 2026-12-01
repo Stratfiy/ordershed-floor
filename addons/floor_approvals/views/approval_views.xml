@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Approvals waiting / asked for -->
+    <record id="tier_review_view_list" model="ir.ui.view">
+        <field name="name">tier.review.list.floor</field>
+        <field name="model">tier.review</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <list
+                create="0"
+                edit="0"
+                delete="0"
+                decoration-danger="escalation_level == 'stuck' or status == 'rejected'"
+                decoration-warning="escalation_level == 'escalated'"
+                decoration-success="status == 'approved'"
+            >
+                <field name="document_name" />
+                <field name="name" string="Rule" />
+                <field name="requested_by" string="Asked by" />
+                <field name="reviewer_ids" string="Who can approve" widget="many2many_tags" />
+                <field name="pending_since" />
+                <field name="status" widget="badge" />
+                <field name="escalation_level" widget="badge" invisible="escalation_level == 'none'" />
+                <field name="escalation_note" optional="show" />
+                <field name="done_by" string="Answered by" optional="show" />
+                <field name="comment" string="Reason" optional="show" />
+                <button name="action_open_document" type="object" string="Open" class="btn-link" />
+            </list>
+        </field>
+    </record>
+    <record id="tier_review_view_search" model="ir.ui.view">
+        <field name="name">tier.review.search.floor</field>
+        <field name="model">tier.review</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="requested_by" />
+                <field name="reviewer_ids" />
+                <filter name="mine" string="Waiting for me" domain="[('status', '=', 'pending'), ('reviewer_ids', 'in', uid)]" />
+                <filter name="asked" string="Asked by me" domain="[('requested_by', '=', uid)]" />
+                <separator />
+                <filter name="open" string="Still waiting" domain="[('status', 'in', ('waiting', 'pending'))]" />
+                <filter name="late" string="Escalated or stuck" domain="[('status', '=', 'pending'), ('escalation_level', '!=', 'none')]" />
+                <group>
+                    <filter name="by_status" string="Status" context="{'group_by': 'status'}" />
+                    <filter name="by_model" string="Document type" context="{'group_by': 'model'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_reviews_mine" model="ir.actions.act_window">
+        <field name="name">Waiting for me</field>
+        <field name="res_model">tier.review</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="tier_review_view_list" />
+        <field name="search_view_id" ref="tier_review_view_search" />
+        <field name="context">{'search_default_mine': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is waiting for your approval</p>
+        </field>
+    </record>
+    <record id="action_reviews_asked" model="ir.actions.act_window">
+        <field name="name">My requests</field>
+        <field name="res_model">tier.review</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="tier_review_view_list" />
+        <field name="search_view_id" ref="tier_review_view_search" />
+        <field name="context">{'search_default_asked': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">You have not asked for any approval</p>
+        </field>
+    </record>
+    <record id="action_reviews_all" model="ir.actions.act_window">
+        <field name="name">All approvals</field>
+        <field name="res_model">tier.review</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="tier_review_view_list" />
+        <field name="search_view_id" ref="tier_review_view_search" />
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <!-- Rules -->
+    <record id="tier_definition_view_list" model="ir.ui.view">
+        <field name="name">tier.definition.list.floor</field>
+        <field name="model">tier.definition</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list default_order="model, sequence desc">
+                <field name="name" />
+                <field name="model_id" string="Applies to" />
+                <field name="floor_currency_id" column_invisible="1" />
+                <field name="floor_min_amount" />
+                <field name="reviewer_id" string="Approver" />
+                <field name="reviewer_group_id" string="Approver group" optional="show" />
+                <field name="sequence" string="Order" optional="show" />
+                <field name="floor_escalate_after_hours" />
+                <field name="floor_escalation_user_id" optional="show" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+    <record id="tier_definition_view_form" model="ir.ui.view">
+        <field name="name">tier.definition.form.floor</field>
+        <field name="model">tier.definition</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Switched off" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <field name="model" invisible="1" />
+                    <field name="floor_currency_id" invisible="1" />
+                    <field name="definition_type" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" string="Rule" />
+                        <h1><field name="name" placeholder="e.g. Purchase above ₹1,00,000: owner approves" /></h1>
+                    </div>
+                    <group>
+                        <group string="When">
+                            <field name="model_id" string="Applies to" options="{'no_create': True}" required="1" />
+                            <field name="floor_min_amount" />
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                        </group>
+                        <group string="Who approves">
+                            <field name="review_type" string="Approved by" />
+                            <field name="reviewer_id" string="Person" invisible="review_type != 'individual'" required="review_type == 'individual'" />
+                            <field name="reviewer_group_id" string="Group" invisible="review_type != 'group'" required="review_type == 'group'" />
+                            <field name="reviewer_field_id" string="Field on the document" invisible="review_type != 'field'" required="review_type == 'field'" options="{'no_create': True}" />
+                            <field name="sequence" string="Order (higher is asked first)" help="When several rules apply to one document, the rule with the highest number is asked first." />
+                            <field name="approve_sequence" string="Ask one level at a time" />
+                        </group>
+                    </group>
+                    <group>
+                        <group string="If nobody answers">
+                            <field name="floor_remind_after_hours" />
+                            <field name="floor_escalate_after_hours" />
+                            <field name="floor_escalation_user_id" invisible="not floor_escalate_after_hours" />
+                            <field name="floor_working_hours_only" />
+                        </group>
+                        <group string="Tell people">
+                            <field name="notify_on_pending" string="The approver, when it is their turn" />
+                            <field name="notify_on_accepted" string="When it is approved" />
+                            <field name="notify_on_rejected" string="When it is rejected" />
+                            <field name="notify_on_restarted" string="When it starts again" />
+                        </group>
+                    </group>
+                    <group string="Extra condition" groups="base.group_no_one">
+                        <field name="definition_domain" widget="domain" options="{'model': 'model'}" nolabel="1" colspan="2" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_rules" model="ir.actions.act_window">
+        <field name="name">Approval rules</field>
+        <field name="res_model">tier.definition</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('tier_definition_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('tier_definition_view_form')})]" />
+        <field name="context">{'default_approve_sequence': True, 'default_notify_on_pending': True, 'default_notify_on_accepted': True, 'default_notify_on_rejected': True, 'default_notify_on_restarted': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first approval rule</p>
+            <p>For example: purchase orders of ₹1,00,000 or more need the owner's approval.</p>
+        </field>
+    </record>
+
+    <!-- Company settings -->
+    <record id="res_company_view_form" model="ir.ui.view">
+        <field name="name">res.company.form.floor.approvals</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Approvals" name="floor_approvals">
+                    <group>
+                        <field name="floor_approval_owner_id" />
+                        <field name="floor_block_self_approval" />
+                        <field name="floor_reject_reason_required" />
+                        <field name="floor_approval_tolerance" />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Away and cover: on the user, and in "My preferences" -->
+    <record id="res_users_view_form" model="ir.ui.view">
+        <field name="name">res.users.form.floor.approvals</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Approvals" name="floor_approvals">
+                    <group>
+                        <field name="floor_away_until" />
+                        <field name="floor_approval_delegate_id" options="{'no_create': True}" />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="res_users_view_form_preferences" model="ir.ui.view">
+        <field name="name">res.users.preferences.floor.approvals</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Approvals" name="floor_approvals">
+                    <group>
+                        <field name="floor_away_until" />
+                        <field name="floor_approval_delegate_id" options="{'no_create': True, 'no_open': True}" />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

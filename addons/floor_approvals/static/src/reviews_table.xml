@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates xml:space="preserve">
+    <t t-inherit="base_tier_validation.Collapse" t-inherit-mode="extension">
+        <xpath expr="//a[hasclass('o_info_btn')]" position="replace">
+            <a class="o_info_btn" href="#" t-on-click.prevent="this.onToggleCollapse">Approval steps</a>
+        </xpath>
+        <xpath expr="//div[@id='collapse1']" position="attributes">
+            <attribute name="class">panel-collapse</attribute>
+            <attribute name="t-att-class">{'d-none': this.state.collapse}</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_sequence']" position="replace"><th name="th_sequence" class="text-center">Step</th></xpath>
+        <xpath expr="//th[@name='th_requested_by']" position="replace"><th name="th_requested_by" class="text-start">Asked by</th></xpath>
+        <xpath expr="//th[@name='th_name']" position="replace"><th name="th_name" class="text-start">Rule</th></xpath>
+        <xpath expr="//th[@name='th_todo_by']" position="replace"><th name="th_todo_by" class="text-end">Who can approve</th></xpath>
+        <xpath expr="//th[@name='th_done_by']" position="replace"><th name="th_done_by" class="text-end">Answered by</th></xpath>
+        <xpath expr="//th[@name='th_reviewed_date']" position="replace"><th name="th_reviewed_date" class="text-end">When</th></xpath>
+        <xpath expr="//th[@name='th_comment']" position="replace"><th name="th_comment" class="text-start">Reason</th></xpath>
+        <xpath expr="//td[@name='td_name']" position="attributes"><attribute name="class">text-start</attribute></xpath>
+    </t>
+</templates>

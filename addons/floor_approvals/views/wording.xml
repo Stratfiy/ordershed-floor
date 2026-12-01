@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Plain words on every document that needs approval -->
+    <template id="tier_validation_buttons" inherit_id="base_tier_validation.tier_validation_buttons">
+        <xpath expr="//button[@name='request_validation']" position="attributes">
+            <attribute name="string">Send for approval</attribute>
+            <attribute name="class">btn-primary</attribute>
+        </xpath>
+        <xpath expr="//button[@name='restart_validation']" position="attributes">
+            <attribute name="string">Start approval again</attribute>
+            <attribute name="confirm">This clears the approvals given so far. Continue?</attribute>
+        </xpath>
+    </template>
+    <template id="tier_validation_label" inherit_id="base_tier_validation.tier_validation_label">
+        <xpath expr="//div[hasclass('alert-warning')]/p" position="replace">
+            <p class="mb-1">
+                <i class="oi oi-lg oi-filled" data-icon="info" />
+                <span class="ms-1 me-2">This is waiting for approval.</span>
+                <button
+                    name="validate_tier"
+                    string="Approve"
+                    invisible="not can_review"
+                    type="object"
+                    class="btn-icon me-1 btn-success"
+                    icon="thumb_up"
+                    icon_class="oi-filled"
+                />
+                <button
+                    name="reject_tier"
+                    string="Reject"
+                    invisible="not can_review"
+                    type="object"
+                    class="btn-icon btn-danger"
+                    icon="thumb_down"
+                    icon_class="oi-filled"
+                />
+                <br /><field name="floor_status_note" readonly="1" />
+            </p>
+        </xpath>
+        <xpath expr="//div[hasclass('alert-success')]/p" position="replace">
+            <p class="mb-1">
+                <i class="oi oi-lg oi-filled" data-icon="thumb_up" />
+                <b class="ms-1">Approved.</b> You can go ahead.
+            </p>
+        </xpath>
+        <xpath expr="//div[hasclass('alert-danger')]/p" position="replace">
+            <p class="mb-1">
+                <i class="oi oi-lg oi-filled" data-icon="thumb_down" />
+                <b class="ms-1 me-1">Rejected by</b>
+                <field name="floor_status_note" readonly="1" class="d-inline" />
+                <br />Change it and send it for approval again.
+            </p>
+        </xpath>
+    </template>
+</odoo>

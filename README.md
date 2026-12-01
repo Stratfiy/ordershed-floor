@@ -59,6 +59,22 @@ bought by the kilo with a GSM and moisture check on arrival; 20,000 boxes made, 
 strength and compression, dispatched and invoiced with GST; a second order running and a third
 waiting for paper. No OrderShed app: it shows Floor on its own, for any kind of factory.
 
+## Approvals
+
+`floor_approvals` (ours, AGPL) on top of the OCA approval engine (`base_tier_validation`, ported from 18.0).
+
+- **Rules by amount.** "Purchase of ₹50,000 or more: purchase manager", "₹2,00,000 or more: owner". Several rules on one document are asked in order.
+- **Reminders and escalation.** No answer in the set hours (working hours by default): a reminder, then the approval also goes to the next person up. With nobody left it is flagged "Nobody is answering" and keeps reminding daily. Nothing is ever approved automatically.
+- **Away and cover.** A user sets "Away until" and "Covered by" in their preferences; approved leave counts too. With no cover it goes up at once.
+- **Four-eyes rule.** The person who made a document cannot approve it. The company's final approver is the exception.
+- **A rejection needs a reason**, shown on the document.
+- **Changes.** Changing quantity, price, lines or vendor resets the approval. Notes and dates do not. A confirmed order may grow by the company's tolerance (10%); more than that, or growing into a higher rule, is refused.
+- Approval messages are internal notes: vendors and customers never see them.
+
+Settings: company form, tab Approvals. Rules: Approvals > Rules. Covered for purchase and sales orders today; 48 automated cases in `addons/floor_approvals/tests`.
+
+The demo logs in as `admin` (owner), `manager` and `buyer`, all with the demo password, to show the three sides.
+
 ## Today screen
 
 `floor_base` adds the home screen: four headline figures, any OrderShed offer waiting for an answer,
