@@ -9,8 +9,7 @@ ROOT_HOST=$1; HOSTS=$2; BUCKET=${3:-}; SECRETS=${4:-}
 secret() { openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c "${1:-24}"; }
 
 if [ ! -f .env ]; then
-  umask 077
-  cat > .env <<EOF
+  (umask 077; cat > .env <<EOF
 DB_PASSWORD=$(secret 32)
 DB_FILTER='^%d\$'
 WORKERS=3
@@ -22,12 +21,12 @@ DEMO_DBS="shop:demo_shop.py box:demo_cartons.py"
 FLOOR_DEMO_PASSWORD=$(secret 14)
 BACKUP_BUCKET=$BUCKET
 EOF
+  )
 fi
-if [ ! -f config/odoo.server.conf ]; then
-  umask 077
-  { cat config/odoo.conf; echo "admin_passwd = $(secret 32)"; } > config/odoo.server.conf
-  chmod 644 config/odoo.server.conf  # read by the odoo user inside the container
-fi
+# The server's Odoo settings = the shared ones + a master password made once and kept.
+master=$(sed -n 's/^admin_passwd = //p' config/odoo.server.conf 2>/dev/null || true)
+{ cat config/odoo.conf; echo "admin_passwd = ${master:-$(secret 32)}"; } > config/odoo.server.conf
+chmod 644 config/odoo.server.conf  # read by the odoo user inside the container
 
 # Keep a copy of the secrets where the owner can read them (AWS Parameter Store, encrypted).
 if [ -n "$SECRETS" ] && command -v aws >/dev/null; then
