@@ -9,6 +9,9 @@ from odoo.tools import misc
 
 
 class SignOcaCommon:
+    # Odoo 20 runs tests as a low-rights user; these tests need the superuser
+    _test_user_groups = ()
+
     @classmethod
     def setUpClass(cls):
         cls._super_send = requests.Session.send
@@ -18,7 +21,7 @@ class SignOcaCommon:
                 misc.file_path(f"{cls.test_module}/tests/empty.pdf"),
                 "rb",
             ).read()
-        )
+        ).decode()  # Odoo 20: base64 str for binary fields
         cls.role_customer = cls.env.ref("sign_oca.sign_role_customer")
         cls.partner = cls.env["res.partner"].create({"name": "Test partner"})
         cls.partner_child = cls.env["res.partner"].create(

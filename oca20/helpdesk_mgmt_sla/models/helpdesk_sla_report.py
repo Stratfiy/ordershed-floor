@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import fields, models
+from odoo.tools import SQL
 
 
 class HelpdeskSlaReport(models.Model):
@@ -45,7 +46,7 @@ class HelpdeskSlaReport(models.Model):
             CASE
                 WHEN hts.state = 'accomplished' THEN 'accomplished'
                 WHEN hts.state = 'expired' OR
-                    (hts.state = 'in_progress' and hts.deadline < NOW())
+                    (hts.state = 'in_progress' and hts.deadline < (NOW() AT TIME ZONE 'UTC'))
                     THEN 'expired'
                 ELSE 'on_going'
             END as state
@@ -59,5 +60,6 @@ class HelpdeskSlaReport(models.Model):
         """
 
     @property
-    def _table_query(self):
-        return self._query()
+    def _table_sql(self):
+        # Odoo 20: _table_query replaced by _table_sql (an SQL subselect)
+        return SQL("(%s)", SQL(self._query()))

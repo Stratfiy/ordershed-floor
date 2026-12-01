@@ -119,7 +119,7 @@ class HelpdeskTicketController(http.Controller):
                     request.env["ir.attachment"].sudo().create(
                         {
                             "name": c_file.filename,
-                            "datas": base64.b64encode(data),
+                            "raw": data,  # Odoo 20: attachments take raw bytes
                             "res_model": "helpdesk.ticket",
                             "res_id": new_ticket.id,
                         }

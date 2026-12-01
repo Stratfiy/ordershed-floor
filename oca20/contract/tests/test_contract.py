@@ -1771,19 +1771,19 @@ class TestContract(TestContractBase):
             contract_form.journal_id = journal_eur
             self.assertEqual(
                 contract_form.pricelist_id_domain,
-                [("currency_id", "=", currency_eur.id)],
+                [["currency_id", "=", currency_eur.id]],  # Json field
             )
             contract_form.pricelist_id = pricelist_eur
             # Switching to a journal with another currency resets the pricelist
             contract_form.journal_id = journal_cad
             self.assertEqual(
                 contract_form.pricelist_id_domain,
-                [("currency_id", "=", currency_cad.id)],
+                [["currency_id", "=", currency_cad.id]],  # Json field
             )
             self.assertFalse(contract_form.pricelist_id)
             # A journal without currency means no restriction at all
             contract_form.journal_id = journal_no_currency
-            self.assertEqual(contract_form.pricelist_id_domain, [])
+            self.assertFalse(contract_form.pricelist_id_domain)  # Json: [] reads as False
 
     def test_contract_action_preview(self):
         action = self.contract.action_preview()

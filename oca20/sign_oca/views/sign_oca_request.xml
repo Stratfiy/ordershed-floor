@@ -248,7 +248,7 @@
                         <a
                             role="menuitem"
                             type="object"
-                            name="get_formview_action"
+                            name="get_record_default_action"
                             class="dropdown-item"
                         >Details</a>
                         <a
@@ -369,7 +369,7 @@
                         <a
                             role="menuitem"
                             type="object"
-                            name="get_formview_action"
+                            name="get_record_default_action"
                             class="dropdown-item"
                         >Details</a>
                     </t>

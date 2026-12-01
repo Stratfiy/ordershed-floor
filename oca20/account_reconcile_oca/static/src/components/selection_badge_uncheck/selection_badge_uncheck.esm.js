@@ -1,27 +1,15 @@
-import {
-    BadgeSelectionField,
-    badgeSelectionField,
-} from "@web/views/fields/badge_selection/badge_selection_field";
+// License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+// Odoo 20 port: the badge selection field was replaced by badges fields; the
+// many2one version already lets the user click the selected badge to clear it.
+import {badgesMany2oneField} from "@web/views/fields/badges_many2one/badges_many2one_field";
 import {registry} from "@web/core/registry";
 
-export class FieldSelectionBadgeUncheck extends BadgeSelectionField {
-    async onChange(value) {
-        var old_value = this.props.value;
-        if (this.props.type === "many2one") {
-            old_value = old_value[0];
-        }
-        if (value === old_value) {
-            this.props.update(false);
-            return;
-        }
-        super.onChange(...arguments);
-    }
-}
-
 export const FieldSelectionBadgeUncheckField = {
-    ...badgeSelectionField,
-    component: FieldSelectionBadgeUncheck,
-    supportedTypes: ["many2one"],
+    ...badgesMany2oneField,
+    extractProps: (fieldInfo, dynamicInfo) => ({
+        ...badgesMany2oneField.extractProps(fieldInfo, dynamicInfo),
+        canDeselect: true,
+    }),
 };
 registry
     .category("fields")

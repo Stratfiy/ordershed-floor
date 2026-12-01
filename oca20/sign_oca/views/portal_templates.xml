@@ -18,20 +18,18 @@ License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
         </xpath>
     </template>
 
-    <template
-        id="portal_my_home"
-        inherit_id="portal.portal_my_home"
-        priority="100"
-        name="Portal layout : sign_requests button"
-        customize_show="True"
-    >
-        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
-            <t t-call="portal.portal_docs_entry"
-                icon.f="/web/static/img/mimetypes/document.svg"
-                title.translate="Signature Requests"
-                url.f="/my/sign_requests"
-                text.translate="View, or sign documents"
-                placeholder_count.f="sign_oca_count"/>
-        </xpath>
-    </template>
+    <!-- Odoo 20 port: portal home cards are portal.entry records -->
+    <record id="portal_entry_sign_requests" model="portal.entry">
+        <field name="name">Signature Requests</field>
+        <field name="description">View, or sign documents</field>
+        <field name="url">/my/sign_requests</field>
+        <field
+            name="image"
+            type="bytes"
+            file="sign_oca/static/description/icon.svg"
+        />
+        <field name="placeholder_count">sign_oca_count</field>
+        <field name="category">common_category</field>
+        <field name="sequence" eval="210" />
+    </record>
 </odoo>

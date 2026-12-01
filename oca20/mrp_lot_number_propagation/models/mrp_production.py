@@ -98,6 +98,22 @@ class MrpProduction(models.Model):
             else:
                 propagate_move.propagate_lot_number = True
 
+    def button_mark_done(self):
+        # Odoo 20 generates finished lots in button_mark_done, before
+        # pre_button_mark_done: assign the propagated serials first
+        self._create_and_assign_propagated_lot_number()
+        # Several serials to propagate: Odoo 20 would generate new ones, so open
+        # the serials wizard prefilled with the component serials instead
+        for order in self:
+            if (
+                order.is_lot_number_propagated
+                and order.product_tracking == "serial"
+                and not order.lot_producing_ids
+                and order.product_uom_qty > 1
+            ):
+                return order.action_generate_serial()
+        return super().button_mark_done()
+
     def pre_button_mark_done(self):
         # Pre-assign the finished serials from the reserved components serials.
         # So serials are not generated

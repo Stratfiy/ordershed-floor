@@ -66,10 +66,11 @@ class Tests(BaseCommon):
         self.template_multi = self.ProductTemplate.create(
             {"name": "Template Multi Variant"}
         )
-        self.product_variant_1 = self.ProductProduct.create(
+        # Odoo 20: a template without attributes allows only one variant,
+        # so use the variant created with the template
+        self.product_variant_1 = self.template_multi.product_variant_id
+        self.product_variant_1.write(
             {
-                "name": "Variant 1",
-                "product_tmpl_id": self.template_multi.id,
                 "barcode_rule_id": self.barcode_rule_manually.id,
                 "barcode_base": 12345,
             }

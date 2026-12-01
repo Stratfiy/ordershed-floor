@@ -14,7 +14,22 @@ class SignOcaTemplateGenerate(models.TransientModel):
         )
         if not template:
             return []
-        return [(0, 0, {"role_id": role.id}) for role in template.item_ids.role_id]
+        # Odoo 20: line defaults no longer see the role, so set the partner here
+        Signer = self.env["sign.oca.template.generate.signer"]
+        return [
+            (
+                0,
+                0,
+                {
+                    "role_id": role.id,
+                    "partner_id": (
+                        Signer.new({"role_id": role.id})._get_default_partner()
+                        or Signer.env["res.partner"]
+                    ).id,
+                },
+            )
+            for role in template.item_ids.role_id
+        ]
 
     template_id = fields.Many2one("sign.oca.template")
     signer_ids = fields.One2many(

@@ -172,7 +172,7 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.env.ref("base.USD").id,
-                "name": time.strftime("%Y-07-15"),
+                "name": time.strftime("%Y-07-14"),  # Odoo 20: rate applies from the next day
                 "rate": 2,
             }
         )
@@ -1138,14 +1138,14 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
         )
         self.env["res.currency.rate"].create(
             {
-                "name": time.strftime("%Y-09-10"),
+                "name": time.strftime("%Y-09-09"),  # Odoo 20: rate applies from the next day
                 "currency_id": cny.id,
                 "inverse_company_rate": 0.125989013758,
             }
         )
         self.env["res.currency.rate"].create(
             {
-                "name": time.strftime("%Y-09-09"),
+                "name": time.strftime("%Y-09-08"),  # Odoo 20: rate applies from the next day
                 "currency_id": cny.id,
                 "inverse_company_rate": 0.126225969731,
             }
@@ -1199,14 +1199,14 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.env.ref("base.EUR").id,
-                "name": time.strftime("%Y-07-14"),
+                "name": time.strftime("%Y-07-13"),  # Odoo 20: rate applies from the next day
                 "rate": 1.15,
             }
         )
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.env.ref("base.EUR").id,
-                "name": time.strftime("%Y-07-15"),
+                "name": time.strftime("%Y-07-14"),  # Odoo 20: rate applies from the next day
                 "rate": 1.2,
             }
         )
@@ -1303,14 +1303,14 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.env.ref("base.USD").id,
-                "name": time.strftime("%Y-07-14"),
+                "name": time.strftime("%Y-07-13"),  # Odoo 20: rate applies from the next day
                 "rate": 1.15,
             }
         )
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.env.ref("base.USD").id,
-                "name": time.strftime("%Y-07-15"),
+                "name": time.strftime("%Y-07-14"),  # Odoo 20: rate applies from the next day
                 "rate": 1.2,
             }
         )
@@ -1341,7 +1341,7 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.env.ref("base.USD").id,
-                "name": time.strftime("%Y-07-16"),
+                "name": time.strftime("%Y-07-15"),  # Odoo 20: rate applies from the next day
                 "rate": 1.25,
             }
         )
@@ -1400,7 +1400,7 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
                             0,
                             0,
                             {
-                                "acc_number": account_number,
+                                "account_number": account_number,
                             },
                         )
                     ],

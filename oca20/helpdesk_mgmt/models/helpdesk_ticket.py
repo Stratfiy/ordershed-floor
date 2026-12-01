@@ -314,8 +314,8 @@ class HelpdeskTicket(models.Model):
     # Mail gateway
     # ---------------------------------------------------
 
-    def _track_template(self, tracking):
-        res = super()._track_template(tracking)
+    def _track_template_parameters(self, tracking):  # Odoo 20 rename
+        res = super()._track_template_parameters(tracking)
         ticket = self[0]
         if "stage_id" in tracking and ticket.stage_id.mail_template_id:
             res["stage_id"] = (

@@ -1,7 +1,6 @@
 # Copyright 2025 Camptocamp SA (https://www.camptocamp.com).
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-import base64
 
 from odoo import fields, models
 
@@ -39,6 +38,6 @@ class FSMOrderSignWizard(models.TransientModel):
             body=self.env._("Order signed by %s", self.order_id.signed_by),
             message_type="comment",
             subtype_xmlid="mail.mt_comment",
-            attachments=[("sign", base64.decodebytes(self.order_id.signature))],
+            attachments=[("sign", self.order_id.signature.content)],  # Odoo 20
         )
         return True

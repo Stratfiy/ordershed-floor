@@ -246,7 +246,7 @@ class TestMrpProduction(Common):
         self._update_stock_component_qty(order)
         order.action_confirm()
         tracked_moves = order.move_raw_ids.filtered(
-            lambda mv: mv.product_id.tracking != "none"
+            lambda mv: mv.product_id.tracking not in ("none", False)
         )
         self.assertTrue(len(tracked_moves) > 1)
         res = order.button_mark_done()

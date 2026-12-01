@@ -5,7 +5,8 @@
 
 from odoo import api, fields, models
 
-REVIEWED = ("reviewed", "supervised")
+# "no_review" (the default) matches the Odoo 19 default checked=True
+NOT_CHECKED = ("todo", "anomaly")
 
 
 class AccountMove(models.Model):
@@ -16,17 +17,17 @@ class AccountMove(models.Model):
         inverse="_inverse_checked",
         store=True,
         copy=False,
-        help="Compatibility with Odoo 19: True when the entry is reviewed.",
+        help="Compatibility with Odoo 19: False when the entry is to review.",
     )
 
     @api.depends("review_state")
     def _compute_checked(self):
         for move in self:
-            move.checked = move.review_state in REVIEWED
+            move.checked = move.review_state not in NOT_CHECKED
 
     def _inverse_checked(self):
         for move in self:
-            if move.checked and move.review_state not in REVIEWED:
+            if move.checked and move.review_state in NOT_CHECKED:
                 move.review_state = "reviewed"
-            elif not move.checked and move.review_state in REVIEWED:
+            elif not move.checked and move.review_state not in NOT_CHECKED:
                 move.review_state = "todo"

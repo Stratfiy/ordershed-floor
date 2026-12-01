@@ -1463,7 +1463,7 @@ class AccountBankStatementLine(models.Model):
             SQL(
                 "%s ILIKE '%%' || %s || '%%'",
                 SQL.identifier(
-                    self.env["res.partner.bank"]._table, "sanitized_acc_number"
+                    self.env["res.partner.bank"]._table, "sanitized_account_number"
                 ),
                 SQL.identifier(self._table, "account_number"),
             ),

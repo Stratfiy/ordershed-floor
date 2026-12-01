@@ -4,6 +4,7 @@
 import json
 
 from odoo import http
+from odoo.http.session import session_store
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval, time
@@ -31,7 +32,7 @@ class TestContractPortal(HttpCase, BaseCommon):
         self.start_tour("/", "contract_portal_tour", login="portal_contract")
         # Contract access
         self.authenticate("portal_contract", "portal_contract")
-        http.root.session_store.save(self.session)
+        session_store().save(self.session)
         url_contract = (
             f"/my/contracts/{contract.id}?access_token={contract.access_token}"
         )
@@ -60,12 +61,20 @@ class TestContractPortal(HttpCase, BaseCommon):
             partner_id=partner.id, login="portal_split", password="portal_split"
         )
         self.authenticate("portal_split", "portal_split")
-        http.root.session_store.save(self.session)
+        session_store().save(self.session)
 
         counters = self.url_open(
             url="/my/counters",
             data=json.dumps(
-                {"params": {"counters": ["contract_count", "supplier_contract_count"]}}
+                {
+                    "params": {
+                        # Odoo 20: counter -> portal entry category
+                        "counters": {
+                            "contract_count": "client_category",
+                            "supplier_contract_count": "vendor_category",
+                        }
+                    }
+                }
             ),
             headers={"Content-Type": "application/json"},
         ).json()["result"]
@@ -88,7 +97,7 @@ class TestContractPortal(HttpCase, BaseCommon):
             partner_id=partner.id, login="portal_empty", password="portal_empty"
         )
         self.authenticate("portal_empty", "portal_empty")
-        http.root.session_store.save(self.session)
+        session_store().save(self.session)
         page = self.url_open(url="/my/contracts").text
         self.assertIn("alert-warning", page)
         self.assertNotIn("o_portal_my_doc_table", page)
@@ -113,7 +122,7 @@ class TestContractPortal(HttpCase, BaseCommon):
         self.assertIn("Recurring Items", response.text)
         # Logged-in portal user
         self.authenticate("portal_report", "portal_report")
-        http.root.session_store.save(self.session)
+        session_store().save(self.session)
         response = self.url_open(url=url_report)
         self.assertEqual(response.status_code, 200)
         self.assertIn("Recurring Items", response.text)

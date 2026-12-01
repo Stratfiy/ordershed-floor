@@ -345,21 +345,14 @@ class HrPayslip(models.Model):
         )
         for day, hours, leave in day_leave_intervals:
             holiday = leave[:1].holiday_id
+            # Odoo 20: leave types are work entry types (hr.leave.type merged)
+            leave_type = holiday.work_entry_type_id
             current_leave_struct = leaves.setdefault(
-                holiday.holiday_status_id,
+                leave_type,
                 {
-                    "name": holiday.holiday_status_id.name
-                    or self.env._("Global Leaves"),
-                    "sequence": getattr(
-                        getattr(holiday.holiday_status_id, "work_entry_type_id", None),
-                        "sequence",
-                        5,
-                    ),
-                    "code": getattr(
-                        getattr(holiday.holiday_status_id, "work_entry_type_id", None),
-                        "code",
-                        "GLOBAL",
-                    ),
+                    "name": leave_type.name or self.env._("Global Leaves"),
+                    "sequence": leave_type.sequence if leave_type else 5,
+                    "code": leave_type.code if leave_type else "GLOBAL",
                     "number_of_days": 0.0,
                     "number_of_hours": 0.0,
                     "contract_id": contract.id,

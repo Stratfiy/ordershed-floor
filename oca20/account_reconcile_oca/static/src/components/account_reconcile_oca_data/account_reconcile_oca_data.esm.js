@@ -99,7 +99,7 @@ export class AccountReconcileDataWidget extends Component {
         ev.stopPropagation();
 
         console.log(moveId);
-        const action = await this.orm.call("account.move", "get_formview_action", [
+        const action = await this.orm.call("account.move", "get_record_default_action", [
             [moveId],
         ]);
         this.action.doAction(action);

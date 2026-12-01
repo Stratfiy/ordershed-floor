@@ -10,31 +10,20 @@ from odoo.addons.portal.controllers.portal import pager as portal_pager
 
 
 class PortalContract(CustomerPortal):
-    def _prepare_home_portal_values(self, counters):
-        values = super()._prepare_home_portal_values(counters)
-        wanted = {
-            counter: contract_type
-            for counter, contract_type in (
-                ("contract_count", "sale"),
-                ("supplier_contract_count", "purchase"),
+    # Odoo 20: portal home counters are computed per counter from
+    # (model, domain, access); record rules limit them to the user's contracts
+    def _prepare_portal_counter_values(self, counter):
+        contract_type = {
+            "contract_count": "sale",
+            "supplier_contract_count": "purchase",
+        }.get(counter)
+        if contract_type:
+            return (
+                "contract.contract",
+                [("contract_type", "=", contract_type)],
+                "read",
             )
-            if counter in counters
-        }
-        if not wanted:
-            return values
-        contract_model = request.env["contract.contract"]
-        counts = {}
-        if contract_model.has_access("read"):
-            counts = dict(
-                contract_model._read_group(
-                    [("contract_type", "in", list(wanted.values()))],
-                    ["contract_type"],
-                    ["__count"],
-                )
-            )
-        for counter, contract_type in wanted.items():
-            values[counter] = counts.get(contract_type, 0)
-        return values
+        return super()._prepare_portal_counter_values(counter)
 
     def _contract_get_page_view_values(self, contract, access_token, **kwargs):
         values = {

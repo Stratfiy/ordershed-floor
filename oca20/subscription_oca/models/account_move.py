@@ -11,4 +11,4 @@ class AccountMove(models.Model):
 
     def action_open_subscription(self):
         self.ensure_one()
-        return self.subscription_id.get_formview_action()
+        return self.subscription_id.get_record_default_action()

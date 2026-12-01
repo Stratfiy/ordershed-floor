@@ -63,7 +63,7 @@ class TestMaintenancePlan(TestMaintenancePlanBase):
         # First maintenance was planned 2023-01-25
         self.assertEqual(maintenance_1.request_date, self.today_date)
         # Complete request:
-        maintenance_1.stage_id = self.done_stage
+        maintenance_1.state = "done"  # Odoo 20: done is a state, not a stage
         # Check next one:
         maintenance_2 = generated_requests[1]
         # This should be expected 2023-02-25
@@ -71,7 +71,7 @@ class TestMaintenancePlan(TestMaintenancePlanBase):
             maintenance_2.request_date, fields.Date.from_string("2023-02-25")
         )
         # Complete request and Check next one:
-        maintenance_2.stage_id = self.done_stage
+        maintenance_2.state = "done"  # Odoo 20: done is a state, not a stage
         maintenance_3 = generated_requests[2]
         # This one should be expected 2023-03-25
         self.assertEqual(
@@ -92,7 +92,7 @@ class TestMaintenancePlan(TestMaintenancePlanBase):
         self.assertEqual(self.maintenance_plan_1.next_maintenance_date, future_date)
         # Complete request in that date, next expected date should be 1 month
         # after latest request done.:
-        maintenance_3.stage_id = self.done_stage
+        maintenance_3.state = "done"  # Odoo 20: done is a state, not a stage
         self.assertEqual(
             self.maintenance_plan_1.next_maintenance_date,
             fields.Date.from_string("2023-06-25"),

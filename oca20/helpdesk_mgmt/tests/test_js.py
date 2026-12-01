@@ -9,9 +9,6 @@ from odoo.addons.web.tests.test_js import WebSuite
 class TestHelpdesMgmtJs(WebSuite):
     """Test Automation OCA"""
 
-    def get_hoot_filters(self):
-        self._test_params = [("+", "@helpdesk_mgmt")]
-        return super().get_hoot_filters()
-
-    def test_helpdesk_mgmt(self):
-        self.test_unit_desktop()
+    def test_helpdesk_mgmt(self, modules=None):
+        # Odoo 20: Hoot suites are cross-module and filter by module list
+        self.test_unit_desktop(["helpdesk_mgmt"])

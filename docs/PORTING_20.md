@@ -53,6 +53,29 @@ Then: install it on a test database, run its tests, fix what is left.
 | Test models inheriting `res.users` clash with other modules' many2many tables | Make the test model standalone |
 | Tests run as a low-rights test user | Set `_test_user_groups` on test classes, or `_test_user_groups = ()` to keep the superuser as in 19.0 |
 | Uninstall detected by registry, not context flag | Tests set `registry.uninstalling_modules` |
+| Attachments take `raw` bytes; `datas` refused by `dms` | Write `raw` |
+| Binary fields hold `BinaryValue` | Read `.content`; write base64 `str`. Domains kept in a field use `fields.Json` |
+| `message_process()` returns the record | Use the returned record |
+| `odoo.http.root` removed | `odoo.http.session.session_store()` |
+| `http.Stream.from_binary_field` removed | `env["ir.binary"]._record_to_stream(record, field)` |
+| PDF library is pypdf only (no PyPDF2 names) | `mediabox`, `merge_page`, `add_page`, `.width/.height` |
+| `_table_query` replaced by `_table_sql` | Return `SQL("(%s)", SQL(query))` |
+| `_check_access` override deprecated (no longer used by `check_access`) | Override `_access_domain(operation)` |
+| `_track_subtype` / `_track_template` renamed | `_track_log_get_default_subtype` / `_track_template_parameters` |
+| `_thread_to_store` removed | `_store_thread_fields(res, request_list=...)` with `res.attr(...)` |
+| `get_formview_action` removed | `get_record_default_action` |
+| Portal counters: `_prepare_home_portal_values` removed, `/my/counters` takes a dict | `_prepare_portal_counter_values(counter)` returns `(model, domain, access)` |
+| Hoot JS test suites are cross-module (`test_unit_desktop(modules)`) | Call with the module list; build filters with `_get_hoot_filters` |
+| `hr.leave.type` merged into `hr.work.entry.type`; `hr.leave.holiday_status_id` -> `work_entry_type_id` | `payroll` reads `work_entry_type_id` |
+| `resource.calendar.attendance.name` removed | Drop from data |
+| `res.partner.bank.acc_number` -> `account_number` | Rename (also `sanitized_account_number`) |
+| `account.move` review: default `no_review` = Odoo 19 `checked=True` | Compatibility field maps `todo`/`anomaly` to unchecked |
+| `product.template.tracking` has no `"none"` value | `False` |
+| A template without attributes allows one variant only | Use `product_variant_id` |
+| Finished lots are generated in `button_mark_done` before `pre_button_mark_done` | `mrp_lot_number_propagation` assigns propagated serials first, opens the serials wizard for several |
+| Maintenance "done" is a request state, not a stage | Set `state = "done"` |
+| Currency rate dated D applies from D+1 (`name < date`) | Shift test rates one day; **note for users: enter the RBI/bank rate on the day before it should apply** |
+| SQL `NOW()` compared to UTC timestamps breaks when Postgres runs in IST | `NOW() AT TIME ZONE 'UTC'` (fixed in `helpdesk_mgmt_sla` report) |
 
 ## Test status (1 Dec 2026)
 

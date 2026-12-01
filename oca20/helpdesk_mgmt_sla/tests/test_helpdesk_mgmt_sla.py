@@ -186,10 +186,14 @@ class TestHelpdeskMgmtSla(CommonHelpdeskMgmtSla):
             .with_user(self.user_sla)
             .search([("id", "=", ticket1.id)])
         )
+        # Odoo 20: SLA lines follow their ticket's access domain, so they are
+        # hidden from this user; writing them directly must also be refused
+        sla = self.env["helpdesk.ticket.sla"].search([("ticket_id", "=", ticket1.id)])
+        self.assertFalse(
+            sla.with_user(self.user_sla).search([("id", "in", sla.ids)])
+        )
         with self.assertRaises(AccessError):
-            self.env["helpdesk.ticket.sla"].with_user(self.user_sla).search(
-                [("ticket_id", "=", ticket1.id)]
-            ).check_access("write")
+            sla.with_user(self.user_sla).check_access("write")
 
     def test_colors(self):
         """

@@ -6,7 +6,7 @@
         <t t-call="web.internal_layout">
             <t
                 t-set="doc"
-                t-value="doc.with_context(lang=doc.user_id.partner_id.lang)"
+                t-value="doc.with_context(lang=doc.user_ids[:1].partner_id.lang)"
             />
             <div class="page">
                 <div
@@ -78,9 +78,9 @@
                         <strong>Team:</strong>
                         <p class="m-0" t-field="doc.maintenance_team_id" />
                     </div>
-                    <div t-if="doc.user_id" class="col-3">
+                    <div t-if="doc.user_ids" class="col-3">
                         <strong>Responsible:</strong>
-                        <p class="m-0" t-field="doc.user_id" />
+                        <p class="m-0" t-field="doc.user_ids" />
                     </div>
                 </div>
                 <div class="row mt32 mb32" id="description">
@@ -97,7 +97,7 @@
             <t t-foreach="docs" t-as="doc">
                 <t
                     t-call="base_maintenance.report_maintenance_request_document"
-                    t-lang="doc.user_id.partner_id.lang"
+                    t-lang="doc.user_ids[:1].partner_id.lang"
                 />
             </t>
         </t>

@@ -10,12 +10,9 @@ from odoo.addons.web.tests.test_js import WebSuite
 class TestAccountReconcileOCAJS(WebSuite):
     """Test Account Reconcile OCA JS code"""
 
-    def get_hoot_filters(self):
-        self._test_params = [("+", "@account_reconcile_oca")]
-        return super().get_hoot_filters()
-
     @mute_logger(
         "odoo.addons.account_reconcile_oca.tests.test_js.TestAccountReconcileOCAJS.test_automation_oca"
     )
-    def test_automation_oca(self):
-        self.test_unit_desktop()
+    def test_automation_oca(self, modules=None):
+        # Odoo 20: Hoot suites are cross-module and filter by module list
+        self.test_unit_desktop(["account_reconcile_oca"])

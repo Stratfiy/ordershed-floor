@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import api, fields, models
+from odoo.tools import SQL
 
 
 class CharId(fields.Id):
@@ -24,12 +25,13 @@ class AccountAccountReconcile(models.Model):
     active = fields.Boolean(default=True)
 
     @property
-    def _table_query(self):
+    def _table_sql(self):
+        # Odoo 20: _table_query replaced by _table_sql (an SQL subselect)
         query = (
             f"{self._select()} {self._from()} {self._where()} "
             f"{self._groupby()} {self._having()}"
         )
-        return query
+        return SQL("(%s)", SQL(query))
 
     def _select(self):
         account_account_name_field = (

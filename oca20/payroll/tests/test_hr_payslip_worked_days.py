@@ -3,6 +3,7 @@
 import time
 from datetime import date, datetime
 
+from odoo import Command
 from odoo.tests import Form
 
 from .common import TestPayslipBase
@@ -13,45 +14,38 @@ class TestWorkedDays(TestPayslipBase):
         super().setUp()
 
         self.LeaveRequest = self.env["hr.leave"]
-        self.LeaveType = self.env["hr.leave.type"]
+        self.LeaveType = self.env["hr.work.entry.type"]  # Odoo 20: leave types merged
 
         # create holiday type
         self.holiday_type = self.LeaveType.create(
             {
                 "name": "TestLeaveType",
+                "code": "TESTLEAVE",
+                "count_as": "absence",
+                "requires_allocation": False,
                 "allocation_validation_type": "no_validation",
                 "leave_validation_type": "no_validation",
             }
         )
 
+        # Odoo 20: a new calendar gets default attendances, so pass them all
+        # at creation (a full 7-day week so tests don't fail on weekends)
         self.full_calendar = self.ResourceCalendar.create(
             {
                 "name": "56 Hrs a week",
-                "tz": "UTC",
+                "attendance_ids": [
+                    Command.create(
+                        {
+                            "dayofweek": day,
+                            "hour_from": hour_from,
+                            "hour_to": hour_to,
+                        }
+                    )
+                    for day in ["0", "1", "2", "3", "4", "5", "6"]
+                    for hour_from, hour_to in ((8, 12), (13, 17))
+                ],
             }
         )
-        # Create a full 7-day week sor our tests don't fail on Sat. and Sun.
-        for day in ["0", "1", "2", "3", "4", "5", "6"]:
-            self.CalendarAttendance.create(
-                {
-                    "calendar_id": self.full_calendar.id,
-                    "dayofweek": day,
-                    "name": "Morning",
-                    "day_period": "morning",
-                    "hour_from": 8,
-                    "hour_to": 12,
-                }
-            )
-            self.CalendarAttendance.create(
-                {
-                    "calendar_id": self.full_calendar.id,
-                    "dayofweek": day,
-                    "name": "Afternoon",
-                    "day_period": "afternoon",
-                    "hour_from": 13,
-                    "hour_to": 17,
-                }
-            )
 
     def _common_contract_leave_setup(self):
         self.richard_emp.resource_id.calendar_id = self.full_calendar
@@ -64,7 +58,7 @@ class TestWorkedDays(TestPayslipBase):
             {
                 "name": "Annual Time Off",
                 "employee_id": self.richard_emp.id,
-                "holiday_status_id": self.holiday_type.id,
+                "work_entry_type_id": self.holiday_type.id,
                 "number_of_days": 20,
                 "state": "confirm",
                 "date_from": time.strftime("%Y-01-01"),
@@ -77,7 +71,7 @@ class TestWorkedDays(TestPayslipBase):
             {
                 "name": "Hol11",
                 "employee_id": self.richard_emp.id,
-                "holiday_status_id": self.holiday_type.id,
+                "work_entry_type_id": self.holiday_type.id,
                 "date_from": datetime.combine(date.today(), datetime.min.time()),
                 "date_to": datetime.combine(date.today(), datetime.max.time()),
                 "number_of_days": 1,
@@ -99,10 +93,10 @@ class TestWorkedDays(TestPayslipBase):
 
         worked_days_codes = richard_payslip.worked_days_line_ids.mapped("code")
         self.assertIn(
-            "GLOBAL", worked_days_codes, "The leave is in the 'Worked Days' list"
+            "TESTLEAVE", worked_days_codes, "The leave is in the 'Worked Days' list"
         )
         wdl_ids = richard_payslip.worked_days_line_ids.filtered(
-            lambda x: x.code == "GLOBAL"
+            lambda x: x.code == "TESTLEAVE"  # Odoo 20: code of the leave type
         )
         self.assertEqual(len(wdl_ids), 1, "There is only one line matching the leave")
         self.assertEqual(
@@ -131,10 +125,10 @@ class TestWorkedDays(TestPayslipBase):
 
         worked_days_codes = richard_payslip.worked_days_line_ids.mapped("code")
         self.assertIn(
-            "GLOBAL", worked_days_codes, "The leave is in the 'Worked Days' list"
+            "TESTLEAVE", worked_days_codes, "The leave is in the 'Worked Days' list"
         )
         wdl_ids = richard_payslip.worked_days_line_ids.filtered(
-            lambda x: x.code == "GLOBAL"
+            lambda x: x.code == "TESTLEAVE"  # Odoo 20: code of the leave type
         )
         self.assertEqual(len(wdl_ids), 1, "There is only one line matching the leave")
         self.assertEqual(

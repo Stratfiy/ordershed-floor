@@ -41,7 +41,7 @@
                             <div class="mb8" id="print_date">
                                 <span class="fw-bold">Print date:</span>
                                 <span
-                                    t-esc="datetime.datetime.utcnow().strftime('%d-%m-%Y %H:%M:%S')"
+                                    t-out="datetime.datetime.utcnow().strftime('%d-%m-%Y %H:%M:%S')"
                                 />
                                 <span>(UTC)</span>
                             </div>
@@ -65,7 +65,7 @@
                                     t-value="model_name and env['ir.model'].sudo().search([('model', '=', model_name)], limit=1).name"
                                 />
                                 <span class="fw-bold">Related record:</span>
-                                <span t-esc="model_display_name" />
+                                <span t-out="model_display_name" />
                                 <span>-</span>
                                 <span t-field="o.record_ref.sudo().display_name" />
                             </div>
@@ -79,7 +79,7 @@
                                 <span>signers →</span>
                                 <span t-field="o.signed_count" />
                                 <span>signed,</span>
-                                <span t-esc="signer_remaining" />
+                                <span t-out="signer_remaining" />
                                 <span>remaining</span>
                             </div>
                             <div class="mb8" id="current_hash">
@@ -114,12 +114,12 @@
                                 <tbody>
                                     <t t-foreach="o.signer_ids" t-as="signer">
                                         <tr>
-                                            <td t-esc="signer.partner_name" />
+                                            <td t-out="signer.partner_name" />
                                             <td
-                                                t-esc="signer.partner_id.sudo().email"
+                                                t-out="signer.partner_id.sudo().email"
                                             />
                                             <td
-                                                t-esc="signer.role_id.sudo().display_name"
+                                                t-out="signer.role_id.sudo().display_name"
                                             />
                                             <td>
                                                 <span
@@ -162,10 +162,10 @@
                                 <tbody>
                                     <t t-foreach="signature_ids" t-as="signature">
                                         <tr>
-                                            <td t-esc="signature.partner_name" />
+                                            <td t-out="signature.partner_name" />
                                             <td>
                                                 <span
-                                                    t-esc="signature.signed_on"
+                                                    t-out="signature.signed_on"
                                                     t-options='{"widget": "datetime", "format": "dd-MM-YYYY HH:mm:ss", "tz_name": "UTC"}'
                                                 />
                                                 <span>(UTC)</span>
@@ -174,9 +174,9 @@
                                                 <t
                                                     t-if="signature.latitude or signature.longitude"
                                                 >
-                                                    <span t-esc="signature.latitude" />
+                                                    <span t-out="signature.latitude" />
                                                     <span>-</span>
-                                                    <span t-esc="signature.longitude" />
+                                                    <span t-out="signature.longitude" />
                                                 </t>
                                                 <span
                                                     t-else=""
@@ -191,7 +191,7 @@
                                                 >Inalterability hash:</span>
                                                 <span
                                                     class="text-break"
-                                                    t-esc="signature.inalterable_hash"
+                                                    t-out="signature.inalterable_hash"
                                                 />
                                             </td>
                                         </tr>
@@ -231,27 +231,27 @@
                                     <t t-foreach="request_logs" t-as="log">
                                         <tr>
                                             <td
-                                                t-esc="dict(log.fields_get()['action']['selection'])[log.action]"
+                                                t-out="dict(log.fields_get()['action']['selection'])[log.action]"
                                             />
                                             <td
-                                                t-esc="log.date"
+                                                t-out="log.date"
                                                 t-options='{"widget": "datetime", "format": "dd-MM-YYYY HH:mm:ss", "tz_name": "UTC"}'
                                             />
                                             <td>
                                                 <t t-if="not log.signer_id">
                                                     <span
-                                                        t-esc="log.partner_id.sudo().name"
+                                                        t-out="log.partner_id.sudo().name"
                                                     />
                                                 </t>
                                                 <t t-else="">
                                                     <span
-                                                        t-esc="log.signer_id.sudo().partner_name"
+                                                        t-out="log.signer_id.sudo().partner_name"
                                                     />
                                                 </t>
                                             </td>
                                             <td>
                                                 <t t-if="log.ip">
-                                                    <span t-esc="log.ip" />
+                                                    <span t-out="log.ip" />
                                                 </t>
                                                 <t t-else="">
                                                     <span

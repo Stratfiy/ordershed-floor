@@ -9,14 +9,18 @@ from odoo.addons.web.tests.test_js import HootCommon, unit_test_error_checker
 class TestNonConformityFrontend(HootCommon):
     """Test Non Conformity OCA Frontend"""
 
-    def get_hoot_filters(self):
-        self._test_params = [("+", "@mgmtsystem_nonconformity")]
-        return super().get_hoot_filters()
-
     @odoo.tests.no_retry
     def test_non_conformity(self):
+        # Odoo 20: build the Hoot filter from the module list
+        self._test_params = []
+        filters = self._get_hoot_filters(
+            self._get_addons_from_asset_bundle("web.assets_unit_tests"),
+            ["mgmtsystem_nonconformity"],
+        )
+        if not filters:
+            return
         self.browser_js(
-            f"/web/tests?headless&loglevel=2&preset=desktop&timeout=15000{self.hoot_filters}",
+            f"/web/tests?headless&loglevel=2&preset=desktop&timeout=15000{filters}",
             "",
             "",
             login="admin",

@@ -155,7 +155,7 @@ class TestAccountReconciliationCommon(AccountTestInvoicingCommon):
             [
                 {
                     "currency_id": cls.env.ref("base.EUR").id,
-                    "name": "2010-01-02",
+                    "name": "2010-01-01",  # Odoo 20: rate applies from the next day
                     "rate": 1.0,
                 },
                 {
