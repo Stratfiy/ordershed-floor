@@ -21,8 +21,8 @@ company.write(
         "country_id": env.ref("base.in").id,
         "state_id": env.ref("base.state_in_tn").id,
         "email": "works@example.com",
-        "primary_color": "#1D4F73",
-        "secondary_color": "#B86B3A",
+        "primary_color": "#14263f",
+        "secondary_color": "#1f5f8f",
     }
 )
 if company.currency_id != env.ref("base.INR"):

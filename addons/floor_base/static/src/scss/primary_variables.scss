@@ -1,5 +1,26 @@
-// OrderShed Floor palette: steel blue actions, copper accent
-$o-community-color: #1D4F73;
-$o-brand-odoo: #1D4F73;
-$o-brand-primary: #1D4F73;
-$o-brand-secondary: #B86B3A;
+// OrderShed Floor theme: white and blue.
+// Navy for text and actions, blue for accents, on white with light grey panels.
+// These values are read before the framework's own defaults, so every screen picks them up.
+$o-community-color: #14263f;
+$o-brand-odoo: #14263f;
+$o-brand-primary: #14263f;
+$o-brand-secondary: #1f5f8f;
+
+// One typeface for the whole app (DM Sans, shipped in static/fonts)
+$o-font-family-sans-serif: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+$o-headings-font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+$o-font-size-base: 0.9375rem; // 15px, up from 14px
+
+// Softer corners everywhere
+$o-border-radius: 0.5rem;
+$o-border-radius-sm: 0.375rem;
+$o-border-radius-lg: 0.75rem;
+$o-border-radius-xl: 1rem;
+
+// Top bar: white with navy text instead of a solid colour band
+$o-navbar-background: #ffffff;
+$o-navbar-entry-color: #14263f;
+$o-navbar-entry-color--hover: #14263f;
+$o-navbar-entry-bg--hover: #eef3f9;
+$o-navbar-brand-color: #14263f;
+$o-navbar-badge-text-shadow: none;

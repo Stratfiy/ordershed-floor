@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates xml:space="preserve">
+    <!-- The empty Sales list showed a promotional video for the upstream product. Floor shows plain help text. -->
+    <t t-inherit="sale.SaleActionHelper" t-inherit-mode="extension">
+        <xpath expr="//a[hasclass('o_sale_action_preview')]" position="replace" />
+    </t>
+</templates>

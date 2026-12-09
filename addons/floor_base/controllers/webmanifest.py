@@ -12,8 +12,8 @@ class FloorWebManifest(WebManifest):
         manifest.update(
             {
                 "short_name": "Floor",
-                "background_color": "#1D4F73",
-                "theme_color": "#1D4F73",
+                "background_color": "#ffffff",
+                "theme_color": "#14263f",
                 "icons": [
                     {
                         "src": f"/floor_base/static/src/img/floor-icon-{size}.png",

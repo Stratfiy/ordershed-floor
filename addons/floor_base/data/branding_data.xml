@@ -13,10 +13,10 @@
     </record>
     <!-- Floor colours for documents, emails and the portal of a new database -->
     <record id="base.main_company" model="res.company">
-        <field name="primary_color">#1D4F73</field>
-        <field name="secondary_color">#B86B3A</field>
+        <field name="primary_color">#14263f</field>
+        <field name="secondary_color">#1f5f8f</field>
         <field name="email_primary_color">#1F2933</field>
-        <field name="email_secondary_color">#1D4F73</field>
+        <field name="email_secondary_color">#14263f</field>
     </record>
     <record id="web_app_name" model="ir.config_parameter">
         <field name="key">web.web_app_name</field>

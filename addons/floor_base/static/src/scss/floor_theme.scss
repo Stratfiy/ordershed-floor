@@ -1,0 +1,88 @@
+// OrderShed Floor theme for every back-office screen.
+// Shared parts are styled once here so lists, forms and cards look like one product.
+:root {
+    --floor-ink: #14263f;
+    --floor-blue: #1f5f8f;
+    --floor-muted: #4f5d70;
+    --floor-line: #dde3ea;
+    --floor-panel: #f3f5f8;
+    --floor-tint: #eef3f9;
+    --floor-pale: #d6e4f5;
+}
+
+.o_web_client {
+    color: var(--floor-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+// Top bar: white, with a hairline under it
+.o_main_navbar {
+    border-bottom: 1px solid var(--floor-line);
+    .o_menu_brand { font-weight: 700; letter-spacing: -0.01em; }
+    .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle { font-weight: 500; }
+    .o_menu_systray .badge { color: #fff; }
+}
+
+// Buttons: pills, as on the Today screen
+.btn { border-radius: 999px; font-weight: 600; }
+.btn-group > .btn:not(:last-child):not(.dropdown-toggle),
+.btn-group > .btn-group:not(:last-child) > .btn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.btn-group > .btn:nth-child(n + 2),
+.btn-group > :not(.btn-check) + .btn,
+.btn-group > .btn-group:not(:first-child) > .btn { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.o_statusbar_status .btn, .o_arrow_button { border-radius: 0; font-weight: 500; }
+.btn-link { font-weight: 500; }
+
+// Page titles and control bar
+.o_control_panel {
+    border-bottom: 1px solid var(--floor-line);
+    .o_breadcrumb, .o_last_breadcrumb_item { font-weight: 700; letter-spacing: -0.01em; }
+}
+.o_searchview { border-radius: 999px; }
+
+// Lists: calmer headers, roomier rows
+.o_list_renderer {
+    .o_list_table thead th {
+        background: var(--floor-panel);
+        color: var(--floor-muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--floor-line);
+    }
+    .o_data_row > td { padding-top: 0.55rem; padding-bottom: 0.55rem; }
+    .o_data_row:hover > td { background: var(--floor-tint); }
+}
+
+// Forms: the sheet is a rounded card on a light panel
+.o_form_view {
+    .o_form_sheet_bg { background: var(--floor-panel); }
+    .o_form_sheet {
+        border: 1px solid var(--floor-line);
+        border-radius: 16px;
+        box-shadow: none;
+    }
+    .oe_title h1, .oe_title .o_field_widget { font-weight: 700; letter-spacing: -0.015em; }
+    .o_form_label { color: var(--floor-muted); font-weight: 500; }
+    .nav-tabs .nav-link { font-weight: 600; color: var(--floor-muted); }
+    .nav-tabs .nav-link.active { color: var(--floor-ink); border-bottom-color: var(--floor-blue); }
+}
+
+// Cards in board and tile views
+.o_kanban_renderer .o_kanban_record {
+    border: 1px solid var(--floor-line);
+    border-radius: 12px;
+    box-shadow: none;
+}
+.o_kanban_renderer .o_kanban_group .o_kanban_header_title { font-weight: 700; }
+
+// Status tags and counts
+.badge { border-radius: 999px; font-weight: 600; }
+
+// Empty screens
+.o_view_nocontent .o_nocontent_help {
+    font-size: 1rem;
+    .o_view_nocontent_smiling_face, h2 { font-weight: 700; color: var(--floor-ink); }
+}
+
+// Pop-ups and menus
+.modal-content { border-radius: 16px; border: 1px solid var(--floor-line); }
+.dropdown-menu { border-radius: 12px; border: 1px solid var(--floor-line); }

@@ -1,22 +1,36 @@
-// Login and portal pages: Floor colours instead of the website default palette
+// Sign-in and customer-facing pages: same white and blue as the app
 :root {
-    --bs-primary: #1D4F73;
-    --bs-link-color: #1D4F73;
-    --bs-link-color-rgb: 29, 79, 115;
+    --bs-primary: #14263f;
+    --bs-link-color: #1f5f8f;
+    --bs-link-color-rgb: 31, 95, 143;
+    --bs-body-font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
 }
+body {
+    font-family: var(--bs-body-font-family);
+    color: #14263f;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 { font-family: var(--bs-body-font-family); }
+.btn { border-radius: 999px; font-weight: 600; }
 .btn-primary {
-    --bs-btn-bg: #1D4F73;
-    --bs-btn-border-color: #1D4F73;
-    --bs-btn-hover-bg: #163E5B;
-    --bs-btn-hover-border-color: #163E5B;
-    --bs-btn-active-bg: #163E5B;
-    background-color: #1D4F73 !important;
-    border-color: #1D4F73 !important;
+    --bs-btn-bg: #14263f;
+    --bs-btn-border-color: #14263f;
+    --bs-btn-hover-bg: #0d1a2c;
+    --bs-btn-hover-border-color: #0d1a2c;
+    --bs-btn-active-bg: #0d1a2c;
+    background-color: #14263f !important;
+    border-color: #14263f !important;
 }
 .oe_login_form a, .oe_login_form .btn-link, .o_database_list a {
-    color: #1D4F73 !important;
+    color: #1f5f8f !important;
 }
+.oe_login_form .form-control { border-radius: 10px; min-height: 44px; }
 .oe_login_form .form-control:focus {
-    border-color: #1D4F73;
-    box-shadow: 0 0 0 0.2rem rgba(29, 79, 115, 0.2);
+    border-color: #1f5f8f;
+    box-shadow: 0 0 0 0.2rem rgba(31, 95, 143, 0.2);
+}
+// The sign-in card sits on a light panel
+.oe_website_login_container, .o_database_list { background: #f3f5f8; }
+.oe_login_form, .card.o_database_list {
+    border-radius: 16px;
 }

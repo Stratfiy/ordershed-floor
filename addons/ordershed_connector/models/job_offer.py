@@ -142,7 +142,7 @@ class OrdershedJobOffer(models.Model):
                 rows.append(
                     f'<li class="d-flex align-items-center gap-2 py-1 {"" if done else "text-muted"}">'
                     f'<span class="rounded-circle d-inline-block" style="width:10px;height:10px;'
-                    f'background:{"#1D4F73" if done else "#d0d5db"}"></span>'
+                    f'background:{"#1f5f8f" if done else "#d0d5db"}"></span>'
                     f'<span class="{"fw-semibold" if done else ""}">{label}</span>'
                     f'<span class="ms-auto small text-muted">{stamp}</span></li>'
                 )

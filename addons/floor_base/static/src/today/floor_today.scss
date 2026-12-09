@@ -1,11 +1,11 @@
-// Today screen. Steel blue for action, copper for "needs you", red only for late or down.
+// Today screen. Navy for action, blue for "needs you", red only for late or down.
 .o_floor_today {
-    --ft-ink: #1c2126;
-    --ft-muted: #6b7178;
-    --ft-line: #e4e3df;
-    --ft-fill: #f3f3f0;
-    --ft-blue: #1d4f73;
-    --ft-copper: #b86b3a;
+    --ft-ink: #14263f;
+    --ft-muted: #4f5d70;
+    --ft-line: #dde3ea;
+    --ft-fill: #f3f5f8;
+    --ft-blue: #14263f;
+    --ft-copper: #1f5f8f;
     --ft-red: #b3372b;
     --ft-green: #2f7d57;
 
@@ -59,7 +59,7 @@
     // the one thing that needs an answer
     .ft-offer {
         margin-top: 22px;
-        background: #e9eef4;
+        background: #eef3f9;
         border-radius: 16px;
         padding: 16px 18px;
         display: flex;
@@ -96,7 +96,7 @@
         font-weight: 600;
         em {
             font-style: normal; font-weight: 600; font-size: 0.78rem;
-            background: #e9eef4; color: var(--ft-blue);
+            background: #eef3f9; color: var(--ft-blue);
             border-radius: 6px; padding: 2px 6px; margin-left: 6px;
         }
     }
@@ -125,7 +125,7 @@
             font-size: 1.05rem; font-weight: 650; margin: 0 0 10px; padding: 0 4px;
             .oi {
                 flex: none; width: 36px; height: 36px; border-radius: 10px;
-                background: #e9eef4; color: var(--ft-blue);
+                background: #eef3f9; color: var(--ft-blue);
                 display: grid; place-items: center; font-size: 1.25rem;
             }
         }
@@ -137,7 +137,7 @@
         span { color: #3c444c; }
         b { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ft-ink); white-space: nowrap; }
         &:hover { background: var(--ft-fill); }
-        &[data-tone="quiet"] { span, b { color: #9a9fa5; font-weight: 500; } }
+        &[data-tone="quiet"] { span, b { color: #6b7787; font-weight: 500; } }
         &[data-tone="attention"] b { color: var(--ft-copper); }
         &[data-tone="late"] b { color: var(--ft-red); }
     }
@@ -145,6 +145,8 @@
     @media (max-width: 900px) {
         .ft-page { padding: 24px 16px 56px; }
         .ft-head h1 { font-size: 1.6rem; }
+        // long values such as "2 documents" must stay inside the tile on a phone
+        .ft-tile-value { font-size: 1.45rem; overflow-wrap: anywhere; }
         .ft-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ft-area { padding: 14px 12px 10px; }
         .ft-area-grid { grid-template-columns: 1fr; }
