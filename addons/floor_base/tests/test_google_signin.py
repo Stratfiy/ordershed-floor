@@ -22,9 +22,9 @@ class TestGoogleSignin(TransactionCase):
             provider or self.google.id, validation, self.params
         )
 
-    def test_floor_is_by_invitation_only(self):
+    def test_sign_up_is_open(self):
         scope = self.env["ir.config_parameter"].sudo().get_str("auth_signup.invitation_scope")
-        self.assertEqual(scope, "b2b")
+        self.assertEqual(scope, "b2c")
 
     def test_vendor_signin_is_switched_off(self):
         self.assertFalse(self.env.ref("auth_oauth.provider_openerp").enabled)
@@ -42,11 +42,13 @@ class TestGoogleSignin(TransactionCase):
             self._signin(user_id="g-2", email="owner@example-shop.in", email_verified=False)
         self.assertFalse(self.user.oauth_uid)
 
-    def test_stranger_is_refused_and_not_created(self):
-        before = self.env["res.users"].with_context(active_test=False).search_count([])
-        with self.assertRaises(AccessDenied):
-            self._signin(user_id="g-3", email="stranger@elsewhere.com", email_verified=True)
-        self.assertEqual(self.env["res.users"].with_context(active_test=False).search_count([]), before)
+    def test_stranger_gets_a_portal_login_only(self):
+        login = self._signin(user_id="g-3", email="stranger@elsewhere.com", email_verified=True, name="A Stranger")
+        new = self.env["res.users"].search([("login", "=", login)])
+        self.assertEqual(len(new), 1)
+        self.assertTrue(new.share, "a self-registered person must not get back-office access")
+        self.assertFalse(new.has_group("base.group_user"))
+        self.assertFalse(self.user.oauth_uid)
 
     def test_login_already_tied_is_not_taken_over(self):
         self._signin(user_id="g-1", email="owner@example-shop.in", email_verified=True)
@@ -61,6 +63,5 @@ class TestGoogleSignin(TransactionCase):
         self.assertFalse(self.user.oauth_uid)
 
     def test_wildcards_in_email_do_not_match_other_logins(self):
-        with self.assertRaises(AccessDenied):
-            self._signin(user_id="g-4", email="%@example-shop.in", email_verified=True)
+        self._signin(user_id="g-4", email="%@example-shop.in", email_verified=True)
         self.assertFalse(self.user.oauth_uid)

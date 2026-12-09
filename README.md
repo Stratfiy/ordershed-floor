@@ -109,5 +109,7 @@ Floor can show a "Sign in with Google" button on the sign-in page. It is off unt
 
 Who can use it: a person whose Floor login name is their Google email address. The first Google sign-in ties
 the two together, provided Google reports the email as verified. Logins such as `admin` or `buyer` cannot use
-it until the login name is changed to the person's email. Nobody new is created: Floor is by invitation only,
-so an unknown Google account is refused.
+it until the login name is changed to the person's email.
+
+Sign-up is open: anyone can create a login from the sign-in page or with Google. Such a person gets a portal
+login only, with no back-office access, until the owner gives them a role under Settings, Users.

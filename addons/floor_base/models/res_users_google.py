@@ -14,8 +14,8 @@ class ResUsers(models.Model):
         login name is the same email address. Three conditions, all required:
         the provider is Google, Google says the email is verified, and exactly
         one Floor login has that email and is not tied to any account yet.
-        Nobody new is created here: a stranger's Google account still gets
-        "access denied" unless the shop has sent them an invitation.
+        A Google account with no matching Floor login goes down the normal
+        sign-up path and gets a new portal login, with no back-office access.
         """
         google = self.env.ref("auth_oauth.provider_google", raise_if_not_found=False)
         email = (validation.get("email") or "").strip().lower()
