@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- A shop's Floor is by invitation only. The framework default lets anyone on the
+         internet create a login from the sign-in page, and with "Sign in with Google"
+         switched on, any Google account. Set on install and on every upgrade. -->
+    <function model="ir.config_parameter" name="set_str" eval="('auth_signup.invitation_scope', 'b2b')" />
+    <!-- Only Google is offered on the sign-in page; the upstream vendor's own sign-in is switched off. -->
+    <function model="auth.oauth.provider" name="write">
+        <value eval="[ref('auth_oauth.provider_openerp')]" />
+        <value eval="{'enabled': False}" />
+    </function>
+</odoo>

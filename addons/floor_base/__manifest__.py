@@ -3,15 +3,16 @@
 {
     "name": "OrderShed Floor",
     "summary": "OrderShed Floor branding: name, colours, login, no third-party upsells",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "category": "Hidden",
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",
     "license": "LGPL-3",
-    "depends": ["web", "base_setup", "mail", "mail_bot", "iap", "digest"],
+    "depends": ["web", "base_setup", "mail", "mail_bot", "iap", "digest", "auth_oauth"],
     "data": [
         "views/branding_templates.xml",
         "data/branding_data.xml",
+        "data/signup_data.xml",
         "views/today_menu.xml",
     ],
     "assets": {

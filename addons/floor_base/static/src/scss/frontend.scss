@@ -13,6 +13,10 @@ body {
 h1, h2, h3, h4, h5, h6 { font-family: var(--bs-body-font-family); }
 .btn { border-radius: 999px; font-weight: 600; }
 .btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-color: #ffffff;
+    color: #ffffff !important;
     --bs-btn-bg: #14263f;
     --bs-btn-border-color: #14263f;
     --bs-btn-hover-bg: #0d1a2c;
@@ -33,4 +37,12 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--bs-body-font-family); }
 .oe_website_login_container, .o_database_list { background: #f3f5f8; }
 .oe_login_form, .card.o_database_list {
     border-radius: 16px;
+}
+// "Sign in with Google" sits under the password form as a full-width pill
+.o_auth_oauth_providers .list-group-item, .o_auth_oauth_providers a {
+    border-radius: 999px !important;
+    border: 1px solid #dde3ea !important;
+    color: #14263f !important;
+    font-weight: 600;
+    min-height: 44px;
 }
