@@ -7,7 +7,7 @@
 #   scripts/demo_build.sh docker <db> [seed script] [modules]
 set -euo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd)
-DEFAULT_MODS=floor_base,floor_approvals,ordershed_connector,l10n_in,maintenance_plan,purchase,contacts,crm,hr_attendance,hr_holidays,quality_control_stock_oca,mgmtsystem_nonconformity,helpdesk_mgmt
+DEFAULT_MODS=floor_base,floor_approvals,ordershed_connector,floor_mcp,l10n_in,maintenance_plan,purchase,contacts,crm,hr_attendance,hr_holidays,quality_control_stock_oca,mgmtsystem_nonconformity,helpdesk_mgmt
 
 if [ "$1" = "docker" ]; then
   DB=$2; SEED=${3:-demo_shop.py}; MODS=${4:-$DEFAULT_MODS}

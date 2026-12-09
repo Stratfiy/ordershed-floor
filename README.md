@@ -113,3 +113,23 @@ it until the login name is changed to the person's email.
 
 Sign-up is open: anyone can create a login from the sign-in page or with Google. Such a person gets a portal
 login only, with no back-office access, until the owner gives them a role under Settings, Users.
+
+## MCP endpoint for AI assistants
+
+The `floor_mcp` add-on gives each shop a read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint
+at `https://<shop>.floor.ordershed.com/mcp`, so an AI assistant can answer questions about the factory.
+
+- Sign-in: an API key sent as `Authorization: Bearer <key>`. A person makes a key under their name,
+  Preferences, Account Security, New API Key. The assistant sees exactly what that person can see.
+- Read-only: there are no tools that change anything, and the route uses a read-only database connection.
+- Tools: `factory_today`, `list_jobs`, `list_machines`, `money_to_collect`, `bills_to_pay`,
+  `orders_to_deliver`, `pending_approvals`.
+- Transport: JSON-RPC over HTTP POST. Server-sent events are not offered, so `GET /mcp` answers 405.
+
+Try it:
+
+```
+curl -X POST https://<shop>.floor.ordershed.com/mcp \
+  -H "Authorization: Bearer <key>" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"factory_today","arguments":{}}}'
+```
