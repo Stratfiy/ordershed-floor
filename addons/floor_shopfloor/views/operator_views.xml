@@ -24,7 +24,7 @@
                         <div class="text-muted">
                             Time spent <field name="duration" widget="float_time" /> of <field name="duration_expected" widget="float_time" /> planned
                         </div>
-                        <div class="alert alert-danger py-1 px-2 mt-2 mb-0" invisible="working_state != 'blocked'">Machine stopped</div>
+                        <div class="alert alert-danger py-1 px-2 mt-2 mb-0" role="status" invisible="working_state != 'blocked'">Machine stopped</div>
                         <div class="d-flex flex-wrap gap-2 mt-3">
                             <button name="button_start" type="object" class="btn btn-lg btn-success flex-grow-1"
                                 invisible="state in ('done', 'cancel') or production_state in ('draft', 'done', 'cancel') or working_state == 'blocked' or is_user_working">Start</button>

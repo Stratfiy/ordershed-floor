@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="after">
                 <field name="floor_on_hold" invisible="1" />
-                <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" invisible="not floor_on_hold">
+                <div class="alert alert-danger d-flex align-items-center gap-2" role="status" invisible="not floor_on_hold">
                     <strong>On hold.</strong>
                     <field name="floor_hold_reason" nolabel="1" placeholder="Reason" class="flex-grow-1" />
                     <button name="action_floor_release" type="object" string="Release" class="btn-secondary" groups="stock.group_stock_manager,mrp.group_mrp_manager"
