@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_return_billing,GST returns: billing,floor.gst.return,account.group_account_invoice,crud,
+access_return_readonly,GST returns: read-only accountant,floor.gst.return,account.group_account_readonly,r,
+access_return_company,GST returns: own companies,floor.gst.return,,crud,"[('company_id', 'in', company_ids)]"
+access_line_billing,GST return lines: billing,floor.gst.return.line,account.group_account_invoice,crud,
+access_line_readonly,GST return lines: read-only accountant,floor.gst.return.line,account.group_account_readonly,r,

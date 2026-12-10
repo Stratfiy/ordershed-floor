@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="gst_return_form" model="ir.ui.view">
+        <field name="name">floor.gst.return.form</field>
+        <field name="model">floor.gst.return</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_build" type="object" string="Build return" class="btn-primary" invisible="state != 'draft'" />
+                    <button name="action_build" type="object" string="Rebuild from invoices" invisible="state != 'built'" />
+                    <button name="action_mark_filed" type="object" string="Mark as filed" invisible="state != 'built'"
+                        confirm="Mark this return as filed on the GST portal?" />
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state != 'filed'" />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" /></h1></div>
+                    <group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft'" />
+                            <field name="date_to" string="Up to" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                            <field name="built_at" invisible="not built_at" />
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1" />
+                            <field name="document_count" />
+                            <field name="taxable_total" />
+                            <field name="tax_total" />
+                            <field name="gstr1_filename" invisible="1" />
+                            <field name="gstr1_file" filename="gstr1_filename" invisible="not gstr1_file" />
+                            <field name="arn" invisible="state == 'draft'" />
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not warnings">
+                        <strong>To check before filing</strong>
+                        <field name="warnings" nolabel="1" />
+                    </div>
+                    <notebook>
+                        <page string="GSTR-1" name="gstr1">
+                            <field name="gstr1_line_ids">
+                                <list>
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="name" />
+                                    <field name="count" />
+                                    <field name="taxable" sum="Total" />
+                                    <field name="igst" />
+                                    <field name="cgst" />
+                                    <field name="sgst" />
+                                    <field name="cess" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="GSTR-3B summary" name="gstr3b">
+                            <field name="gstr3b_line_ids">
+                                <list>
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="name" />
+                                    <field name="taxable" />
+                                    <field name="igst" />
+                                    <field name="cgst" />
+                                    <field name="sgst" />
+                                    <field name="cess" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="gst_return_list" model="ir.ui.view">
+        <field name="name">floor.gst.return.list</field>
+        <field name="model">floor.gst.return</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="1" />
+                <field name="name" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="document_count" />
+                <field name="taxable_total" />
+                <field name="tax_total" />
+                <field name="arn" optional="show" />
+                <field name="state" widget="badge" decoration-success="state == 'filed'" decoration-info="state == 'built'" />
+            </list>
+        </field>
+    </record>
+    <record id="action_gst_returns" model="ir.actions.act_window">
+        <field name="name">GST Returns</field>
+        <field name="res_model">floor.gst.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start a GST return</p>
+            <p>Create one for a month, then press Build return. Floor reads that month's posted invoices and prepares GSTR-1 and a GSTR-3B summary.</p>
+        </field>
+    </record>
+    <menuitem id="menu_gst_returns" name="GST Returns" parent="account.menu_finance_reports" action="action_gst_returns" sequence="5" groups="account.group_account_invoice" />
+</odoo>
