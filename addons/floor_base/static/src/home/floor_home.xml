@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 NAutomation Labs Private Limited
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="floor_base.FloorHome">
+        <div class="o_action o_floor_home">
+            <div class="fh-page">
+                <header class="fh-head">
+                    <p class="fh-date"><t t-out="this.today" /><t t-if="this.company"> · <t t-out="this.company" /></t></p>
+                    <h1 t-out="this.greeting" />
+                </header>
+                <label class="fh-search">
+                    <i class="oi" data-icon="search" aria-hidden="true" />
+                    <input type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"
+                        t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKeydown(ev)" />
+                </label>
+                <nav class="fh-grid" aria-label="Apps">
+                    <a t-foreach="this.apps" t-as="item" t-key="item.app.id" class="fh-app" href="#"
+                        t-att-data-menu-xmlid="item.app.xmlid" t-att-data-tint="item.tint"
+                        t-att-style="'--fh-i:' + Math.min(item_index, 24)"
+                        t-on-click.prevent="() => this.open(item.app)">
+                        <span class="fh-icon" t-out="item.icon" />
+                        <span class="fh-name" t-out="item.app.name" />
+                    </a>
+                </nav>
+                <p class="fh-empty" t-if="!this.apps.length">No app matches that. Press Esc to see them all.</p>
+            </div>
+        </div>
+    </t>
+
+    <!-- Top bar: the grid button opens the home screen -->
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="replace">
+            <button type="button" class="fh-home-button" data-hotkey="h" title="Home" aria-label="Home"
+                t-on-click="() => this.floorHome()">
+                <i class="oi" data-icon="apps" />
+            </button>
+        </xpath>
+    </t>
+</templates>

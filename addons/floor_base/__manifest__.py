@@ -3,7 +3,7 @@
 {
     "name": "OrderShed Floor",
     "summary": "OrderShed Floor branding: name, colours, login, no third-party upsells",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "category": "Hidden",
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",
@@ -31,6 +31,9 @@
             "floor_base/static/src/today/floor_today.esm.js",
             "floor_base/static/src/today/floor_today.xml",
             "floor_base/static/src/today/floor_today.scss",
+            "floor_base/static/src/home/floor_home.esm.js",
+            "floor_base/static/src/home/floor_home.xml",
+            "floor_base/static/src/home/floor_home.scss",
         ],
     },
     "auto_install": False,
