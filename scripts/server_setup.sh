@@ -24,8 +24,10 @@ EOF
   )
 fi
 # The server's Odoo settings = the shared ones + a master password made once and kept.
+# Outgoing mail settings added on the server (smtp_*, email_from, from_filter) are kept too.
 master=$(sed -n 's/^admin_passwd = //p' config/odoo.server.conf 2>/dev/null || true)
-{ cat config/odoo.conf; echo "admin_passwd = ${master:-$(secret 32)}"; } > config/odoo.server.conf
+mail=$(grep -E '^(smtp_[a-z_]+|email_from|from_filter) = ' config/odoo.server.conf 2>/dev/null || true)
+{ cat config/odoo.conf; echo "admin_passwd = ${master:-$(secret 32)}"; [ -z "$mail" ] || echo "$mail"; } > config/odoo.server.conf
 chmod 644 config/odoo.server.conf  # read by the odoo user inside the container
 
 # Keep a copy of the secrets where the owner can read them (AWS Parameter Store, encrypted).
