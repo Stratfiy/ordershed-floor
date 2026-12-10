@@ -1,6 +1,9 @@
 // Home screen: every app as a tile
-.o_floor_home {
-    overflow: auto;
+.o_web_client > .o_action_manager > .o_action.o_floor_home,
+.o_action.o_floor_home {
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
     background:
         radial-gradient(1100px 520px at 50% -180px, #e9f1fb 0%, rgba(233, 241, 251, 0) 70%),
         #ffffff;
