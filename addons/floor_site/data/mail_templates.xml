@@ -49,4 +49,16 @@
 <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_name or 'there'"/>,</p><p>Thank you for applying for the <t t-out="object.job_id.name or 'open'"/> role at OrderShed. We have received your application and your CV.</p><p>Someone from our team reads every application, and we will write to you if there is a fit.</p><p>Regards,<br/>The OrderShed team<br/>OrderShed, by NAutomation Labs<br/>www.ordershed.com | +91 73388 71878</p></div>
         </field>
     </record>
+    <record id="mail_booking_confirmed" model="mail.template">
+        <field name="name">Website: call booked</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="subject">Your call with OrderShed is booked</field>
+        <field name="email_from">"OrderShed" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">office@nautomationlabs.com</field>
+        <field name="email_to">{{ object.email_from }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.contact_name or 'there'"/>,</p><p>Your <t t-out="ctx.get('booking_what') or 'call'"/> with OrderShed is booked for <b><t t-out="ctx.get('booking_when') or ''"/></b>. It takes about 30 minutes.</p><p>We will call you on the number you gave, or send a meeting link before the call. If you need another time, reply to this email.</p><p>Regards,<br/>The OrderShed team<br/>OrderShed, by NAutomation Labs<br/>www.ordershed.com | +91 73388 71878</p></div>
+        </field>
+    </record>
 </odoo>
