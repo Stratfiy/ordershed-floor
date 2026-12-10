@@ -2,8 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "Floor GST Returns",
-    "summary": "GST return periods: GSTR-1 built from posted invoices, with the file for the GST portal and a GSTR-3B summary",
-    "version": "20.0.1.0.0",
+    "summary": "GST return periods: GSTR-1 built from posted invoices, the file for the GST portal, a GSTR-3B summary and GSTR-2B matching",
+    "version": "20.0.1.1.0",
     "category": "Accounting",
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",

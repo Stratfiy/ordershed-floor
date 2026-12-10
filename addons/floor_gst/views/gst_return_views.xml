@@ -64,6 +64,37 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="GSTR-2B matching" name="gstr2b">
+                            <group>
+                                <group>
+                                    <field name="gstr2b_filename" invisible="1" />
+                                    <field name="gstr2b_file" filename="gstr2b_filename" />
+                                </group>
+                                <group>
+                                    <button name="action_match_gstr2b" type="object" string="Match with purchases" class="btn-primary" invisible="not gstr2b_file" />
+                                    <field name="match_summary" invisible="not match_summary" />
+                                </group>
+                            </group>
+                            <field name="match_ids">
+                                <list decoration-danger="status == 'differs'" decoration-warning="status in ('portal_only', 'book_only')" decoration-muted="status == 'matched'">
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="status" widget="badge" decoration-success="status == 'matched'" decoration-danger="status == 'differs'" decoration-warning="status in ('portal_only', 'book_only')" />
+                                    <field name="supplier_name" />
+                                    <field name="supplier_gstin" optional="show" />
+                                    <field name="number" />
+                                    <field name="doc_date" />
+                                    <field name="kind" optional="hide" />
+                                    <field name="move_id" />
+                                    <field name="portal_taxable" optional="hide" />
+                                    <field name="portal_tax" sum="Portal" />
+                                    <field name="book_taxable" optional="hide" />
+                                    <field name="book_tax" sum="Floor" />
+                                    <field name="difference" sum="Difference" />
+                                    <field name="itc_available" optional="show" />
+                                    <field name="note" />
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter />

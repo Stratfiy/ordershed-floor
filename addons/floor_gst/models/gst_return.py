@@ -10,10 +10,15 @@ agrees with the invoices. It stores the file in the GST portal's upload format
 and a GSTR-3B summary (outward tax and input credit from vendor bills).
 
 Nothing is sent to the portal from here yet: that is a separate step.
+
+GSTR-2B matching: upload the GSTR-2B file downloaded from the GST portal and
+"Match with purchases" compares every supplier document in it with the vendor
+bills in Floor, by supplier GSTIN and bill number.
 """
 
 import base64
 import json
+import re
 from collections import defaultdict
 from datetime import date
 
@@ -71,6 +76,11 @@ class FloorGstReturn(models.Model):
     warnings = fields.Text("To check before filing", readonly=True)
     gstr1_file = fields.Binary("GSTR-1 file", readonly=True, attachment=True)
     gstr1_filename = fields.Char(readonly=True)
+    gstr2b_file = fields.Binary("GSTR-2B file from the portal", attachment=True,
+                                help="Download GSTR-2B as JSON from the GST portal for this month and upload it here.")
+    gstr2b_filename = fields.Char()
+    match_ids = fields.One2many("floor.gst.match.line", "return_id", readonly=True)
+    match_summary = fields.Char("Matching result", readonly=True)
     arn = fields.Char("Acknowledgement number", help="The ARN the GST portal gives when the return is filed.", tracking=True)
 
     _period_unique = models.Constraint("unique(company_id, date_from)", "There is already a return for this company and month.")
@@ -327,6 +337,126 @@ class FloorGstReturn(models.Model):
             line("net", "Tax after credit, before the credit ledger", net),
         ]
 
+    # ---- GSTR-2B matching ---------------------------------------------------------------
+
+    @staticmethod
+    def _doc_key(number):
+        """Bill numbers compare without case, punctuation or leading zeros: INV/001 = inv-1."""
+        return re.sub(r"[^A-Z0-9]", "", (number or "").upper()).lstrip("0")
+
+    def _read_gstr2b(self):
+        self.ensure_one()
+        raw = self.gstr2b_file
+        raw = getattr(raw, "content", raw)
+        if not raw:
+            raise UserError("Upload the GSTR-2B file first.")
+        for attempt in (lambda: json.loads(raw), lambda: json.loads(base64.b64decode(raw))):
+            try:
+                data = attempt()
+                break
+            except Exception:
+                data = None
+        if not isinstance(data, dict):
+            raise UserError("That file could not be read. Upload the GSTR-2B JSON file downloaded from the GST portal.")
+        data = data.get("data", data)
+        if data.get("gstin") and data["gstin"] != self.company_id.vat:
+            raise UserError("This GSTR-2B is for GSTIN %s, not %s." % (data["gstin"], self.company_id.vat))
+        period = data.get("rtnprd")
+        if period and period != self.date_from.strftime("%m%Y"):
+            raise UserError("This GSTR-2B is for period %s; this return is %s." % (period, self.date_from.strftime("%m%Y")))
+        docs = data.get("docdata", data)
+        found = []
+
+        def amounts(doc):
+            items = doc.get("items") or doc.get("itms") or []
+            src = items if items else [doc]
+            return {k: sum(float(i.get(k) or 0) for i in src) for k in ("txval", "igst", "cgst", "sgst", "cess")}
+
+        for table, list_key, number_key, kind in (("b2b", "inv", "inum", "bill"), ("b2ba", "inv", "inum", "bill"), ("cdnr", "nt", "ntnum", "note"), ("cdnra", "nt", "ntnum", "note")):
+            for supplier in docs.get(table) or []:
+                for doc in supplier.get(list_key) or []:
+                    credit = kind == "note" and (doc.get("typ") or "C").upper().startswith("C")
+                    found.append({
+                        "gstin": supplier.get("ctin") or "", "supplier": supplier.get("trdnm") or "",
+                        "number": doc.get(number_key) or doc.get("nt_num") or "", "date": doc.get("dt") or doc.get("nt_dt") or "",
+                        "credit": credit, "itc": (doc.get("itcavl") or "Y").upper() != "N", **amounts(doc),
+                    })
+        return found
+
+    def action_match_gstr2b(self):
+        for rec in self:
+            rec._match_gstr2b()
+        return True
+
+    def _match_gstr2b(self):
+        self.ensure_one()
+        portal = self._read_gstr2b()
+        Move = self.env["account.move"]
+        bills = Move.search([
+            ("company_id", "child_of", self.company_id.id), ("state", "=", "posted"), ("move_type", "in", ("in_invoice", "in_refund")),
+            ("date", ">=", self.date_from - relativedelta(months=6)), ("date", "<=", self.date_to),
+        ])
+        book = {}
+        for bill in bills:
+            gstin = bill.commercial_partner_id.vat or ""
+            if gstin and bill.ref:
+                book.setdefault((gstin, self._doc_key(bill.ref), bill.move_type == "in_refund"), bill)
+
+        def book_amounts(bill):
+            out = defaultdict(float)
+            for row in self._line_amounts(bill):
+                out["txval"] += row["txval"]
+                out["tax"] += row["iamt"] + row["camt"] + row["samt"] + row["csamt"]
+            return out
+
+        lines, used = [], Move
+        for doc in portal:
+            tax = doc["igst"] + doc["cgst"] + doc["sgst"] + doc["cess"]
+            vals = {
+                "supplier_gstin": doc["gstin"], "supplier_name": doc["supplier"], "number": doc["number"], "doc_date": doc["date"],
+                "kind": "note" if doc["credit"] else "bill", "portal_taxable": _r(doc["txval"]), "portal_tax": _r(tax), "itc_available": doc["itc"],
+            }
+            bill = book.get((doc["gstin"], self._doc_key(doc["number"]), doc["credit"]))
+            if not bill:
+                vals.update(status="portal_only", note="The supplier reported it, but there is no posted bill in Floor with this number.")
+            else:
+                used |= bill
+                mine = book_amounts(bill)
+                gap = _r(mine["tax"] - tax)
+                same = abs(mine["txval"] - doc["txval"]) <= 1 and abs(gap) <= 1
+                vals.update(move_id=bill.id, book_taxable=_r(mine["txval"]), book_tax=_r(mine["tax"]), difference=gap,
+                            status="matched" if same else "differs",
+                            note=False if same else "Amounts differ between the supplier's filing and the bill in Floor.")
+                if same and not doc["itc"]:
+                    vals["note"] = "Matched, but the portal marks credit on this document as not available."
+            lines.append(vals)
+        in_period = bills.filtered(lambda b: self.date_from <= b.date <= self.date_to) - used
+        for bill in in_period:
+            mine = book_amounts(bill)
+            if not mine["tax"]:
+                continue
+            gstin = bill.commercial_partner_id.vat or ""
+            note = "Bill in Floor with GST, but the supplier has not reported it. Credit is at risk until they file."
+            if not gstin:
+                note = "The vendor has no GSTIN in Floor, so the bill cannot be matched."
+            elif not bill.ref:
+                note = "The bill has no vendor bill number (Bill Reference), so it cannot be matched."
+            lines.append({
+                "supplier_gstin": gstin, "supplier_name": bill.commercial_partner_id.name, "number": bill.ref or bill.name,
+                "doc_date": bill.invoice_date and bill.invoice_date.strftime("%d-%m-%Y") or "", "kind": "note" if bill.move_type == "in_refund" else "bill",
+                "move_id": bill.id, "book_taxable": _r(mine["txval"]), "book_tax": _r(mine["tax"]), "difference": _r(mine["tax"]),
+                "status": "book_only", "itc_available": False, "note": note,
+            })
+        counts = defaultdict(int)
+        for vals in lines:
+            counts[vals["status"]] += 1
+        self.match_ids.unlink()
+        self.write({
+            "match_ids": [(0, 0, vals) for vals in lines],
+            "match_summary": "%d matched, %d with different amounts, %d only on the portal, %d only in Floor" % (
+                counts["matched"], counts["differs"], counts["portal_only"], counts["book_only"]),
+        })
+
     def action_mark_filed(self):
         for rec in self:
             if rec.state != "built":
@@ -355,3 +485,36 @@ class FloorGstReturnLine(models.Model):
     cgst = fields.Monetary("CGST")
     sgst = fields.Monetary("SGST")
     cess = fields.Monetary("Cess")
+
+
+class FloorGstMatchLine(models.Model):
+    _name = "floor.gst.match.line"
+    _description = "GSTR-2B document compared with a vendor bill"
+    _order = "status_rank, supplier_name, number"
+
+    return_id = fields.Many2one("floor.gst.return", required=True, ondelete="cascade", index=True)
+    status = fields.Selection([
+        ("differs", "Amounts differ"), ("portal_only", "On portal, not in Floor"),
+        ("book_only", "In Floor, not on portal"), ("matched", "Matched"),
+    ], required=True)
+    status_rank = fields.Integer(compute="_compute_status_rank", store=True)
+    supplier_gstin = fields.Char("Supplier GSTIN")
+    supplier_name = fields.Char("Supplier")
+    number = fields.Char("Bill number")
+    doc_date = fields.Char("Date")
+    kind = fields.Selection([("bill", "Bill"), ("note", "Credit note")], default="bill")
+    move_id = fields.Many2one("account.move", "Bill in Floor")
+    currency_id = fields.Many2one(related="return_id.currency_id")
+    portal_taxable = fields.Monetary("Portal taxable")
+    portal_tax = fields.Monetary("Portal tax")
+    book_taxable = fields.Monetary("Floor taxable")
+    book_tax = fields.Monetary("Floor tax")
+    difference = fields.Monetary("Tax difference", help="Tax in Floor minus tax on the portal.")
+    itc_available = fields.Boolean("Credit available")
+    note = fields.Char()
+
+    @api.depends("status")
+    def _compute_status_rank(self):
+        order = {"differs": 1, "portal_only": 2, "book_only": 3, "matched": 4}
+        for line in self:
+            line.status_rank = order.get(line.status, 9)

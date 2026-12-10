@@ -4,3 +4,5 @@ access_return_readonly,GST returns: read-only accountant,floor.gst.return,accoun
 access_return_company,GST returns: own companies,floor.gst.return,,crud,"[('company_id', 'in', company_ids)]"
 access_line_billing,GST return lines: billing,floor.gst.return.line,account.group_account_invoice,crud,
 access_line_readonly,GST return lines: read-only accountant,floor.gst.return.line,account.group_account_readonly,r,
+access_match_billing,GSTR-2B matching: billing,floor.gst.match.line,account.group_account_invoice,crud,
+access_match_readonly,GSTR-2B matching: read-only accountant,floor.gst.match.line,account.group_account_readonly,r,
