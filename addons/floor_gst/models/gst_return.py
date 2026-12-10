@@ -341,8 +341,9 @@ class FloorGstReturn(models.Model):
 
     @staticmethod
     def _doc_key(number):
-        """Bill numbers compare without case, punctuation or leading zeros: INV/001 = inv-1."""
-        return re.sub(r"[^A-Z0-9]", "", (number or "").upper()).lstrip("0")
+        """Bill numbers compare without case, punctuation or padding zeros: SS/0012 = ss-12."""
+        plain = re.sub(r"[^A-Z0-9]", "", (number or "").upper())
+        return re.sub(r"(?<![0-9])0+(?=[0-9])", "", plain)
 
     def _read_gstr2b(self):
         self.ensure_one()
