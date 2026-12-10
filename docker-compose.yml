@@ -32,6 +32,8 @@ services:
     command:
       - odoo
       - --db-filter=${DB_FILTER:-.*}
+      # floor_signin serves the product address, where there is no database
+      - --load=base,rpc,web,floor_signin
       - --workers=${WORKERS:-0}
       - --max-cron-threads=${CRON_THREADS:-1}
       - --limit-time-cpu=600

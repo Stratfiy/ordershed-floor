@@ -1,9 +1,23 @@
 # HTTPS for Floor. Certificates are issued and renewed automatically.
 # ROOT_HOST     the product address, e.g. floor.ordershed.com
-# DEFAULT_HOST  where the product address sends people for now
+# DEFAULT_HOST  the demo factory, linked from the sign-in page
 # FLOOR_HOSTS   every factory address, comma separated: one database each
 {$ROOT_HOST} {
-	redir https://{$DEFAULT_HOST}{uri}
+	encode zstd gzip
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	# the one sign-in page for every company (add-on floor_signin, loaded server-wide)
+	@signin path /floor/signin
+	handle @signin {
+		reverse_proxy odoo:8069
+	}
+	handle {
+		redir https://{$ROOT_HOST}/floor/signin 302
+	}
 }
 
 {$FLOOR_HOSTS} {
