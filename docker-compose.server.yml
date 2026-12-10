@@ -2,6 +2,11 @@
 services:
   odoo:
     ports: !reset []
+    environment:
+      # floor_signin: which address belongs to which company
+      ROOT_HOST: ${ROOT_HOST}
+      DEFAULT_HOST: ${DEFAULT_HOST}
+      FLOOR_HOSTS: ${FLOOR_HOSTS}
     volumes:
       - ./config/odoo.server.conf:/etc/odoo/odoo.conf:ro
   caddy:
