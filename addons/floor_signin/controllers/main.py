@@ -23,7 +23,6 @@ from markupsafe import Markup, escape
 from odoo import SUPERUSER_ID, api, http
 from odoo.exceptions import AccessDenied
 from odoo.http import request
-from odoo.http.router import db_list
 from odoo.http.session import authenticate
 from odoo.modules.registry import Registry
 
@@ -107,11 +106,8 @@ class FloorSignin(http.Controller):
         if not login or not password:
             return _form(login, "Enter your email and password.")
         hosts = _company_hosts()
-        existing = set(db_list(force=True))
         matches = []
         for dbname, host in sorted(hosts.items()):
-            if dbname not in existing:
-                continue
             try:
                 registry = Registry(dbname)
                 with registry.cursor() as cr:
@@ -130,7 +126,8 @@ class FloorSignin(http.Controller):
                     user._floor_signin_mint(token)
                     matches.append((host, user.company_id.name or dbname, user.login, token))
             except Exception:
-                _logger.exception("Single sign-in: could not check database %s", dbname)
+                # a company address with no database behind it, or a database that is down
+                _logger.warning("Single sign-in: could not check database %s", dbname, exc_info=True)
         if not matches:
             return _form(login, "That email or password is not right.")
         forms = Markup("").join(
