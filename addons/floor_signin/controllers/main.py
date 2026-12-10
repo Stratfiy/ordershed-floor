@@ -23,9 +23,9 @@ from markupsafe import Markup, escape
 from odoo import SUPERUSER_ID, api, http
 from odoo.exceptions import AccessDenied
 from odoo.http import request
+from odoo.http.router import db_list
 from odoo.http.session import authenticate
 from odoo.modules.registry import Registry
-from odoo.service import db as db_service
 
 from odoo.addons.web.controllers.utils import _get_login_redirect_url, ensure_db
 
@@ -107,7 +107,7 @@ class FloorSignin(http.Controller):
         if not login or not password:
             return _form(login, "Enter your email and password.")
         hosts = _company_hosts()
-        existing = set(db_service.list_dbs(True))
+        existing = set(db_list(force=True))
         matches = []
         for dbname, host in sorted(hosts.items()):
             if dbname not in existing:
