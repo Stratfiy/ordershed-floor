@@ -127,6 +127,12 @@ class ResCompany(models.Model):
                 return len(found), names(found)
             part("Maintenance requests still open", maintenance)
 
+        if hasattr(self, "_floor_extra_summary_rows"):  # add-on floor_shopfloor: certificates, lots on hold, absences
+            try:
+                rows.extend(self.with_env(env)._floor_extra_summary_rows())
+            except Exception:
+                _logger.exception("Daily summary: shop-floor lines failed for %s", self.name)
+
         if "tier.review" in env:
             def approvals():
                 found = env["tier.review"].search([("status", "in", ("waiting", "pending"))])
@@ -226,6 +232,9 @@ class ResCompany(models.Model):
                     "partner_id": partner.id, "responsible_user_id": owner.id, "manager_user_id": owner.id, "user_id": owner.id,
                 })
                 inspection.message_post(body="Non-conformance %s opened." % (ncr.display_name or ncr.name))
+            lot = inspection.lot_id if "lot_id" in inspection._fields else False
+            if lot and "floor_on_hold" in lot._fields and not lot.floor_on_hold:  # add-on floor_shopfloor
+                lot.action_floor_hold("Inspection %s failed" % inspection.name)
             self._floor_todo(inspection, INSPECTION_TODO, owner)
             done += 1
         return done

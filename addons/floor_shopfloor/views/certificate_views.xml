@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="certificate_form" model="ir.ui.view">
+        <field name="name">floor.certificate.form</field>
+        <field name="model">floor.certificate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="state" widget="statusbar" /></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. ISO 9001:2015, or Vernier caliper 0-150 mm" /></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind" />
+                            <field name="number" />
+                            <field name="issued_by" />
+                            <field name="partner_id" invisible="kind != 'vendor'" />
+                            <field name="equipment_id" invisible="kind != 'calibration'" />
+                        </group>
+                        <group>
+                            <field name="issued_on" />
+                            <field name="expires_on" />
+                            <field name="days_left" invisible="not expires_on" />
+                            <field name="user_id" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                            <field name="document_name" invisible="1" />
+                            <field name="document" filename="document_name" />
+                        </group>
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="certificate_list" model="ir.ui.view">
+        <field name="name">floor.certificate.list</field>
+        <field name="model">floor.certificate</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'expired'" decoration-warning="state == 'soon'">
+                <field name="name" />
+                <field name="kind" />
+                <field name="number" optional="show" />
+                <field name="partner_id" optional="hide" />
+                <field name="equipment_id" optional="hide" />
+                <field name="expires_on" />
+                <field name="days_left" />
+                <field name="user_id" optional="show" />
+                <field name="state" widget="badge" decoration-success="state == 'valid'" decoration-warning="state == 'soon'" decoration-danger="state == 'expired'" />
+            </list>
+        </field>
+    </record>
+    <record id="action_certificates" model="ir.actions.act_window">
+        <field name="name">Certificates and Calibrations</field>
+        <field name="res_model">floor.certificate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a certificate or a calibration</p>
+            <p>Floor warns the responsible person 30 days before it expires, and again when it has expired.</p>
+        </field>
+    </record>
+    <menuitem id="menu_certificates" name="Certificates" parent="mrp.menu_mrp_root" action="action_certificates" sequence="90" />
+</odoo>

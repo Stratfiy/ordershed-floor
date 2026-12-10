@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="cron_certificates" model="ir.cron">
+        <field name="name">Floor: certificate and calibration expiry warnings</field>
+        <field name="model_id" ref="model_floor_certificate" />
+        <field name="state">code</field>
+        <field name="code">model._floor_expiry_warnings()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')" />
+    </record>
+    <record id="cron_absence" model="ir.cron">
+        <field name="name">Floor: cover for absent operators</field>
+        <field name="model_id" ref="base.model_res_company" />
+        <field name="state">code</field>
+        <field name="code">model._floor_absence_cover()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:00:00')" />
+    </record>
+</odoo>

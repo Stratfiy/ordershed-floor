@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="lot_form_hold" model="ir.ui.view">
+        <field name="name">stock.lot.form.floor.hold</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="after">
+                <field name="floor_on_hold" invisible="1" />
+                <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" invisible="not floor_on_hold">
+                    <strong>On hold.</strong>
+                    <field name="floor_hold_reason" nolabel="1" placeholder="Reason" class="flex-grow-1" />
+                    <button name="action_floor_release" type="object" string="Release" class="btn-secondary" groups="stock.group_stock_manager,mrp.group_mrp_manager"
+                        confirm="Release this lot so it can be delivered?" />
+                </div>
+                <div invisible="floor_on_hold">
+                    <button name="action_floor_hold" type="object" string="Put on hold" class="btn-secondary" />
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

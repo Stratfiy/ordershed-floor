@@ -3,7 +3,7 @@
 {
     "name": "Floor Automations",
     "summary": "Daily owner summary, sales, purchase and shop-floor follow-ups, payment and vendor reminders",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "category": "Productivity",
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",

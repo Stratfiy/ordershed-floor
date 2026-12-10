@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_certificate_user,Certificates: everyone in the company,floor.certificate,base.group_user,cru,
+access_certificate_manager,Certificates: production managers,floor.certificate,mrp.group_mrp_manager,crud,
+access_certificate_company,Certificates: own companies,floor.certificate,,crud,"[('company_id', 'in', company_ids)]"

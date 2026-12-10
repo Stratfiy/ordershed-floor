@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="workcenter_form_operators" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.floor.operators</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="after">
+                <group>
+                    <field name="floor_operator_ids" widget="many2many_tags" options="{'no_create': True}" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
