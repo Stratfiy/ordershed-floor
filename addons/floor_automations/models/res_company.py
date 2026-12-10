@@ -6,6 +6,9 @@ On by default (they only reach people inside the company):
     * daily summary email to the company's administrators, only when something needs attention
     * a to-do for the salesperson on a quotation with no reply for three days
     * a to-do for the buyer on a purchase order that is late
+    * hourly shop-floor follow-ups: a failed inspection opens a non-conformance and a to-do,
+      maintenance due within three days and new breakdown requests raise a to-do,
+      and a dispatched order gets its draft invoice with a to-do to check and post it
 
 Off by default (they email customers and vendors; switch the scheduled action on to use them):
     * payment reminders 7, 15 and 30 days after an invoice's due date
@@ -25,6 +28,10 @@ from odoo import api, fields, models
 _logger = logging.getLogger(__name__)
 
 QUOTE_TODO = "Follow up: quotation sent, no reply"
+INSPECTION_TODO = "Inspection failed: decide what happens to the parts"
+MAINTENANCE_TODO = "Maintenance due in the next 3 days"
+BREAKDOWN_TODO = "Breakdown reported: attend to the machine"
+INVOICE_TODO = "Order dispatched: check and post the invoice"
 LATE_PO_TODO = "Chase the vendor: delivery is late"
 REMINDER_DAYS = (7, 15, 30)
 
@@ -187,6 +194,93 @@ class ResCompany(models.Model):
             orders = orders.filtered(lambda o: o.receipt_status != "full")
         fallback = self.env.ref("base.user_admin")
         return sum(self._floor_todo(order, LATE_PO_TODO, order.user_id or fallback) for order in orders)
+
+    # ---- shop-floor follow-ups (hourly) --------------------------------------------------
+
+    @api.model
+    def _floor_once(self, record, marker):
+        """True the first time ``marker`` is noted on ``record``; False ever after."""
+        seen = self.env["mail.message"].sudo().search_count([("model", "=", record._name), ("res_id", "=", record.id), ("body", "ilike", marker)])
+        if seen:
+            return False
+        record.message_post(body="Floor: %s" % marker)
+        return True
+
+    @api.model
+    def _floor_failed_inspections(self):
+        if "qc.inspection" not in self.env:
+            return 0
+        admin = self.env.ref("base.user_admin")
+        done = 0
+        for inspection in self.env["qc.inspection"].search([("state", "=", "failed")]):
+            if not self._floor_once(inspection, "inspection failed, follow-up raised"):
+                continue
+            owner = inspection.user if "user" in inspection._fields and inspection.user and inspection.user.id > 1 else admin
+            if "mgmtsystem.nonconformity" in self.env:
+                picking = inspection.picking_id if "picking_id" in inspection._fields else False
+                partner = (picking and picking.partner_id) or inspection.company_id.partner_id or self.env.company.partner_id
+                what = inspection.product_id.display_name if "product_id" in inspection._fields and inspection.product_id else ""
+                ncr = self.env["mgmtsystem.nonconformity"].create({
+                    "name": "Inspection %s failed%s" % (inspection.name, ": %s" % what if what else ""),
+                    "description": "Raised by Floor from failed inspection %s%s." % (inspection.name, " on %s" % picking.name if picking else ""),
+                    "partner_id": partner.id, "responsible_user_id": owner.id, "manager_user_id": owner.id, "user_id": owner.id,
+                })
+                inspection.message_post(body="Non-conformance %s opened." % (ncr.display_name or ncr.name))
+            self._floor_todo(inspection, INSPECTION_TODO, owner)
+            done += 1
+        return done
+
+    @api.model
+    def _floor_maintenance_alerts(self):
+        if "maintenance.request" not in self.env:
+            return 0
+        Request = self.env["maintenance.request"]
+        now = fields.Datetime.now()
+        admin = self.env.ref("base.user_admin")
+
+        def owner(request):
+            people = request.user_ids if "user_ids" in request._fields else self.env["res.users"]
+            people = people or (request.maintenance_team_id.member_ids if request.maintenance_team_id else people)
+            return people[:1] or admin
+        done = 0
+        due = Request.search([("close_date", "=", False), ("schedule_date", "!=", False), ("schedule_date", "<=", now + timedelta(days=3))])
+        for request in due:
+            if self._floor_once(request, "maintenance due, to-do raised"):
+                done += self._floor_todo(request, MAINTENANCE_TODO, owner(request))
+        fresh = Request.search([("close_date", "=", False), ("maintenance_type", "=", "corrective"), ("create_date", ">=", now - timedelta(days=1))])
+        for request in fresh - due:
+            if self._floor_once(request, "breakdown reported, to-do raised"):
+                done += self._floor_todo(request, BREAKDOWN_TODO, owner(request))
+        return done
+
+    @api.model
+    def _floor_invoice_after_dispatch(self):
+        if "stock.picking" not in self.env or "sale_id" not in self.env["stock.picking"]._fields:
+            return 0
+        pickings = self.env["stock.picking"].search([
+            ("picking_type_code", "=", "outgoing"), ("state", "=", "done"), ("sale_id", "!=", False),
+            ("date_done", ">=", fields.Datetime.now() - timedelta(days=2)),
+        ])
+        done = 0
+        for order in pickings.mapped("sale_id").filtered(lambda o: o.invoice_status == "to invoice"):
+            try:
+                with self.env.cr.savepoint():
+                    invoices = order.with_company(order.company_id)._create_invoices()
+            except Exception:
+                _logger.exception("Dispatch follow-up: could not draft the invoice for %s", order.name)
+                continue
+            for invoice in invoices:
+                self._floor_todo(invoice, INVOICE_TODO, order.user_id)
+                done += 1
+        return done
+
+    @api.model
+    def _floor_shopfloor_followups(self):
+        return {
+            "inspections": self._floor_failed_inspections(),
+            "maintenance": self._floor_maintenance_alerts(),
+            "invoices": self._floor_invoice_after_dispatch(),
+        }
 
     # ---- reminders to customers and vendors (scheduled actions are off until switched on) -
 
