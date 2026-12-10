@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: wording edited in Floor is kept on upgrade. -->
+<odoo noupdate="1">
+    <record id="mail_payment_reminder" model="mail.template">
+        <field name="name">Floor: payment reminder</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Payment reminder: invoice {{ object.name }} from {{ object.company_id.name }}</field>
+        <field name="email_from">"{{ object.company_id.name }}" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">{{ object.company_id.email }}</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_id.name or ''"/>,</p><p>This is a reminder that invoice <b><t t-out="object.name or ''"/></b> was due on <t t-out="format_date(object.invoice_date_due)"/>. The amount outstanding is <b><t t-out="format_amount(object.amount_residual, object.currency_id)"/></b>.</p><p>If you have already paid, please ignore this message or reply with the payment reference so we can match it.</p><p>Regards,<br/><t t-out="object.company_id.name or ''"/></p></div>
+        </field>
+    </record>
+    <record id="mail_vendor_reminder" model="mail.template">
+        <field name="name">Floor: delivery reminder to vendor</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">Delivery due: purchase order {{ object.name }} from {{ object.company_id.name }}</field>
+        <field name="email_from">"{{ object.company_id.name }}" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">{{ object.company_id.email }}</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_id.name or ''"/>,</p><p>Our purchase order <b><t t-out="object.name or ''"/></b> is due for delivery on <t t-out="format_date(object.date_planned)"/>.</p><p>Please confirm it is on schedule, or reply with the new date if anything has changed.</p><p>Regards,<br/><t t-out="object.company_id.name or ''"/></p></div>
+        </field>
+    </record>
+</odoo>
