@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emails to people who used the website forms. noupdate: wording edited in Floor is kept on upgrade. -->
+<odoo noupdate="1">
+    <record id="mail_lead_received" model="mail.template">
+        <field name="name">Website: request received</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="subject">We have received your request | OrderShed</field>
+        <field name="email_from">"OrderShed" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">office@nautomationlabs.com</field>
+        <field name="email_to">{{ object.email_from }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.contact_name or 'there'"/>,</p><p>Thank you for contacting OrderShed. We have received your request and it is now with our team.</p><p>You will hear from us within 48 hours. If you want to add anything in the meantime, such as drawings, quantities or a deadline, reply to this email.</p><p>Regards,<br/>The OrderShed team<br/>OrderShed, by NAutomation Labs<br/>www.ordershed.com | +91 73388 71878</p></div>
+        </field>
+    </record>
+    <record id="mail_lead_review" model="mail.template">
+        <field name="name">Website: request under review</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="subject">Update on your OrderShed request</field>
+        <field name="email_from">"OrderShed" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">office@nautomationlabs.com</field>
+        <field name="email_to">{{ object.email_from }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.contact_name or 'there'"/>,</p><p>A short update on your request: we have reviewed the details and it is moving ahead.</p><p>Someone from our team will contact you with the next steps. If anything has changed on your side, reply to this email and we will pick it up.</p><p>Regards,<br/>The OrderShed team<br/>OrderShed, by NAutomation Labs<br/>www.ordershed.com | +91 73388 71878</p></div>
+        </field>
+    </record>
+    <record id="mail_lead_proposal" model="mail.template">
+        <field name="name">Website: proposal ready</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="subject">Your OrderShed proposal</field>
+        <field name="email_from">"OrderShed" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">office@nautomationlabs.com</field>
+        <field name="email_to">{{ object.email_from }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.contact_name or 'there'"/>,</p><p>We have prepared our proposal for your request and are sending it to you.</p><p>If you have questions, or would like to go through it on a call, reply to this email.</p><p>Regards,<br/>The OrderShed team<br/>OrderShed, by NAutomation Labs<br/>www.ordershed.com | +91 73388 71878</p></div>
+        </field>
+    </record>
+    <record id="mail_applicant_received" model="mail.template">
+        <field name="name">Website: job application received</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+        <field name="subject">We have received your application | OrderShed</field>
+        <field name="email_from">"OrderShed" &lt;notifications@floor.ordershed.com&gt;</field>
+        <field name="reply_to">office@nautomationlabs.com</field>
+        <field name="email_to">{{ object.email_from }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_name or 'there'"/>,</p><p>Thank you for applying for the <t t-out="object.job_id.name or 'open'"/> role at OrderShed. We have received your application and your CV.</p><p>Someone from our team reads every application, and we will write to you if there is a fit.</p><p>Regards,<br/>The OrderShed team<br/>OrderShed, by NAutomation Labs<br/>www.ordershed.com | +91 73388 71878</p></div>
+        </field>
+    </record>
+</odoo>

@@ -9,8 +9,8 @@ Three addresses, no login, nothing readable except the open job list:
     POST /site/v1/apply   a job application with a CV            -> an applicant (hr.applicant)
 
 The website posts ordinary form data. Each answer is JSON: {"ok": true} or
-{"ok": false, "error": "..."}. Nothing here sends email to the person who
-filled in the form.
+{"ok": false, "error": "..."}. The person who filled in the form gets one
+acknowledgement email, from the templates in data/mail_templates.xml.
 """
 
 import json
@@ -104,6 +104,18 @@ def _attach(record, upload):
     })
 
 
+def _acknowledge(record, template):
+    """Send the acknowledgement. A mail problem must never lose the form that was just saved."""
+    tmpl = request.env.ref("floor_site." + template, raise_if_not_found=False)
+    if not tmpl or not record.email_from:
+        return
+    try:
+        tmpl.sudo().send_mail(record.id, force_send=True)
+        record.message_post(body="Acknowledgement email sent to %s." % record.email_from)
+    except Exception:
+        _logger.exception("Could not send %s for %s %s", template, record._name, record.id)
+
+
 class FloorSite(http.Controller):
     @http.route("/site/v1/lead", type="http", auth="public", methods=["POST"], csrf=False, save_session=False)
     def lead(self, **kw):
@@ -145,6 +157,7 @@ class FloorSite(http.Controller):
         })
         if drawing:
             _attach(lead, drawing)
+        _acknowledge(lead, "mail_lead_received")
         _logger.info("Website %s form -> enquiry %s", kind, lead.id)
         return _reply({"ok": True})
 
@@ -189,8 +202,9 @@ class FloorSite(http.Controller):
             values["linkedin_profile"] = linkedin
         if note and "applicant_notes" in Applicant._fields:
             values["applicant_notes"] = Markup("<p>%s</p>") % Markup("<br>").join(escape(line) for line in note.splitlines())
-        # mail_notrack: the stage's automatic email to the applicant is not sent
+        # mail_notrack: Odoo's own stage email is not sent; ours below is the one acknowledgement
         applicant = Applicant.with_context(mail_notrack=True, mail_create_nosubscribe=True).create(values)
         _attach(applicant, cv)
+        _acknowledge(applicant, "mail_applicant_received")
         _logger.info("Website application -> applicant %s for job %s", applicant.id, job.id)
         return _reply({"ok": True})
