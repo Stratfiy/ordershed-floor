@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="operator_kanban" model="ir.ui.view">
+        <field name="name">mrp.workorder.kanban.floor.operator</field>
+        <field name="model">mrp.workorder</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <kanban create="0" can_open="0" group_create="0" group_delete="0" group_edit="0" records_draggable="0" default_group_by="workcenter_id" default_order="sequence, id">
+                <field name="state" />
+                <field name="working_state" />
+                <field name="production_state" />
+                <field name="is_user_working" />
+                <field name="workcenter_id" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start">
+                            <div class="fs-4 fw-bold flex-grow-1"><field name="product_id" /></div>
+                            <field name="state" widget="badge" decoration-success="state == 'progress'" decoration-info="state == 'ready'" decoration-muted="state == 'blocked'" />
+                        </div>
+                        <div class="fs-5"><field name="name" /> · <field name="production_id" /></div>
+                        <div class="fs-5 mt-1">
+                            To make: <field name="qty_remaining" widget="float_without_trailing_zeros" class="fw-bold" /> of <field name="qty_production" widget="float_without_trailing_zeros" />
+                        </div>
+                        <div class="text-muted">
+                            Time spent <field name="duration" widget="float_time" /> of <field name="duration_expected" widget="float_time" /> planned
+                        </div>
+                        <div class="alert alert-danger py-1 px-2 mt-2 mb-0" invisible="working_state != 'blocked'">Machine stopped</div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <button name="button_start" type="object" class="btn btn-lg btn-success flex-grow-1"
+                                invisible="state in ('done', 'cancel') or production_state in ('draft', 'done', 'cancel') or working_state == 'blocked' or is_user_working">Start</button>
+                            <button name="button_pending" type="object" class="btn btn-lg btn-warning flex-grow-1"
+                                invisible="state in ('done', 'cancel') or working_state == 'blocked' or not is_user_working">Pause</button>
+                            <button name="button_finish" type="object" class="btn btn-lg btn-primary flex-grow-1"
+                                invisible="state != 'progress' or working_state == 'blocked'" confirm="Finish this operation?">Finish</button>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <button name="action_scrap" type="object" class="btn btn-outline-secondary flex-grow-1" invisible="state in ('done', 'cancel') or production_state in ('draft', 'done', 'cancel')">Scrap</button>
+                            <button name="%(mrp.act_mrp_block_workcenter_wo)d" type="action" class="btn btn-outline-danger flex-grow-1" context="{'default_workcenter_id': workcenter_id}"
+                                invisible="state in ('done', 'cancel') or working_state == 'blocked'">Machine stopped</button>
+                            <button name="button_unblock" type="object" class="btn btn-danger flex-grow-1" invisible="working_state != 'blocked'">Machine running again</button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="operator_search" model="ir.ui.view">
+        <field name="name">mrp.workorder.search.floor.operator</field>
+        <field name="model">mrp.workorder</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="production_id" />
+                <field name="product_id" />
+                <field name="workcenter_id" />
+                <filter name="todo" string="To do now" domain="[('state', 'in', ('ready', 'progress'))]" />
+                <filter name="waiting" string="Waiting on an earlier operation" domain="[('state', '=', 'blocked')]" />
+                <separator />
+                <filter name="mine" string="My machines" domain="[('workcenter_id.floor_operator_ids.user_id', '=', uid)]" />
+            </search>
+        </field>
+    </record>
+    <record id="action_operator" model="ir.actions.act_window">
+        <field name="name">Operator</field>
+        <field name="res_model">mrp.workorder</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="operator_kanban" />
+        <field name="search_view_id" ref="operator_search" />
+        <field name="domain">[('state', 'not in', ('done', 'cancel')), ('production_state', 'in', ('confirmed', 'progress', 'to_close'))]</field>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to run right now</p>
+            <p>Operations appear here when a manufacturing order is confirmed.</p>
+        </field>
+    </record>
+    <menuitem id="menu_operator_root" name="Operator" action="action_operator" web_icon="mrp,static/description/icon.png" sequence="46" groups="mrp.group_mrp_user" />
+</odoo>
