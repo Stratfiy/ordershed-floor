@@ -10,7 +10,7 @@
         <field name="email_to">{{ object.partner_id.email }}</field>
         <field name="auto_delete" eval="True"/>
         <field name="body_html" type="html">
-<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_id.name or ''"/>,</p><p>This is a reminder that invoice <b><t t-out="object.name or ''"/></b> was due on <t t-out="format_date(object.invoice_date_due)"/>. The amount outstanding is <b><t t-out="format_amount(object.amount_residual, object.currency_id)"/></b>.</p><p>If you have already paid, please ignore this message or reply with the payment reference so we can match it.</p><p>Regards,<br/><t t-out="object.company_id.name or ''"/></p></div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_id.name or ''"/>,</p><p>This is a reminder that invoice <b><t t-out="object.name or ''"/></b> was due on <t t-out="format_date(object.invoice_date_due, date_format='d MMM yyyy')"/>. The amount outstanding is <b><t t-out="format_amount(object.amount_residual, object.currency_id)"/></b>.</p><p>If you have already paid, please ignore this message or reply with the payment reference so we can match it.</p><p>Regards,<br/><t t-out="object.company_id.name or ''"/></p></div>
         </field>
     </record>
     <record id="mail_vendor_reminder" model="mail.template">
@@ -22,7 +22,7 @@
         <field name="email_to">{{ object.partner_id.email }}</field>
         <field name="auto_delete" eval="True"/>
         <field name="body_html" type="html">
-<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_id.name or ''"/>,</p><p>Our purchase order <b><t t-out="object.name or ''"/></b> is due for delivery on <t t-out="format_date(object.date_planned)"/>.</p><p>Please confirm it is on schedule, or reply with the new date if anything has changed.</p><p>Regards,<br/><t t-out="object.company_id.name or ''"/></p></div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2B3F;line-height:1.6"><p>Hello <t t-out="object.partner_id.name or ''"/>,</p><p>Our purchase order <b><t t-out="object.name or ''"/></b> is due for delivery on <t t-out="format_date(object.date_planned, date_format='d MMM yyyy')"/>.</p><p>Please confirm it is on schedule, or reply with the new date if anything has changed.</p><p>Regards,<br/><t t-out="object.company_id.name or ''"/></p></div>
         </field>
     </record>
 </odoo>

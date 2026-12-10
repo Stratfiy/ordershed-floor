@@ -131,7 +131,8 @@ class ResCompany(models.Model):
         self.ensure_one()
         group = self.env.ref("base.group_system")
         users = self.env["res.users"].sudo().search([("share", "=", False), ("company_ids", "in", self.ids)])
-        return [u.email for u in users if u.id > 1 and u.email and u.has_group("base.group_system")] if group else []
+        emails = [u.email for u in users if u.id > 1 and u.email and u.has_group("base.group_system")] if group else []
+        return emails or ([self.email] if self.email else [])
 
     def _floor_send_daily_summary(self, to=None):
         """Email the summary. ``to`` overrides the recipients (used when testing)."""
@@ -166,6 +167,8 @@ class ResCompany(models.Model):
 
     @api.model
     def _floor_todo(self, record, summary, user):
+        if not user or user.id <= 1:  # nobody, or the system account: give it to the administrator
+            user = self.env.ref("base.user_admin")
         if record.activity_ids.filtered(lambda a: a.summary == summary):
             return False
         record.activity_schedule("mail.mail_activity_data_todo", summary=summary, user_id=user.id, date_deadline=fields.Date.context_today(self))
