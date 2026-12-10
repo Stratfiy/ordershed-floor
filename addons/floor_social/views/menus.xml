@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem id="menu_root" name="Social" sequence="45" web_icon="floor_social,static/description/icon.png" groups="group_user" />
+    <menuitem id="menu_posts" name="Posts" parent="menu_root" action="action_posts" sequence="10" />
+    <menuitem id="menu_accounts" name="Accounts" parent="menu_root" action="action_accounts" sequence="20" />
+</odoo>

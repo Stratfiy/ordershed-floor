@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="cron_publish_due" model="ir.cron">
+        <field name="name">Social: publish scheduled posts</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="model_id" ref="model_floor_social_post" />
+        <field name="code">model._cron_publish_due()</field>
+        <field name="state">code</field>
+    </record>
+</odoo>

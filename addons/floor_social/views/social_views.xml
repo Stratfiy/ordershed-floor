@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Posts -->
+    <record id="post_form" model="ir.ui.view">
+        <field name="name">floor.social.post.form</field>
+        <field name="model">floor.social.post</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish_now" type="object" string="Publish now" class="btn-primary"
+                        invisible="state not in ('draft', 'failed')" groups="floor_social.group_manager"
+                        confirm="Publish this post now to the selected accounts? It cannot be taken back from here." />
+                    <button name="action_schedule" type="object" string="Schedule"
+                        invisible="state != 'draft'" groups="floor_social.group_manager" />
+                    <button name="action_draft" type="object" string="Back to draft" invisible="state not in ('scheduled', 'failed')" />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,posted" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="account_ids" widget="many2many_tags" options="{'no_create': True}" readonly="state == 'posted'" />
+                            <field name="scheduled_at" readonly="state in ('scheduled', 'posted')" />
+                            <field name="published_at" invisible="not published_at" />
+                        </group>
+                        <group>
+                            <field name="image" widget="image" options="{'size': [0, 180]}" readonly="state == 'posted'" />
+                            <field name="image_alt" invisible="not image" readonly="state == 'posted'" />
+                        </group>
+                    </group>
+                    <field name="message" placeholder="What do you want to say?" readonly="state in ('scheduled', 'posted')" />
+                    <div class="text-muted"><field name="length" class="oe_inline" /> of 3000 characters</div>
+                    <field name="result_ids" invisible="not result_ids">
+                        <list>
+                            <field name="account_id" />
+                            <field name="state" widget="badge" decoration-success="state == 'posted'" decoration-danger="state == 'failed'" />
+                            <field name="url" widget="url" />
+                            <field name="error" />
+                        </list>
+                    </field>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="post_list" model="ir.ui.view">
+        <field name="name">floor.social.post.list</field>
+        <field name="model">floor.social.post</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" string="Post" />
+                <field name="account_ids" widget="many2many_tags" />
+                <field name="scheduled_at" />
+                <field name="published_at" optional="show" />
+                <field name="user_id" optional="show" />
+                <field name="state" widget="badge" decoration-success="state == 'posted'" decoration-info="state == 'scheduled'" decoration-danger="state == 'failed'" />
+            </list>
+        </field>
+    </record>
+    <record id="post_calendar" model="ir.ui.view">
+        <field name="name">floor.social.post.calendar</field>
+        <field name="model">floor.social.post</field>
+        <field name="arch" type="xml">
+            <calendar date_start="scheduled_at" color="state" mode="month" quick_create="0">
+                <field name="name" />
+                <field name="state" filters="1" />
+            </calendar>
+        </field>
+    </record>
+    <record id="post_search" model="ir.ui.view">
+        <field name="name">floor.social.post.search</field>
+        <field name="model">floor.social.post</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message" />
+                <filter name="draft" string="Drafts" domain="[('state', '=', 'draft')]" />
+                <filter name="scheduled" string="Scheduled" domain="[('state', '=', 'scheduled')]" />
+                <filter name="posted" string="Published" domain="[('state', '=', 'posted')]" />
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]" />
+                <filter name="mine" string="Written by me" domain="[('user_id', '=', uid)]" />
+            </search>
+        </field>
+    </record>
+    <record id="action_posts" model="ir.actions.act_window">
+        <field name="name">Posts</field>
+        <field name="res_model">floor.social.post</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write your first post</p>
+            <p>Draft it here, pick the accounts, then publish now or schedule it.</p>
+        </field>
+    </record>
+
+    <!-- Accounts -->
+    <record id="account_list" model="ir.ui.view">
+        <field name="name">floor.social.account.list</field>
+        <field name="model">floor.social.account</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <header>
+                    <button name="%(action_linkedin_setup)d" type="action" string="Connect LinkedIn" class="btn-primary" display="always" groups="floor_social.group_manager" />
+                </header>
+                <field name="name" />
+                <field name="kind" />
+                <field name="status" widget="badge" decoration-success="status == 'connected'" decoration-warning="status == 'expired'" />
+                <field name="token_expires" />
+                <field name="connected_by" />
+            </list>
+        </field>
+    </record>
+    <record id="action_accounts" model="ir.actions.act_window">
+        <field name="name">Accounts</field>
+        <field name="res_model">floor.social.account</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No account connected yet</p>
+            <p>Use Connect LinkedIn to add your profile, and your company pages if LinkedIn has approved them for your app.</p>
+        </field>
+    </record>
+
+    <template id="connect_problem" name="Social: connection problem">
+        <t t-call="web.layout">
+            <t t-set="title">LinkedIn was not connected</t>
+            <div style="max-width:560px;margin:12vh auto;padding:0 20px;font-family:sans-serif;color:#14263f">
+                <h1 style="font-size:1.5rem">LinkedIn was not connected</h1>
+                <p t-out="message" />
+                <p><a href="/odoo">Back to Floor</a></p>
+            </div>
+        </t>
+    </template>
+</odoo>

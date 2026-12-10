@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="linkedin_setup_form" model="ir.ui.view">
+        <field name="name">floor.social.linkedin.setup.form</field>
+        <field name="model">floor.social.linkedin.setup</field>
+        <field name="arch" type="xml">
+            <form string="Connect LinkedIn">
+                <sheet>
+                    <p>
+                        LinkedIn only lets an app you have registered post for you. Create one free at
+                        linkedin.com/developers, add the product "Share on LinkedIn" and
+                        "Sign In with LinkedIn using OpenID Connect", enter the redirect URL below under Auth,
+                        then copy its Client ID and Client secret here.
+                    </p>
+                    <group>
+                        <field name="redirect_url" widget="CopyClipboardChar" />
+                        <field name="client_id" />
+                        <field name="client_secret" password="True" />
+                        <field name="secret_saved" string="A secret is already saved" invisible="not secret_saved" />
+                        <field name="include_pages" />
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_connect" type="object" string="Save and sign in to LinkedIn" class="btn-primary" />
+                    <button special="cancel" string="Cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_linkedin_setup" model="ir.actions.act_window">
+        <field name="name">Connect LinkedIn</field>
+        <field name="res_model">floor.social.linkedin.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

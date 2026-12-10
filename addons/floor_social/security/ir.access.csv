@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_post_user,Social posts: writer,floor.social.post,group_user,cru,
+access_post_manager,Social posts: publisher,floor.social.post,group_manager,crud,
+access_post_company,Social posts: own companies,floor.social.post,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_result_user,Social results: writer,floor.social.post.result,group_user,r,
+access_result_manager,Social results: publisher,floor.social.post.result,group_manager,crud,
+access_account_user,Social accounts: writer,floor.social.account,group_user,r,
+access_account_manager,Social accounts: publisher,floor.social.account,group_manager,crud,
+access_account_company,Social accounts: own companies,floor.social.account,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_setup_manager,Social: connect LinkedIn,floor.social.linkedin.setup,group_manager,cru,
+access_setup_own,Social: own connect form,floor.social.linkedin.setup,,crud,"[('create_uid', '=', user.id)]"
