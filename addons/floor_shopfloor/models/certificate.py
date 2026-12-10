@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 WARN_DAYS = 30
 SOON = "Certificate expires within 30 days: renew it"
@@ -45,15 +46,14 @@ class FloorCertificate(models.Model):
     def _search_state(self, operator, value):
         today = fields.Date.context_today(self)
         limit = today + timedelta(days=WARN_DAYS)
-        domains = {"expired": [("expires_on", "<", today)], "soon": [("expires_on", ">=", today), ("expires_on", "<=", limit)], "valid": [("expires_on", ">", limit)]}
-        values = value if isinstance(value, (list, tuple)) else [value]
-        wanted = [v for v in domains if (v in values) == (operator in ("=", "in"))]
-        if not wanted:
-            return [("id", "=", 0)]
-        domain = domains[wanted[0]]
-        for extra in wanted[1:]:
-            domain = ["|"] + domain_and(domain) + domain_and(domains[extra])
-        return domain
+        domains = {
+            "expired": Domain("expires_on", "<", today),
+            "soon": Domain("expires_on", ">=", today) & Domain("expires_on", "<=", limit),
+            "valid": Domain("expires_on", ">", limit),
+        }
+        values = {value} if isinstance(value, str) else set(value or ())
+        positive = operator in ("=", "in")
+        return Domain.OR([domain for state, domain in domains.items() if (state in values) == positive])
 
     @api.model
     def _floor_expiry_warnings(self):
@@ -73,7 +73,3 @@ class FloorCertificate(models.Model):
             raised += 1
         return raised
 
-
-def domain_and(domain):
-    """A list of leaves joined by AND, written out in prefix form so it can sit under an OR."""
-    return ["&"] * (len(domain) - 1) + domain
