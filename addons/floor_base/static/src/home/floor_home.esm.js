@@ -37,6 +37,10 @@ const ICONS = {
     sliders: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
     shield: '<path d="M12 3 19.5 6v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.3 2.3 4.2-4.5"/>',
     cube: '<path d="M4 6.5 12 3l8 3.5v5L12 15l-8-3.5v-5Z"/><path d="m4 11.5 8 3.5 8-3.5V17l-8 4-8-4v-5.5Z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>',
+    truck: '<path d="M2.5 6.5h11v10h-11v-10ZM13.5 10h4l3.5 3.5v3h-7.5V10Z"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    till: '<rect x="3.5" y="12" width="17" height="8.5" rx="2"/><path d="M6.5 12 8 4.5h8l1.5 7.5M10 8h4M8 16h8"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
     flask: '<path d="M9.5 3h5M10.5 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9V3"/><path d="M7.8 15h8.4"/>',
 };
 const SVG =
@@ -46,7 +50,13 @@ const RULES = [
     [/floor_today|\btoday\b/, "sun", "amber"],
     [/approval/, "check", "green"],
     [/ordershed/, "cube", "blue"],
-    [/discuss|messages/, "chat", "violet"],
+    [/discuss|messages|\bmail\b/, "chat", "violet"],
+    [/website|ecommerce|portal/, "globe", "blue"],
+    [/point_of_sale|\bpos/, "till", "rose"],
+    [/fleet|delivery|fieldservice/, "truck", "teal"],
+    [/mass_mailing|email|sms/, "mail", "amber"],
+    [/repair/, "wrench", "amber"],
+    [/payment|expense/, "receipt", "green"],
     [/todo|to-do/, "list", "teal"],
     [/calendar/, "calendar", "rose"],
     [/helpdesk|support/, "lifebuoy", "rose"],
@@ -73,11 +83,15 @@ const RULES = [
     [/administration|settings/, "sliders", "slate"],
 ];
 
-function look(app) {
-    const text = `${app.xmlid || ""} ${app.name || ""}`.toLowerCase();
+export function lookFor(text) {
+    text = text.toLowerCase();
     const rule = RULES.find(([test]) => test.test(text));
     const [, icon, tint] = rule || [null, "grid", "slate"];
     return {icon: markup(`${SVG}${ICONS[icon]}</svg>`), tint};
+}
+
+function look(app) {
+    return lookFor(`${app.xmlid || ""} ${app.name || ""}`);
 }
 
 /** Home: every app as a tile. Typing filters, Enter opens the first match. */

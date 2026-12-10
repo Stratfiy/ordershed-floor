@@ -28,6 +28,12 @@
         </div>
     </t>
 
+    <t t-name="floor_base.FloorAppIcon">
+        <span class="fh-app fh-app-small" t-att-data-tint="this.look.tint">
+            <span class="fh-icon" t-out="this.look.icon" />
+        </span>
+    </t>
+
     <!-- Top bar: the grid button opens the home screen -->
     <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="replace">

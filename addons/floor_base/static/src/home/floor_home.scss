@@ -149,3 +149,21 @@
     background: transparent;
     color: inherit;
 }
+
+// Apps list: Floor tiles and calmer cards
+.fh-app-small {
+    display: inline-flex;
+    padding: 0;
+    animation: none;
+    pointer-events: none;
+    .fh-icon { width: 52px; height: 52px; border-radius: 16px; svg { width: 26px; height: 26px; } }
+}
+.o_modules_kanban .o_kanban_record {
+    border-radius: 16px !important;
+    border-color: #dde3ea !important;
+    padding: 16px !important;
+    transition: box-shadow 0.16s ease, transform 0.16s ease;
+    &:hover { box-shadow: 0 10px 24px -16px rgba(20, 38, 63, 0.45); transform: translateY(-1px); }
+    aside { margin-right: 14px; }
+    footer { margin-top: 10px; }
+}

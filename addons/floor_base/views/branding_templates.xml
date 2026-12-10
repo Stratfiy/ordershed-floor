@@ -64,6 +64,10 @@
         <field name="arch" type="xml">
             <xpath expr="//a[@role='menuitem'][@t-att-href='record.website.raw_value']" position="replace" />
             <xpath expr="//footer/a[@t-att-href='record.website.raw_value']" position="replace" />
+            <xpath expr="//aside/field[@name='icon']" position="attributes">
+                <attribute name="widget">floor_app_icon</attribute>
+                <attribute name="options">{}</attribute>
+            </xpath>
             <xpath expr="//a[@id='module_info']" position="attributes">
                 <attribute name="invisible">0</attribute>
             </xpath>
