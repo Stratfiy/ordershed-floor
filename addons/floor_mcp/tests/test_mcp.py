@@ -50,10 +50,11 @@ class TestMcp(HttpCase):
     def test_tools_are_listed_and_read_only(self):
         tools = self._rpc("tools/list")["result"]["tools"]
         names = {t["name"] for t in tools}
-        self.assertEqual(names, {
+        # other add-ons may add read-only tools of their own
+        self.assertLessEqual({
             "factory_today", "list_jobs", "list_machines", "money_to_collect",
             "bills_to_pay", "orders_to_deliver", "pending_approvals",
-        })
+        }, names)
         for tool in tools:
             self.assertTrue(tool["annotations"]["readOnlyHint"])
             self.assertEqual(tool["inputSchema"]["type"], "object")

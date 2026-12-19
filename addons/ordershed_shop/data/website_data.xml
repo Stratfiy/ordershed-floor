@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Turn on the "Extra info" checkout step: buyers give their PO number and can attach the PO -->
+    <record id="website_sale.extra_info" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- Buyer-facing names. The payment records are protected from updates (noupdate),
+         so they are renamed by a function call. Pay in 30 days stays off until the team turns it on. -->
+    <function model="payment.provider" name="write">
+        <value eval="[ref('payment.payment_provider_pay_on_invoice')]"/>
+        <value eval="{'name': 'Pay in 30 days'}"/>
+    </function>
+    <function model="payment.method" name="write">
+        <value eval="[ref('payment_custom.payment_method_pay_on_invoice')]"/>
+        <value eval="{'name': 'Pay in 30 days'}"/>
+    </function>
+    <function model="payment.method" name="write">
+        <value eval="[ref('payment_custom.payment_method_wire_transfer')]"/>
+        <value eval="{'name': 'Bank transfer (NEFT / RTGS / UPI)'}"/>
+    </function>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_os_terms" model="ir.ui.view">
+        <field name="name">res.partner.form.os.terms</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <page name="accounting" position="inside">
+                <group string="OrderShed: pay on terms" name="os_terms" invisible="not is_company and parent_id">
+                    <field name="os_terms_approved" readonly="1"/>
+                    <field name="os_credit_available" invisible="not os_terms_approved"/>
+                    <div colspan="2" class="d-flex gap-2">
+                        <button name="action_os_approve_terms" type="object" string="Approve 30-day terms"
+                                class="btn-primary" invisible="os_terms_approved" groups="account.group_account_manager"/>
+                        <button name="action_os_stop_terms" type="object" string="Stop terms"
+                                invisible="not os_terms_approved" groups="account.group_account_manager"/>
+                    </div>
+                    <div colspan="2" class="text-muted">Set the credit limit above. The buyer sees "Pay in 30 days" only while the order fits in the credit available.</div>
+                </group>
+            </page>
+        </field>
+    </record>
+</odoo>

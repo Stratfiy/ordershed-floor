@@ -114,6 +114,28 @@ it until the login name is changed to the person's email.
 Sign-up is open: anyone can create a login from the sign-in page or with Google. Such a person gets a portal
 login only, with no back-office access, until the owner gives them a role under Settings, Users.
 
+## Shop: business buying (`ordershed_shop`)
+
+Amazon-style buying on the back office's website, for business buyers in India.
+
+- **Pay in 30 days.** Odoo's "Pay on Invoice", renamed. A buyer sees it only when their company is approved (contact form, Invoicing tab, "Approve 30-day terms") and the order fits in the credit still free: credit limit minus unpaid invoices minus confirmed orders not yet invoiced. Everyone else pays now by bank transfer or UPI. Turn the payment method on in Website > Payment providers.
+- **PO step.** Odoo's "Extra info" checkout step, switched on: PO number (goes on the order and invoice) and an optional PO upload.
+- **Made to the buyer's drawing.** A part the shops are still pricing waits beside the cart ("Price coming by ..."), so the buyer can check out the rest. Sales > Waiting for a price: set the price, then "Add to buyer's cart". A quoted price is never changed by the pricelist or by tax changes at checkout.
+
+API, with an API key (scope "rpc") as a Bearer token, running as the key's user:
+
+```
+GET  /shop/api/v1/buyer/<partner id>       terms, credit free, open carts, lines waiting for a price
+POST /shop/api/v1/waiting                  {"email" or "partner_id", "lines": [{"part", "quantity", "reference", "details", "price_promised_by"}]}
+POST /shop/api/v1/waiting/<id>/price       {"price_each", "lead_days", "add_to_cart": true}
+```
+
+It also adds two read-only tools to `/mcp`: `shop_waiting_for_price` and `shop_buyers_on_terms`.
+
+Demo: `scripts/demo_build.sh <odoo dir> <python> shopdemo localhost demo_buyer.py floor_base,floor_mcp,ordershed_shop,l10n_in`
+builds a back office in Hosur with an invented buyer in Pune (login `demo.buyer@ordershed.test`, password `floor-demo` locally),
+a cart with catalogue and made-to-order lines, 30-day terms on a ₹2,00,000 limit, and prints a 30-day API key for the API and `/mcp`.
+
 ## MCP endpoint for AI assistants
 
 The `floor_mcp` add-on gives each shop a read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint

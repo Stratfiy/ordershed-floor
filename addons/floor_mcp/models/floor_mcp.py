@@ -72,18 +72,25 @@ class FloorMcp(models.AbstractModel):
         ) % (self.env.company.name, self.env.company.currency_id.name)
 
     @api.model
+    def _tools(self):
+        """Tool name -> (description, input schema). Other add-ons extend this and add
+        a matching `_tool_<name>` method; every tool must only read."""
+        return dict(TOOLS)
+
+    @api.model
     def _tool_list(self):
         return [
             {"name": name, "description": description, "inputSchema": schema,
              "annotations": {"readOnlyHint": True, "openWorldHint": False}}
-            for name, (description, schema) in TOOLS.items()
+            for name, (description, schema) in self._tools().items()
         ]
 
     @api.model
     def _call(self, name, arguments):
-        if name not in TOOLS:
+        tools = self._tools()
+        if name not in tools:
             return self._text("Unknown tool: %s" % name, error=True)
-        allowed = TOOLS[name][1]["properties"]
+        allowed = tools[name][1]["properties"]
         unknown = sorted(set(arguments) - set(allowed))
         if unknown:
             return self._text("Unknown argument: %s" % ", ".join(unknown), error=True)

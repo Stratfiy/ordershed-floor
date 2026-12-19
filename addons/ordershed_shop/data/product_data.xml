@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_made_to_order" model="product.product">
+        <field name="name">Made to your drawing</field>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0</field>
+        <field name="is_published" eval="False"/>
+        <field name="description_sale">Part made to the buyer's drawing, inspected before dispatch.</field>
+    </record>
+</odoo>

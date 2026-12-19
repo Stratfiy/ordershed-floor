@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Checkout "Extra info" step becomes the buyer's PO step -->
+    <template id="extra_info_po" inherit_id="website_sale.extra_info" name="OrderShed: PO step">
+        <xpath expr="//h4" position="replace">
+            <h4 class="mb-1">Your purchase order</h4>
+            <p class="text-muted mb-3">Printed on the invoice, delivery challan and e-way bill, so your goods receipt matches.</p>
+        </xpath>
+        <xpath expr="//label[@for='sale1']/span" position="replace">
+            <span class="s_website_form_label_content">PO number</span>
+        </xpath>
+        <xpath expr="//textarea[@id='sale2']/../../.." position="replace"/>
+        <xpath expr="//label[@for='sale3']/span" position="replace">
+            <span class="s_website_form_label_content">Upload PO (optional)</span>
+        </xpath>
+    </template>
+
+    <!-- Cart: made-to-order lines that shops are still pricing -->
+    <template id="cart_pending_lines" inherit_id="website_sale.cart" name="OrderShed: lines waiting for a price">
+        <xpath expr="//t[@t-call='website_sale.cart_lines']" position="after">
+            <t t-set="os_waiting" t-value="website_sale_order and website_sale_order.sudo().os_pending_ids.filtered(lambda p: p.state in ('pending', 'priced'))"/>
+            <div t-if="os_waiting" id="os_cart_waiting" class="mt-3 border rounded p-3">
+                <h6 class="mb-2">Made to your drawing</h6>
+                <div t-foreach="os_waiting" t-as="pending" class="d-flex justify-content-between align-items-start py-2 border-top">
+                    <div>
+                        <strong t-out="pending.name"/>
+                        <div class="text-muted small">
+                            Quantity <t t-out="'%g' % pending.product_qty"/>
+                            <t t-if="pending.reference"> · <t t-out="pending.reference"/></t>
+                        </div>
+                    </div>
+                    <span t-if="pending.state == 'pending'" class="badge text-bg-warning">
+                        Price coming<t t-if="pending.promised_at"> by <t t-out="pending.promised_at" t-options="{'widget': 'datetime', 'format': 'd MMM, h:mm a'}"/></t>
+                    </span>
+                    <span t-else="" class="badge text-bg-success">Price ready: we're adding it</span>
+                </div>
+                <p class="text-muted small mb-0 mt-2">You can check out the priced lines now, or wait and order everything together.</p>
+            </div>
+        </xpath>
+    </template>
+</odoo>

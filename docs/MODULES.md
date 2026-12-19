@@ -14,6 +14,7 @@ Tick an item only when it is built **and** tested on a real or sample database.
 - [ ] RFQ form: part, qty, material, tolerance tier, finish, target date — Build
 - [ ] Drawing upload (STEP, PDF, DXF), revision per RFQ — Build `floor_drawings`
 - [ ] Quote view, accept, PO upload, advance payment instructions — CE portal + Build
+- [x] Business checkout: pay in 30 days for approved buyers within their credit, PO number and PO upload, made-to-order lines waiting for a price beside the cart; API and MCP tools — Build `ordershed_shop` (tested on a sample database, 19 automated cases)
 - [ ] Order timeline (Amazon-style): every status update, photos, inspection reports — Build
 - [ ] Documents: invoices, CoC, inspection, packing list, CoO, CBAM — Build
 - [ ] Past orders, reorder, messages with OrderShed team — CE portal + Build
