@@ -53,13 +53,16 @@ class TestPayouts(TransactionCase):
         bill = self._po_and_bill(self.shop, 60, 60)
         self.assertEqual(bill.os_msme_type, "micro")
         self.assertTrue(bill.os_accepted_date)
-        self.assertEqual(bill.os_pay_by, bill.os_accepted_date + timedelta(days=45))
+        # our promise (30 days) is sooner than the legal 45 with signed terms
+        self.assertEqual(bill.os_pay_by, bill.os_accepted_date + timedelta(days=30))
+        self.company.os_payout_days = 60
+        self.assertEqual(bill.os_pay_by, bill.os_accepted_date + timedelta(days=45), "never past the legal limit")
         self.shop.os_written_terms = False
         self.assertEqual(bill.os_pay_by, bill.os_accepted_date + timedelta(days=15))
 
-    def test_no_deadline_for_non_msme(self):
+    def test_our_promise_for_non_msme(self):
         bill = self._po_and_bill(self.distributor, 60, 60)
-        self.assertFalse(bill.os_pay_by)
+        self.assertEqual(bill.os_pay_by, bill.os_accepted_date + timedelta(days=30))
 
     def test_match_and_2b_holds(self):
         short = self._po_and_bill(self.shop, 58, 60)

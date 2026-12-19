@@ -23,6 +23,18 @@
             </field>
         </field>
     </record>
+    <record id="view_company_form_os_payout_days" model="ir.ui.view">
+        <field name="name">res.company.form.os.payout.days</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Paying shops" name="os_payout">
+                    <field name="os_payout_days"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
     <record id="view_partner_form_os_terms_written" model="ir.ui.view">
         <field name="name">res.partner.form.os.written</field>
         <field name="model">res.partner</field>

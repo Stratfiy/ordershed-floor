@@ -26,7 +26,7 @@
 3. Buyers send RFQs and drawings; our team reviews, runs DFM and the internal pricing calculator, and quotes.
 4. On a buyer PO, the back office sends **pre-priced job offers** to verified suppliers (accept / counter / decline).
 5. The supplier runs the job in Floor; status, inspection reports, photos and dispatch sync back automatically and show on the buyer's order timeline.
-6. The back office handles final QC, export documents, delivery, the buyer payment and the supplier payout (within 15 days).
+6. The back office handles final QC, export documents, delivery, the buyer payment and the supplier payout (within 30 days of inspection; company setting, never past the MSME legal limit).
 
 Buyers who only want parts never need to open Floor: it quietly keeps their order history and documents.
 

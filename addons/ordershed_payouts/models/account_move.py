@@ -16,8 +16,9 @@ class AccountMove(models.Model):
              "Filled from the last receipt of the purchase order when the bill is posted.",
     )
     os_pay_by = fields.Date(
-        "Pay by (law)", compute="_compute_os_pay_by", store=True,
-        help="Micro and small enterprises: 45 days after acceptance with signed terms, 15 days without.",
+        "Pay by", compute="_compute_os_pay_by", store=True,
+        help="Our promise (company setting, 30 days by default) after the goods pass inspection, or the "
+             "legal limit for micro and small enterprises if sooner: 45 days with signed terms, 15 without.",
     )
     os_match_ok = fields.Boolean("PO, receipt and bill match", compute="_compute_os_checks")
     os_in_2b = fields.Boolean("In our GSTR-2B", compute="_compute_os_checks")
@@ -29,15 +30,18 @@ class AccountMove(models.Model):
     # ---------- buyer side: reminders already sent ("-7,0,7")
     os_reminders_sent = fields.Char(copy=False)
 
-    @api.depends("os_accepted_date", "invoice_date", "os_msme_type", "commercial_partner_id.os_written_terms")
+    @api.depends("os_accepted_date", "invoice_date", "os_msme_type", "commercial_partner_id.os_written_terms",
+                 "company_id.os_payout_days")
     def _compute_os_pay_by(self):
         for move in self:
             start = move.os_accepted_date or move.invoice_date
-            if move.move_type == "in_invoice" and move.os_msme_type in MSE and start:
-                days = 45 if move.commercial_partner_id.os_written_terms else 15
-                move.os_pay_by = start + timedelta(days=days)
-            else:
+            if move.move_type != "in_invoice" or not start:
                 move.os_pay_by = False
+                continue
+            days = move.company_id.os_payout_days or 30
+            if move.os_msme_type in MSE:
+                days = min(days, 45 if move.commercial_partner_id.os_written_terms else 15)
+            move.os_pay_by = start + timedelta(days=days)
 
     def _os_bill_matches(self):
         """Every billed purchase line is covered by what we received (and accepted)."""
