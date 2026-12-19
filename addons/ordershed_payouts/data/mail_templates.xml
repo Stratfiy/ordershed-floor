@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_payment_reminder" model="mail.template">
+        <field name="name">OrderShed: payment reminder</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="email_from">{{ object.company_id.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="subject">{{ ctx.get('os_reminder_step') == 7 and 'Overdue' or ctx.get('os_reminder_step') == 0 and 'Due today' or 'Due in 7 days' }}: invoice {{ object.name }}{{ object.ref and (' · your PO ' + object.ref) or '' }}</field>
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_id.name"/>,</p>
+    <p t-if="ctx.get('os_reminder_step') == -7">Invoice <b t-out="object.name"/> for <b t-out="format_amount(object.amount_residual, object.currency_id)"/> falls due on <t t-out="format_date(object.invoice_date_due)"/>.</p>
+    <p t-elif="ctx.get('os_reminder_step') == 0">Invoice <b t-out="object.name"/> for <b t-out="format_amount(object.amount_residual, object.currency_id)"/> is due today.</p>
+    <p t-else="">Invoice <b t-out="object.name"/> for <b t-out="format_amount(object.amount_residual, object.currency_id)"/> was due on <t t-out="format_date(object.invoice_date_due)"/> and is still open.</p>
+    <p>Please pay by NEFT, RTGS or UPI with the reference <b t-out="object.name"/>. If you deduct TDS, pay the net amount and send us the certificate.</p>
+    <p>Already paid? Please reply with the UTR and we will match it.</p>
+    <p>OrderShed accounts</p>
+</div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+    <record id="mail_payment_advice" model="mail.template">
+        <field name="name">OrderShed: payment advice to supplier</field>
+        <field name="model_id" ref="model_os_payout_line"/>
+        <field name="email_from">{{ object.batch_id.company_id.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="subject">Payment sent: {{ format_amount(object.amount, object.currency_id) }} for {{ object.move_id.ref or object.move_id.name }}</field>
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_id.name"/>,</p>
+    <p>We have paid <b t-out="format_amount(object.amount, object.currency_id)"/> on <t t-out="format_date(object.batch_id.date)"/> against your invoice <b t-out="object.move_id.ref or object.move_id.name"/>.</p>
+    <p t-if="object.utr">Bank reference (UTR): <b t-out="object.utr"/></p>
+    <p t-if="object.bank_account_id">Paid to account ending <t t-out="(object.bank_account_id.account_number or '')[-4:]"/>.</p>
+    <p>OrderShed accounts</p>
+</div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+</odoo>

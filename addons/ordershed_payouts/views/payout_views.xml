@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payout_batch_list" model="ir.ui.view">
+        <field name="name">os.payout.batch.list</field>
+        <field name="model">os.payout.batch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="journal_id"/>
+                <field name="total" sum="Total"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'approved'" decoration-success="state == 'paid'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="payout_batch_form" model="ir.ui.view">
+        <field name="name">os.payout.batch.form</field>
+        <field name="model">os.payout.batch</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_fill" type="object" string="Add bills that are due" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve" invisible="state != 'draft'" groups="account.group_account_manager"/>
+                    <button name="action_download_file" type="object" string="Download bank file" class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_mark_paid" type="object" string="Mark paid and send advice" invisible="state != 'approved'"
+                            confirm="Only after the bank has made these transfers. Payments will be recorded and each supplier emailed."/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="date"/><field name="journal_id"/></group>
+                        <group><field name="total"/><field name="approved_by"/><field name="currency_id" invisible="1"/><field name="company_id" invisible="1"/></group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'paid'">
+                        <list editable="bottom" decoration-danger="pay_by and pay_by &lt; parent.date">
+                            <field name="move_id"/>
+                            <field name="partner_id"/>
+                            <field name="pay_by"/>
+                            <field name="due"/>
+                            <field name="bank_account_id"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="utr" readonly="parent.state != 'approved'"/>
+                            <field name="payment_id" optional="hide"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="payout_batch_action" model="ir.actions.act_window">
+        <field name="name">Supplier payouts</field>
+        <field name="res_model">os.payout.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_payout_batch" name="Supplier payouts" parent="account.menu_finance_payables"
+              action="payout_batch_action" sequence="30"/>
+</odoo>

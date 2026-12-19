@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_payout_batch_user,Payouts: billing,os.payout.batch,account.group_account_invoice,r,
+access_payout_batch_manager,Payouts: accountant,os.payout.batch,account.group_account_manager,crud,
+access_payout_line_user,Payout lines: billing,os.payout.line,account.group_account_invoice,r,
+access_payout_line_manager,Payout lines: accountant,os.payout.line,account.group_account_manager,crud,

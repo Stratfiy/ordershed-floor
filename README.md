@@ -136,6 +136,13 @@ Demo: `scripts/demo_build.sh <odoo dir> <python> shopdemo localhost demo_buyer.p
 builds a back office in Hosur with an invented buyer in Pune (login `demo.buyer@ordershed.test`, password `floor-demo` locally),
 a cart with catalogue and made-to-order lines, 30-day terms on a ₹2,00,000 limit, and prints a 30-day API key for the API and `/mcp`.
 
+## Payouts and reminders (`ordershed_payouts`)
+
+- **When a shop must be paid.** Each supplier's MSME type comes from its PAN record (Udyam micro / small / medium). For micro and small shops a bill shows "Pay by (law)": 45 days after the goods were accepted if the shop has signed payment terms (tick on the supplier), 15 days if not. "Goods accepted on" is filled from the last receipt of the purchase order when the bill is posted.
+- **May we pay yet.** "Ready to pay" only when the bill does not exceed what was received (PO, receipt and bill match). Suppliers that are not micro or small also wait until the bill is matched in our GSTR-2B (Floor GST returns); micro and small shops are paid on time regardless.
+- **Weekly batch.** Accounting > Vendors > Supplier payouts: "Add bills that are due" (cleared and due within a week of the pay date, or late), approve (not by the person who made the batch), download the bank upload CSV, pay in the bank, enter the UTRs, "Mark paid and send advice": payments are recorded and each shop gets a payment advice email.
+- **Buyer reminders.** A daily job emails unpaid customer invoices 7 days before the due date, on it, and 7 days after, once each, quoting the buyer's PO number.
+
 ## MCP endpoint for AI assistants
 
 The `floor_mcp` add-on gives each shop a read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint
