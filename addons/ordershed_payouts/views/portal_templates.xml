@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_po_invoice_upload" name="Shop: upload your invoice" inherit_id="purchase.purchase_order_portal_content">
+        <xpath expr="//div[@id='total']" position="after">
+            <section id="os_invoice_upload" t-if="order.state == 'purchase' and report_type == 'html'" class="mt-4 p-3 border rounded">
+                <h4 class="mb-1">Send your invoice</h4>
+                <p class="text-muted small mb-3">Upload your tax invoice for this order (PDF or photo, up to 10 MB). We pay within 30 days of the goods passing inspection.</p>
+                <div t-if="request.params.get('invoice') == 'sent'" class="alert alert-success py-2">Thank you. Your invoice has reached our accounts team.</div>
+                <div t-if="request.params.get('invoice') == 'bad_file'" class="alert alert-warning py-2">Please attach a PDF, JPG or PNG under 10 MB.</div>
+                <div t-if="request.params.get('invoice') == 'error'" class="alert alert-warning py-2">We could not take this invoice. Check the number and date, or reply to the PO email.</div>
+                <form t-attf-action="/my/purchase/#{order.id}/invoice" method="post" enctype="multipart/form-data" class="row g-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="access_token" t-att-value="order.access_token"/>
+                    <div class="col-sm-4"><label class="form-label small" for="os_inv_no">Invoice number</label>
+                        <input id="os_inv_no" name="invoice_number" class="form-control" required="1" maxlength="40"/></div>
+                    <div class="col-sm-4"><label class="form-label small" for="os_inv_date">Invoice date</label>
+                        <input id="os_inv_date" name="invoice_date" type="date" class="form-control" required="1"/></div>
+                    <div class="col-sm-4"><label class="form-label small" for="os_inv_total">Total with GST</label>
+                        <input id="os_inv_total" name="invoice_total" type="number" step="0.01" min="0" class="form-control"/></div>
+                    <div class="col-sm-8"><input name="invoice_file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required="1"/></div>
+                    <div class="col-sm-4"><button type="submit" class="btn btn-primary w-100">Send invoice</button></div>
+                </form>
+            </section>
+        </xpath>
+    </template>
+</odoo>

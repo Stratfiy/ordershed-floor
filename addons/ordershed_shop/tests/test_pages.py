@@ -47,3 +47,18 @@ class TestOrderShedShopPages(HttpCase):
         self.assertIn("PO number", arch)
         self.assertIn("client_order_ref", arch)
         self.assertNotIn("Give us your feedback", arch)
+
+        # Send to my manager
+        self.assertIn("os_cart_approval", cart.text)
+        res = self.url_open("/shop/cart/approval", data={
+            "csrf_token": self.csrf_token(), "manager_email": "purchase.head@example.com", "note": "Line 3 stopper",
+        })
+        self.assertIn("approval=sent", res.url)
+        mail = self.env["mail.mail"].search([("email_to", "=", "purchase.head@example.com")])
+        self.assertEqual(len(mail), 1)
+        self.assertIn("Ball bearing", mail.body_html)
+        self.assertIn("access_token=", mail.body_html)
+        self.assertIn("1 made-to-order", mail.body_html)
+        self.assertEqual(order.os_approval_sent, 1)
+        res = self.url_open("/shop/cart/approval", data={"csrf_token": self.csrf_token(), "manager_email": "not-an-email"})
+        self.assertIn("approval=error", res.url)

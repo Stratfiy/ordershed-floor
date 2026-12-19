@@ -1,6 +1,6 @@
 {
     "name": "OrderShed Shop",
-    "summary": "Amazon-style buying for business buyers: pay on 30-day terms, PO number at checkout, made-to-order lines waiting for a price",
+    "summary": "Amazon-style buying for business buyers: pay on 30-day terms, PO number at checkout, send the cart to a manager for approval, made-to-order lines waiting for a price",
     "version": "20.0.1.0.0",
     "category": "Website/eCommerce",
     "author": "NAutomation Labs Private Limited",

@@ -24,11 +24,11 @@
         <field name="model_id" ref="model_os_payout_line"/>
         <field name="email_from">{{ object.batch_id.company_id.email_formatted }}</field>
         <field name="partner_to">{{ object.partner_id.id }}</field>
-        <field name="subject">Payment sent: {{ format_amount(object.amount, object.currency_id) }} for {{ object.move_id.ref or object.move_id.name }}</field>
+        <field name="subject">Payment sent: {{ format_amount(object.amount, object.currency_id) }} for {{ object.reference }}</field>
         <field name="body_html" type="html">
 <div>
     <p>Hello <t t-out="object.partner_id.name"/>,</p>
-    <p>We have paid <b t-out="format_amount(object.amount, object.currency_id)"/> on <t t-out="format_date(object.batch_id.date)"/> against your invoice <b t-out="object.move_id.ref or object.move_id.name"/>.</p>
+    <p>We have paid <b t-out="format_amount(object.amount, object.currency_id)"/> on <t t-out="format_date(object.batch_id.date)"/> <t t-if="object.purchase_id">as the advance on our purchase order <b t-out="object.purchase_id.name"/>. It will be taken off your invoice for this order.</t><t t-else="">against your invoice <b t-out="object.move_id.ref or object.move_id.name"/>.</t></p>
     <p t-if="object.utr">Bank reference (UTR): <b t-out="object.utr"/></p>
     <p t-if="object.bank_account_id">Paid to account ending <t t-out="(object.bank_account_id.account_number or '')[-4:]"/>.</p>
     <p>OrderShed accounts</p>

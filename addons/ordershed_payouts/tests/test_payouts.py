@@ -4,7 +4,7 @@ from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, tagged, new_test_user
+from odoo.tests import HttpCase, TransactionCase, tagged, new_test_user
 
 
 @tagged("post_install", "-at_install")
@@ -112,3 +112,79 @@ class TestPayouts(TransactionCase):
         with freeze_time(date(2027, 2, 7)):  # never twice
             self.env["account.move"]._cron_os_payment_reminders()
         self.assertEqual(Mail.search_count([("subject", "like", inv.name)]), 3)
+
+    def test_po_advance_paid_then_taken_off_bill(self):
+        po = self.env["purchase.order"].create({
+            "partner_id": self.shop.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_qty": 60, "price_unit": 330.0,
+                                           "tax_ids": False})],
+        })
+        self.assertEqual(po.os_advance_percent, 30.0)
+        self.assertEqual(po.os_advance_state, "none")
+        po.button_confirm()
+        self.assertEqual(po.os_advance_state, "due")
+        self.assertEqual(po.os_advance_amount, 5940.0)
+        batch = self.env["os.payout.batch"].with_user(self.maker).create({"journal_id": self.journal.id})
+        batch.action_fill()
+        line = batch.line_ids.filtered("purchase_id")
+        self.assertEqual((line.purchase_id, line.amount), (po, 5940.0))
+        self.assertTrue(batch._bank_file_rows()[1][4].startswith("Advance"))
+        batch.with_user(self.checker).action_approve()
+        batch.line_ids.utr = "UTRADV1"
+        batch.action_mark_paid()
+        self.assertEqual(po.os_advance_state, "paid")
+        advice = self.env["mail.mail"].search([("subject", "like", "Advance")], limit=1)
+        self.assertIn("purchase order", advice.body_html)
+        # a second batch does not pay the advance twice
+        again = self.env["os.payout.batch"].create({"journal_id": self.journal.id})
+        again.action_fill()
+        self.assertFalse(again.line_ids.filtered("purchase_id"))
+        # the bill: only the balance is left to pay
+        picking = po.picking_ids
+        picking.move_ids.quantity = 60
+        picking.move_ids.picked = True
+        picking.button_validate()
+        bill = self.env["account.move"].create({
+            "move_type": "in_invoice", "partner_id": self.shop.id, "invoice_date": fields.Date.today(), "ref": "INV-0500",
+            "invoice_line_ids": [Command.create({"product_id": self.product.id, "quantity": 60, "price_unit": 330.0,
+                                                 "purchase_line_id": po.order_line.id, "tax_ids": False})],
+        })
+        bill.action_post()
+        self.assertEqual(bill.amount_residual, 19800.0 - 5940.0)
+
+
+@tagged("post_install", "-at_install")
+class TestShopInvoiceUpload(HttpCase):
+
+    def test_shop_uploads_invoice_on_portal(self):
+        shop_user = new_test_user(self.env, "shopa", groups="base.group_portal", name="Shop A accounts")
+        shop = shop_user.partner_id
+        product = self.env["product.product"].create({"name": "Drive shaft", "type": "consu", "is_storable": True})
+        po = self.env["purchase.order"].create({
+            "partner_id": shop.id,
+            "order_line": [Command.create({"product_id": product.id, "product_qty": 10, "price_unit": 212.0,
+                                           "tax_ids": False})],
+        })
+        po.button_confirm()
+        self.authenticate("shopa", "shopa")
+        page = self.url_open("/my/purchase/%s" % po.id)
+        self.assertIn("Send your invoice", page.text)
+        res = self.url_open("/my/purchase/%s/invoice" % po.id, data={
+            "csrf_token": self.csrf_token(), "invoice_number": "SA/26-27/0091",
+            "invoice_date": "2026-12-18", "invoice_total": "2500",
+        }, files={"invoice_file": ("inv.pdf", b"%PDF-1.4 test", "application/pdf")})
+        self.assertIn("invoice=sent", res.url)
+        bill = self.env["account.move"].search([("ref", "=", "SA/26-27/0091")])
+        self.assertEqual(bill.state, "draft")
+        self.assertEqual(bill.invoice_line_ids.quantity, 10)
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, po.order_line)
+        self.assertTrue(bill.os_total_differs, "2,500 typed vs 2,120 billed")
+        self.assertTrue(self.env["ir.attachment"].search_count([("res_model", "=", "account.move"), ("res_id", "=", bill.id)]))
+        # someone else's PO is refused
+        other = self.env["res.partner"].create({"name": "Other shop"})
+        po2 = po.copy({"partner_id": other.id})
+        po2.button_confirm()
+        res = self.url_open("/my/purchase/%s/invoice" % po2.id, data={
+            "csrf_token": self.csrf_token(), "invoice_number": "X1", "invoice_date": "2026-12-18",
+        }, files={"invoice_file": ("inv.pdf", b"%PDF", "application/pdf")})
+        self.assertFalse(self.env["account.move"].search([("ref", "=", "X1")]))

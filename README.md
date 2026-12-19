@@ -136,12 +136,17 @@ Demo: `scripts/demo_build.sh <odoo dir> <python> shopdemo localhost demo_buyer.p
 builds a back office in Hosur with an invented buyer in Pune (login `demo.buyer@ordershed.test`, password `floor-demo` locally),
 a cart with catalogue and made-to-order lines, 30-day terms on a ₹2,00,000 limit, and prints a 30-day API key for the API and `/mcp`.
 
+- **Send to my manager.** On the cart, a buyer can email the order to an approver. The approver opens it without logging in and replies to the buyer; each cart can be sent at most 5 times.
+
 ## Payouts and reminders (`ordershed_payouts`)
 
 - **When a shop must be paid.** Each supplier's MSME type comes from its PAN record (Udyam micro / small / medium). For micro and small shops a bill shows "Pay by": our promise of 30 days after the goods were accepted (company setting "Pay shops within (days)"), but never later than the law allows for micro and small shops: 45 days if the shop has signed payment terms (tick on the supplier), 15 days if not. Every shop should sign the partner agreement, or the 15-day limit applies. "Goods accepted on" is filled from the last receipt of the purchase order when the bill is posted.
 - **May we pay yet.** "Ready to pay" only when the bill does not exceed what was received (PO, receipt and bill match). Suppliers that are not micro or small also wait until the bill is matched in our GSTR-2B (Floor GST returns); micro and small shops are paid on time regardless.
 - **Weekly batch.** Accounting > Vendors > Supplier payouts: "Add bills that are due" (cleared and due within a week of the pay date, or late), approve (not by the person who made the batch), download the bank upload CSV, pay in the bank, enter the UTRs, "Mark paid and send advice": payments are recorded and each shop gets a payment advice email.
 - **Buyer reminders.** A daily job emails unpaid customer invoices 7 days before the due date, on it, and 7 days after, once each, quoting the buyer's PO number.
+
+- **30% advance to shops.** Each purchase order carries "Advance to shop (%)", 30 by default (company setting). Once the PO is confirmed, the advance goes into the next payout batch; when the shop's bill is posted the advance is taken off it, so only the balance is paid.
+- **Shops send their invoice on the portal.** On a confirmed PO in the supplier portal, the shop uploads its tax invoice (PDF or photo), number, date and total. Floor makes a draft bill for what is still unbilled, attaches the file and flags it if the shop's total differs from the PO. We post it after inspection.
 
 ## MCP endpoint for AI assistants
 

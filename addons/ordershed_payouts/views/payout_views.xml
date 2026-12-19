@@ -20,7 +20,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_fill" type="object" string="Add bills that are due" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_fill" type="object" string="Add bills and advances that are due" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_approve" type="object" string="Approve" invisible="state != 'draft'" groups="account.group_account_manager"/>
                     <button name="action_download_file" type="object" string="Download bank file" class="btn-primary" invisible="state != 'approved'"/>
                     <button name="action_mark_paid" type="object" string="Mark paid and send advice" invisible="state != 'approved'"
@@ -35,7 +35,8 @@
                     </group>
                     <field name="line_ids" readonly="state == 'paid'">
                         <list editable="bottom" decoration-danger="pay_by and pay_by &lt; parent.date">
-                            <field name="move_id"/>
+                            <field name="move_id" required="not purchase_id"/>
+                            <field name="purchase_id" required="not move_id" optional="show"/>
                             <field name="partner_id"/>
                             <field name="pay_by"/>
                             <field name="due"/>
@@ -49,6 +50,19 @@
                 </sheet>
                 <chatter/>
             </form>
+        </field>
+    </record>
+    <record id="purchase_order_form_os_advance" model="ir.ui.view">
+        <field name="name">purchase.order.form.os.advance</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="os_advance_percent"/>
+                <field name="os_advance_amount" invisible="not os_advance_percent"/>
+                <field name="os_advance_state" invisible="os_advance_state == 'none'" widget="badge"
+                       decoration-warning="os_advance_state == 'due'" decoration-success="os_advance_state == 'paid'"/>
+            </xpath>
         </field>
     </record>
     <record id="payout_batch_action" model="ir.actions.act_window">

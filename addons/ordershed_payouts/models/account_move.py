@@ -27,6 +27,9 @@ class AccountMove(models.Model):
          ("hold_2b", "On hold: not in GSTR-2B"), ("paid", "Paid"), ("na", "-")],
         string="Payout", compute="_compute_os_checks",
     )
+    os_shop_total = fields.Monetary("Total on shop's invoice", copy=False,
+                                    help="What the shop typed when uploading its invoice on the portal.")
+    os_total_differs = fields.Boolean("Shop's total differs", compute="_compute_os_total_differs")
     # ---------- buyer side: reminders already sent ("-7,0,7")
     os_reminders_sent = fields.Char(copy=False)
 
@@ -42,6 +45,12 @@ class AccountMove(models.Model):
             if move.os_msme_type in MSE:
                 days = min(days, 45 if move.commercial_partner_id.os_written_terms else 15)
             move.os_pay_by = start + timedelta(days=days)
+
+    @api.depends("os_shop_total", "amount_total")
+    def _compute_os_total_differs(self):
+        for move in self:
+            move.os_total_differs = bool(move.os_shop_total) and \
+                move.currency_id.compare_amounts(move.os_shop_total, move.amount_total) != 0
 
     def _os_bill_matches(self):
         """Every billed purchase line is covered by what we received (and accepted)."""
@@ -86,7 +95,19 @@ class AccountMove(models.Model):
                 lambda p: p.state == "done" and p.picking_type_code == "incoming")
             move.os_accepted_date = (max(pickings.mapped("date_done")).date() if pickings
                                      else move.invoice_date)
+        for move in posted.filtered(lambda m: m.move_type == "in_invoice"):
+            move._os_use_advances()
         return posted
+
+    def _os_use_advances(self):
+        """Take the shop's PO advance off this bill, so payouts only send the balance."""
+        self.ensure_one()
+        payable = self.line_ids.filtered(lambda l: l.account_id.account_type == "liability_payable" and not l.reconciled)
+        for payment in self.invoice_line_ids.purchase_line_id.order_id.os_advance_payment_id:
+            lines = payment.move_id.line_ids.filtered(
+                lambda l: l.account_id == payable.account_id and not l.reconciled)
+            if lines and payable:
+                (payable | lines).reconcile()
 
     # ---------- buyer reminders: 7 days before, on, and 7 days after the due date
     @api.model

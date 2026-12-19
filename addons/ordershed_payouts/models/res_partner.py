@@ -19,3 +19,8 @@ class ResCompany(models.Model):
         help="Our promise to shops: days after their goods pass inspection. For micro and small "
              "enterprises the legal limit (45 with signed terms, 15 without) applies if it is sooner.",
     )
+
+    os_advance_percent = fields.Float(
+        "Advance to shops (%)", default=30.0,
+        help="Default share of a purchase order paid to the shop up front, so it can buy material.",
+    )

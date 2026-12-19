@@ -33,7 +33,7 @@ Tick an item only when it is built **and** tested on a real or sample database.
 - [ ] Incoming inspection at OrderShed, final QC, NCR to shop — OCA `manufacture/quality_control_oca`, `quality_control_stock_oca` + Build
 - [ ] Logistics: DHL / Shiprocket quotes and tracking — Build
 - [ ] Export documents, editable Incoterms, CBAM per order — Build `floor_export_docs`, `floor_cbam`
-- [ ] Buyer payments (Skydo / wire), shop payouts within 30 days of inspection — CE + Build
+- [ ] Buyer payments (Skydo / wire), shop payouts within 30 days of inspection (built: 30% PO advance, invoice upload on the supplier portal) — CE + Build
 - [x] Shop payouts: MSME pay-by dates (45 days with signed terms, 15 without), three-way match and GSTR-2B holds, weekly batch with approval, bank upload file and payment advice; buyer payment reminders — Build `ordershed_payouts` (tested on a sample database, 5 automated cases)
 - [ ] Approvals: every shop PO needs founder approval for now — CE purchase approval (amount threshold) + OCA `purchase-workflow/purchase_order_approved`
 - [ ] KPI dashboards, cash-flow view — OCA `mis_builder`, `mis_builder_cash_flow` (ported to 20)

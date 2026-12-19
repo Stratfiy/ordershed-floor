@@ -38,4 +38,23 @@
             </div>
         </xpath>
     </template>
+
+    <!-- Cart: send to a manager for approval before ordering -->
+    <template id="cart_send_for_approval" inherit_id="website_sale.cart" name="OrderShed: send to my manager">
+        <xpath expr="//t[@t-call='website_sale.cart_lines']" position="after">
+            <div t-if="website_sale_order and website_sale_order.order_line" id="os_cart_approval" class="mt-3 border rounded p-3">
+                <div t-if="request.params.get('approval') == 'sent'" class="alert alert-success py-2">Sent. They can open the order without logging in and reply to you.</div>
+                <div t-if="request.params.get('approval') == 'error'" class="alert alert-warning py-2">That didn't go. Check the email address and try again.</div>
+                <details>
+                    <summary class="fw-semibold">Need approval? Send this cart to your manager</summary>
+                    <form action="/shop/cart/approval" method="post" class="row g-2 mt-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="col-sm-5"><input name="manager_email" type="email" required="1" class="form-control" placeholder="manager@company.com"/></div>
+                        <div class="col-sm-5"><input name="note" maxlength="500" class="form-control" placeholder="Note (optional)"/></div>
+                        <div class="col-sm-2"><button type="submit" class="btn btn-outline-primary w-100">Send</button></div>
+                    </form>
+                </details>
+            </div>
+        </xpath>
+    </template>
 </odoo>

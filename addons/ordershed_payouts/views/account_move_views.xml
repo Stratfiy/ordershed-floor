@@ -9,6 +9,9 @@
                 <field name="os_accepted_date" invisible="move_type != 'in_invoice'"/>
                 <field name="os_pay_by" invisible="move_type != 'in_invoice' or not os_pay_by" decoration-danger="1"/>
                 <field name="os_payout_state" invisible="move_type != 'in_invoice' or state != 'posted'" widget="badge"/>
+                <field name="os_shop_total" invisible="move_type != 'in_invoice' or not os_shop_total"
+                       decoration-danger="os_total_differs"/>
+                <field name="os_total_differs" invisible="1"/>
             </xpath>
         </field>
     </record>
@@ -31,6 +34,7 @@
             <xpath expr="//sheet" position="inside">
                 <group string="Paying shops" name="os_payout">
                     <field name="os_payout_days"/>
+                    <field name="os_advance_percent"/>
                 </group>
             </xpath>
         </field>
