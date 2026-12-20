@@ -32,6 +32,7 @@
         "views/account_move_views.xml",
         "views/res_company_views.xml",
         "views/product_views.xml",
+        "views/portal_templates.xml",
         "wizard/ai_requirement_views.xml",
         "wizard/hs_code_views.xml",
     ],

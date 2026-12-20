@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from odoo import Command
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import HttpCase, TransactionCase, tagged
 
 REPORTS = {
     "sale.order": ["ordershed_docs.report_requirement", "ordershed_docs.report_acknowledgement"],
@@ -134,3 +134,34 @@ class TestDocs(TransactionCase):
         self.assertIn(b"None yet", Report._render_qweb_html("ordershed_docs.report_payout_advices", batch.ids)[0])
         self.assertIn(b"Stuttgart", Report._render_qweb_html("ordershed_docs.report_requirement", so.ids)[0])
         self.assertIn(b"data:image/png", Report._render_qweb_html("ordershed_docs.report_labels", pick.ids)[0])
+
+
+@tagged("post_install", "-at_install")
+class TestPortalDocuments(HttpCase):
+
+    def test_buyer_downloads_order_documents(self):
+        buyer = self.env["res.partner"].create({"name": "Portal Buyer", "email": "pb@example.com"})
+        p = self.env["product.product"].create({"name": "Part", "is_storable": True, "list_price": 10})
+        so = self.env["sale.order"].create({"partner_id": buyer.id, "order_line": [Command.create({"product_id": p.id, "product_uom_qty": 2})]})
+        so.action_confirm()
+        out = so.picking_ids[:1]
+        ins = self.env["os.inspection"].create({"picking_id": out.id, "sale_id": so.id,
+                                                "line_ids": [Command.create({"characteristic": "Bore", "result": "pass"})]})
+        failed = self.env["os.inspection"].create({"sale_id": so.id, "line_ids": [Command.create({"characteristic": "Bore", "result": "fail"})]})
+        out.move_ids.quantity = 2
+        out.button_validate()
+        docs = so.os_portal_documents()
+        kinds = {d["kind"] for d in docs}
+        self.assertEqual(kinds, {"ack", "inspection", "coc", "asn", "packing"})
+        self.assertNotIn(failed.id, [d["res_id"] for d in docs if d["kind"] == "inspection"])
+        insp = next(d for d in docs if d["kind"] == "inspection")
+        self.assertEqual(insp["res_id"], ins.id)
+        resp = self.url_open(insp["url"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.headers["Content-Type"], "application/pdf")
+        # Wrong token: no document
+        bad = self.url_open(insp["url"].split("access_token=")[0] + "access_token=wrong", allow_redirects=False)
+        self.assertNotEqual(bad.headers.get("Content-Type"), "application/pdf")
+        # A document that is not this order's is refused
+        other = self.url_open("/my/orders/%s/documents/inspection/%s?access_token=%s" % (so.id, failed.id, so.access_token))
+        self.assertEqual(other.status_code, 404)

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sale_order_portal_documents" inherit_id="sale.sale_order_portal_template" name="OrderShed: order documents">
+        <xpath expr="//div[@id='sidebar_invoices']" position="after">
+            <t t-set="os_docs" t-value="sale_order.sudo().os_portal_documents()"/>
+            <div t-if="os_docs" id="sidebar_os_documents" class="d-flex flex-column gap-1 overflow-hidden">
+                <hr/>
+                <strong class="smaller text-uppercase text-muted">Documents</strong>
+                <div class="d-flex flex-column gap-1">
+                    <a t-foreach="os_docs" t-as="d" t-att-href="d['url']" target="_blank" class="text-wrap">
+                        <i class="fa fa-file-pdf-o me-1"/><t t-out="d['label']"/>
+                        <small t-if="d['kind'] in ('inspection', 'coc', 'asn', 'packing')" class="text-muted"> · <t t-out="d['ref']"/></small>
+                    </a>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//h4[text()='Invoices']/.." position="after">
+            <t t-set="os_docs_m" t-value="sale_order.sudo().os_portal_documents()"/>
+            <div t-if="os_docs_m" class="d-lg-none mt-4 p-3 rounded-3 border d-print-none">
+                <h4>Documents</h4>
+                <div class="d-flex flex-column gap-2 mt-2">
+                    <a t-foreach="os_docs_m" t-as="d" t-att-href="d['url']" target="_blank" class="text-decoration-none">
+                        <i class="fa fa-file-pdf-o me-1"/><t t-out="d['label']"/>
+                    </a>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- No "Powered by Odoo" on buyer and supplier pages -->
+    <template id="hide_brand_promotion" inherit_id="web.brand_promotion" name="OrderShed: no Odoo brand line">
+        <xpath expr="//div[hasclass('o_brand_promotion')]" position="attributes">
+            <attribute name="class">o_brand_promotion d-none</attribute>
+        </xpath>
+    </template>
+    <template id="hide_portal_powered_by" inherit_id="portal.portal_record_sidebar" name="OrderShed: no Odoo line on order pages">
+        <xpath expr="//div[hasclass('d-none')][hasclass('d-lg-block')][hasclass('mt-4')]" position="replace"/>
+    </template>
+</odoo>
