@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- The app's main address opens the shop, not Odoo's sample home page -->
-    <record id="website.default_website" model="website">
+    <record id="base.default_website" model="website">
         <field name="homepage_url">/shop</field>
     </record>
     <!-- Turn on the "Extra info" checkout step: buyers give their PO number and can attach the PO -->
