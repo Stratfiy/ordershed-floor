@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_os_hs_code_form" model="ir.ui.view">
+        <field name="name">os.hs.code.form</field>
+        <field name="model">os.hs.code</field>
+        <field name="arch" type="xml">
+            <form string="Suggest HS code">
+                <field name="state" invisible="1"/>
+                <group>
+                    <field name="product_tmpl_id" readonly="1"/>
+                    <field name="code" invisible="state != 'review'"/>
+                    <field name="reason" invisible="state != 'review'"/>
+                    <field name="alternatives" invisible="state != 'review' or not alternatives"/>
+                </group>
+                <p invisible="state != 'review'">Check the code on the customs tariff before applying. Customs decides the final classification.</p>
+                <footer>
+                    <button name="action_suggest" type="object" string="Suggest" class="btn-primary" invisible="state != 'ask'"/>
+                    <button name="action_apply" type="object" string="Apply to product" class="btn-primary" invisible="state != 'review'"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_os_inspection_user,Inspections: stock user,os.inspection,stock.group_stock_user,cru,
+access_os_inspection_manager,Inspections: stock manager,os.inspection,stock.group_stock_manager,crud,
+access_os_inspection_line_user,Inspection checks: stock user,os.inspection.line,stock.group_stock_user,crud,
+access_os_carton_user,Cartons: stock user,os.carton,stock.group_stock_user,crud,
+access_os_ai_requirement,AI requirement: sales,os.ai.requirement,sales_team.group_sale_salesman,crud,
+access_os_ai_requirement_line,AI requirement lines: sales,os.ai.requirement.line,sales_team.group_sale_salesman,crud,
+access_os_hs_code,HS code suggestion: users,os.hs.code,base.group_user,crud,

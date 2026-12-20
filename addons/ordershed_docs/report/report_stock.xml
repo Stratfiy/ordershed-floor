@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_grn" model="ir.actions.report">
+        <field name="name">Goods received note (GRN)</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_grn</field>
+        <field name="print_report_name">'GRN %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_asn" model="ir.actions.report">
+        <field name="name">Advance shipping notice (ASN)</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_asn</field>
+        <field name="print_report_name">'ASN %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_packing" model="ir.actions.report">
+        <field name="name">Packing list</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_packing</field>
+        <field name="print_report_name">'Packing list %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="paper_label" model="report.paperformat">
+        <field name="name">Carton label 100 x 150 mm</field>
+        <field name="format">custom</field>
+        <field name="page_width">100</field>
+        <field name="page_height">150</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field><field name="margin_bottom">4</field>
+        <field name="margin_left">4</field><field name="margin_right">4</field>
+        <field name="header_line" eval="False"/><field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="action_report_labels" model="ir.actions.report">
+        <field name="name">Carton labels</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_labels</field>
+        <field name="print_report_name">'Labels %s' % object.name.replace('/', '-')</field>
+        <field name="paperformat_id" ref="paper_label"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_challan" model="ir.actions.report">
+        <field name="name">Delivery challan</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_challan</field>
+        <field name="print_report_name">'Delivery challan %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_grn">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Goods received note</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date_done or o.scheduled_date"> · <span t-out="o.date_done or o.scheduled_date" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Supplier</span><span t-out="o.partner_id.commercial_partner_id.name"/></td>
+                    <td><span class="k">Our PO</span><span t-out="o.purchase_id.name or o.origin or '-'"/></td>
+                    <td><span class="k">Supplier challan / invoice</span><span t-out="o.os_tracking_ref or '-'"/></td>
+                    <td><span class="k">Vehicle</span><span t-out="o.os_vehicle_no or '-'"/></td>
+                </tr></table>
+                <table class="osd-t">
+                    <thead><tr><th>Item</th><th class="r">Ordered</th><th class="r">Received</th><th>Unit</th></tr></thead>
+                    <tbody><tr t-foreach="o.move_ids" t-as="m">
+                        <td t-out="m.description_picking or m.product_id.display_name"/>
+                        <td class="r" t-out="m.product_uom_qty"/><td class="r" t-out="m.quantity"/><td t-out="m.uom_id.name"/>
+                    </tr></tbody>
+                </table>
+                <div class="osd-box">
+                    <t t-if="o.os_inspection_ids">Inspection:
+                        <t t-foreach="o.os_inspection_ids" t-as="ins"><b t-out="ins.name"/> <span t-att-class="'osd-fail' if ins.result == 'fail' else 'osd-pass'" t-field="ins.result"/><t t-if="not ins_last">, </t></t>
+                    </t>
+                    <t t-else="">Inspection pending. Goods stay on hold until inspected.</t>
+                </div>
+                <table class="osd-sign"><tr><td>Received by</td><td>Checked by</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_asn">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Advance shipping notice</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date_done or o.scheduled_date"> · <span t-out="o.date_done or o.scheduled_date" t-options="{'widget': 'date'}"/></t></div>
+                <p>Your parts are on the way. Details below so your stores team can plan receipt.</p>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Buyer</span><span t-out="o.partner_id.commercial_partner_id.name"/></td>
+                    <td><span class="k">Your PO</span><span t-out="o.sale_id.client_order_ref or '-'"/></td>
+                    <td><span class="k">Our order</span><span t-out="o.sale_id.name or o.origin or '-'"/></td>
+                    <td><span class="k">Ship date</span><span t-out="o.date_done or o.scheduled_date" t-options="{'widget': 'date'}"/></td>
+                </tr><tr>
+                    <td><span class="k">Transporter</span><span t-out="o.os_carrier or '-'"/></td>
+                    <td><span class="k">Tracking / LR</span><span t-out="o.os_tracking_ref or '-'"/></td>
+                    <td><span class="k">Cartons</span><span t-out="o.os_carton_count"/></td>
+                    <td><span class="k">Gross weight</span><span t-out="o.os_gross_kg"/> kg</td>
+                </tr><tr>
+                    <td colspan="4"><span class="k">Ship to</span><span t-out="o.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/></td>
+                </tr></table>
+                <table class="osd-t">
+                    <thead><tr><th>Item</th><th class="r">Qty shipped</th><th>Unit</th></tr></thead>
+                    <tbody><tr t-foreach="o.move_ids" t-as="m">
+                        <td t-out="m.description_picking or m.product_id.display_name"/><td class="r" t-out="m.quantity or m.product_uom_qty"/><td t-out="m.uom_id.name"/>
+                    </tr></tbody>
+                </table>
+                <div class="osd-box" t-if="o.os_inspection_ids or o.sale_id.os_inspection_ids">Inspection report
+                    <t t-foreach="o.os_inspection_ids or o.sale_id.os_inspection_ids" t-as="ins"><b t-out="ins.name"/><t t-if="not ins_last">, </t></t>
+                    is in carton 1 and attached to this notice.</div>
+                <t t-call="ordershed_docs.doc_footer_note"/>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_packing">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Packing list</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date_done or o.scheduled_date"> · <span t-out="o.date_done or o.scheduled_date" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Exporter / shipper</span><span t-out="company.name"/><br/><span t-if="company.vat">GSTIN <t t-out="company.vat"/></span><span t-if="company.os_iec"><br/>IEC <t t-out="company.os_iec"/></span></td>
+                    <td><span class="k">Consignee</span><span t-out="o.partner_id" t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/></td>
+                    <td><span class="k">Buyer PO</span><span t-out="o.sale_id.client_order_ref or '-'"/><br/><span class="k">Our order</span><span t-out="o.sale_id.name or o.origin or '-'"/></td>
+                </tr><tr t-if="o.sale_id.os_is_export">
+                    <td><span class="k">Port of loading</span><span t-out="o.sale_id.os_port_loading or '-'"/></td>
+                    <td><span class="k">Port of discharge</span><span t-out="o.sale_id.os_port_discharge or '-'"/></td>
+                    <td><span class="k">Final destination</span><span t-out="o.sale_id.os_final_destination or '-'"/> · Origin India</td>
+                </tr></table>
+                <table class="osd-t" t-if="o.os_carton_ids">
+                    <thead><tr><th>Carton</th><th>Marks</th><th>Contents</th><th class="r">Qty</th><th class="r">Net kg</th><th class="r">Gross kg</th><th class="r">L x W x H cm</th></tr></thead>
+                    <tbody><tr t-foreach="o.os_carton_ids" t-as="c">
+                        <td><t t-out="c.number"/> of <t t-out="o.os_carton_count"/></td><td t-out="o.os_carton_code(c)"/>
+                        <td t-out="c.contents"/><td class="r" t-out="c.qty"/><td class="r" t-out="c.net_kg"/><td class="r" t-out="c.gross_kg"/>
+                        <td class="r"><t t-out="int(c.length_cm)"/> x <t t-out="int(c.width_cm)"/> x <t t-out="int(c.height_cm)"/></td>
+                    </tr>
+                    <tr><td colspan="4"><b>Total <t t-out="o.os_carton_count"/> cartons</b></td><td class="r"><b t-out="o.os_net_kg"/></td><td class="r"><b t-out="o.os_gross_kg"/></td><td/></tr></tbody>
+                </table>
+                <table class="osd-t" t-else="">
+                    <thead><tr><th>Item</th><th class="r">Qty</th><th>Unit</th></tr></thead>
+                    <tbody><tr t-foreach="o.move_ids" t-as="m"><td t-out="m.description_picking or m.product_id.display_name"/><td class="r" t-out="m.quantity or m.product_uom_qty"/><td t-out="m.uom_id.name"/></tr></tbody>
+                </table>
+                <table class="osd-sign"><tr><td>Packed by</td><td>Checked by</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_labels">
+        <t t-call="web.html_container">
+            <div class="article osd" style="font-family: Figtree, Arial, sans-serif; color:#0b2a5b">
+                <t t-call="ordershed_docs.doc_style"/>
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="cartons" t-value="o.os_carton_ids or [False]"/>
+                    <t t-foreach="cartons" t-as="c">
+                        <t t-set="code" t-value="o.os_carton_code(c) if c else (o.sale_id.name or o.name).replace('/', '-')"/>
+                        <div style="page-break-after: always; page-break-inside: avoid;">
+                            <div style="font-weight:800; font-size:14pt" t-out="o.company_id.name"/>
+                            <div style="font-size:8pt; color:#4a5a70; margin:6px 0 2px">Ship to</div>
+                            <div style="font-size:11pt; font-weight:700" t-out="o.partner_id.commercial_partner_id.name"/>
+                            <div style="font-size:9pt" t-out="o.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                            <table class="osd-facts" style="margin-top:8px"><tr>
+                                <td><span class="k">Your PO</span><b t-out="o.sale_id.client_order_ref or '-'"/></td>
+                                <td><span class="k">Order</span><b t-out="o.sale_id.name or o.origin or o.name"/></td>
+                            </tr><tr>
+                                <td><span class="k">Carton</span><b><t t-out="c.number if c else 1"/> of <t t-out="o.os_carton_count or 1"/></b></td>
+                                <td><span class="k">Gross kg</span><b t-out="c.gross_kg if c else '-'"/></td>
+                            </tr><tr><td colspan="2"><span class="k">Contents</span><span t-out="c.contents if c else ', '.join(o.move_ids.mapped('product_id.display_name'))"/></td></tr></table>
+                            <div style="text-align:center; margin-top:8px"><img t-att-src="o.os_barcode_src(code)" style="width:100%; height:auto"/></div>
+                            <div style="font-size:7.5pt; color:#4a5a70; margin-top:6px">Scan to see the order, its inspection report and certificates.</div>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_challan">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Delivery challan</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date_done or o.scheduled_date"> · <span t-out="o.date_done or o.scheduled_date" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">From</span><span t-out="company.name"/><br/>GSTIN <span t-out="company.vat or '-'"/></td>
+                    <td><span class="k">To</span><span t-out="o.partner_id" t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>GSTIN <span t-out="o.partner_id.commercial_partner_id.vat or 'Unregistered'"/></td>
+                    <td><span class="k">Order</span><span t-out="o.sale_id.name or o.origin or '-'"/><br/><span class="k">Vehicle</span><span t-out="o.os_vehicle_no or '-'"/></td>
+                </tr></table>
+                <table class="osd-t">
+                    <thead><tr><th>Item</th><th>HSN</th><th class="r">Qty</th><th>Unit</th><th class="r">Value</th></tr></thead>
+                    <tbody><tr t-foreach="o.move_ids" t-as="m">
+                        <td t-out="m.description_picking or m.product_id.display_name"/><td t-out="m.product_id.l10n_in_hsn_code or '-'"/>
+                        <td class="r" t-out="m.quantity or m.product_uom_qty"/><td t-out="m.uom_id.name"/>
+                        <td class="r"><span t-out="(m.sale_line_id.price_unit or m.product_id.list_price) * (m.quantity or m.product_uom_qty)" t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/></td>
+                    </tr></tbody>
+                </table>
+                <p class="osd-note">Goods sent for supply against the order above. Tax invoice follows. Value shown is before tax.</p>
+                <table class="osd-sign"><tr><td>For <t t-out="company.name"/></td><td>Received in good condition</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shared parts for every OrderShed document: a title block and a facts grid. -->
+    <template id="doc_style">
+        <style>
+            .osd h1 { font-size: 22pt; font-weight: 800; margin: 0 0 2px; }
+            .osd .osd-no { color: #4a5a70; font-size: 10pt; margin-bottom: 14px; }
+            .osd .osd-facts { width: 100%; margin: 6px 0 14px; border-collapse: separate; border-spacing: 0 4px; }
+            .osd .osd-facts td { vertical-align: top; padding: 4px 10px 4px 0; font-size: 9.5pt; }
+            .osd .osd-facts .k { color: #4a5a70; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; display: block; }
+            .osd table.osd-t { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 6px; }
+            .osd table.osd-t th { background: #eef3fa; text-align: left; padding: 6px 8px; font-size: 8.5pt; }
+            .osd table.osd-t td { border-bottom: 1px solid #dce6f5; padding: 6px 8px; vertical-align: top; }
+            .osd .r { text-align: right; }
+            .osd .osd-box { background: #eef3fa; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 9.5pt; }
+            .osd .osd-pass { color: #0b2a5b; font-weight: 800; }
+            .osd .osd-fail { color: #a32020; font-weight: 800; }
+            .osd .osd-sign { margin-top: 36px; width: 100%; font-size: 9pt; color: #4a5a70; }
+            .osd .osd-sign td { width: 50%; padding-top: 28px; border-top: 1px solid #b8c6dc; }
+            .osd .osd-pre { white-space: pre-line; }
+            .osd .osd-note { font-size: 8.5pt; color: #4a5a70; margin-top: 12px; }
+        </style>
+    </template>
+
+    <template id="doc_title">
+        <h1 t-out="title"/>
+        <div class="osd-no"><t t-out="number"/><t t-if="date"> · <span t-out="date" t-options="{'widget': 'date'}"/></t></div>
+    </template>
+
+    <template id="doc_footer_note">
+        <div class="osd-note" t-if="company.os_doc_footer" t-out="company.os_doc_footer"/>
+    </template>
+</odoo>

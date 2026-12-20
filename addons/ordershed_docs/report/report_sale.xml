@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_requirement" model="ir.actions.report">
+        <field name="name">Requirement summary</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_requirement</field>
+        <field name="print_report_name">'Requirement %s' % object.name</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_acknowledgement" model="ir.actions.report">
+        <field name="name">Order acknowledgement</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_acknowledgement</field>
+        <field name="print_report_name">'Order acknowledgement %s' % object.name</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_requirement">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Requirement summary</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date_order"> · <span t-out="o.date_order" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Buyer</span><span t-out="o.partner_id.commercial_partner_id.name"/></td>
+                    <td><span class="k">Contact</span><span t-out="o.partner_id.name"/></td>
+                    <td><span class="k">Buyer reference</span><span t-out="o.client_order_ref or '-'"/></td>
+                    <td><span class="k">Deliver to</span><span t-out="o.partner_shipping_id.city or '-'"/>, <span t-out="o.partner_shipping_id.country_id.name or ''"/></td>
+                </tr></table>
+                <div class="osd-box osd-pre" t-if="o.os_ai_summary" t-out="o.os_ai_summary"/>
+                <table class="osd-t" t-if="o.order_line">
+                    <thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th>Unit</th></tr></thead>
+                    <tbody><t t-set="i" t-value="0"/>
+                        <tr t-foreach="o.order_line.filtered(lambda l: not l.display_type)" t-as="l"><t t-set="i" t-value="i + 1"/>
+                            <td t-out="i"/><td t-out="l.label" class="osd-pre"/><td class="r" t-out="l.product_uom_qty"/><td t-out="l.product_uom_id.name"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <t t-if="o.os_requirement"><h4 style="margin-top:16px">As received</h4><div class="osd-pre" style="font-size:9pt" t-out="o.os_requirement"/></t>
+                <t t-call="ordershed_docs.doc_footer_note"/>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_acknowledgement">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Order acknowledgement</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date_order"> · <span t-out="o.date_order" t-options="{'widget': 'date'}"/></t></div>
+                <p>We have received your order and confirm the items, prices and dates below.</p>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Buyer</span><span t-out="o.partner_id.commercial_partner_id.name"/></td>
+                    <td><span class="k">Your PO</span><span t-out="o.client_order_ref or '-'"/></td>
+                    <td><span class="k">Expected delivery</span><span t-out="o.commitment_date or o.expected_date" t-options="{'widget': 'date'}"/></td>
+                    <td><span class="k">Payment terms</span><span t-out="o.payment_term_id.name or '-'"/></td>
+                </tr><tr>
+                    <td><span class="k">Delivery terms</span><span t-out="o.incoterm.code or '-'"/></td>
+                    <td colspan="3"><span class="k">Deliver to</span><span t-out="o.partner_shipping_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/></td>
+                </tr></table>
+                <table class="osd-t">
+                    <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead>
+                    <tbody><tr t-foreach="o.order_line.filtered(lambda l: not l.display_type)" t-as="l">
+                        <td t-out="l.label" class="osd-pre"/><td class="r"><span t-out="l.product_uom_qty"/> <span t-out="l.product_uom_id.name"/></td>
+                        <td class="r"><span t-out="l.price_unit" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                        <td class="r"><span t-out="l.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                    </tr></tbody>
+                </table>
+                <table class="osd-t" style="width:45%; margin-left:55%"><tr><td>Before tax</td><td class="r"><span t-out="o.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr>
+                    <tr><td>Tax</td><td class="r"><span t-out="o.amount_tax" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr>
+                    <tr><td><b>Total</b></td><td class="r"><b t-out="o.amount_total" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr></table>
+                <div class="osd-box">Every custom order is inspected before it ships, and the inspection report comes with the parts.</div>
+                <t t-call="ordershed_docs.doc_footer_note"/>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

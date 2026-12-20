@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_job_rfq" model="ir.actions.report">
+        <field name="name">Supplier RFQ</field>
+        <field name="model">os.supplier.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_job_rfq</field>
+        <field name="print_report_name">'RFQ %s' % object.name</field>
+        <field name="binding_model_id" ref="ordershed_supplier.model_os_supplier_job"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_job_compare" model="ir.actions.report">
+        <field name="name">Quote comparison (internal)</field>
+        <field name="model">os.supplier.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_job_compare</field>
+        <field name="print_report_name">'Quote comparison %s' % object.name</field>
+        <field name="binding_model_id" ref="ordershed_supplier.model_os_supplier_job"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_job_rfq">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Request for quotation</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.create_date"> · <span t-out="o.create_date" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Part</span><span t-out="o.title"/></td>
+                    <td><span class="k">Part no.</span><span t-out="o.part_number or '-'"/></td>
+                    <td><span class="k">Quantity</span><span t-out="o.quantity"/> <span t-out="o.uom"/></td>
+                    <td><span class="k">Quotes close</span><span t-out="o.quote_by or '-'"/></td>
+                </tr><tr>
+                    <td><span class="k">Process</span><span t-out="o.process or '-'"/></td>
+                    <td><span class="k">Material</span><span t-out="o.material or '-'"/></td>
+                    <td><span class="k">Tolerance</span><span t-out="o.tolerance or '-'"/></td>
+                    <td><span class="k">Finish</span><span t-out="o.finish or '-'"/></td>
+                </tr><tr>
+                    <td><span class="k">Needed by</span><span t-out="o.needed_by or '-'"/></td>
+                    <td colspan="3"><span class="k">Drawing</span><span t-out="o.drawing_name or 'Shown on the portal to suppliers allowed to quote'"/></td>
+                </tr></table>
+                <div class="osd-box osd-pre" t-if="o.description" t-out="o.description"/>
+                <h4>Please quote</h4>
+                <table class="osd-t"><thead><tr><th>Price per unit (₹, before GST)</th><th>Lead time (days)</th><th>Notes</th></tr></thead>
+                    <tbody><tr><td style="height:40px"/><td/><td/></tr></tbody></table>
+                <p class="osd-note">Send your quote on the OrderShed supplier portal. Every part is inspected against the drawing before it is accepted. Payment within 30 days of passing inspection.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_job_compare">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Quote comparison</h1><div class="osd-no"><span t-out="'%s · internal, do not send' % o.name"/></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Part</span><span t-out="o.title"/></td>
+                    <td><span class="k">Quantity</span><span t-out="o.quantity"/> <span t-out="o.uom"/></td>
+                    <td><span class="k">Our markup</span><span t-out="o.markup_percent"/>%</td>
+                    <td><span class="k">Status</span><span t-field="o.state"/></td>
+                </tr></table>
+                <table class="osd-t">
+                    <thead><tr><th>Supplier</th><th>Trust</th><th class="r">Price / unit</th><th class="r">Lead days</th><th class="r">Supplier total</th><th class="r">Buyer total</th><th>Status</th></tr></thead>
+                    <tbody><tr t-foreach="o.quote_ids.sorted('unit_price')" t-as="q">
+                        <td t-out="q.supplier_id.name"/><td><span t-field="q.trust"/></td>
+                        <td class="r"><span t-out="q.unit_price" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                        <td class="r" t-out="q.lead_days"/>
+                        <td class="r"><span t-out="q.total" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                        <td class="r"><span t-out="q.buyer_total" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                        <td><span t-field="q.state"/></td>
+                    </tr>
+                    <tr t-if="not o.quote_ids"><td colspan="7">No quotes yet.</td></tr></tbody>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

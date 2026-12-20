@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_os_inspection_form" model="ir.ui.view">
+        <field name="name">os.inspection.form</field>
+        <field name="model">os.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Inspection report">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="picking_id"/>
+                            <field name="sale_id"/>
+                            <field name="purchase_id"/>
+                            <field name="supplier_id"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="part_description"/>
+                            <field name="drawing_ref"/>
+                            <field name="lot_qty"/>
+                            <field name="sample_qty"/>
+                            <field name="inspector_id"/>
+                            <field name="date"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checks" name="checks">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="characteristic"/>
+                                    <field name="nominal"/>
+                                    <field name="tolerance"/>
+                                    <field name="measured"/>
+                                    <field name="instrument"/>
+                                    <field name="result"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Photos and certificates" name="photos">
+                            <field name="photo_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_os_inspection_list" model="ir.ui.view">
+        <field name="name">os.inspection.list</field>
+        <field name="model">os.inspection</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/><field name="date"/><field name="part_description"/>
+                <field name="sale_id"/><field name="picking_id"/><field name="result"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_os_inspection" model="ir.actions.act_window">
+        <field name="name">Inspection reports</field>
+        <field name="res_model">os.inspection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_os_inspection" name="Inspection reports" parent="stock.menu_stock_warehouse_mgmt"
+              action="action_os_inspection" sequence="90"/>
+</odoo>

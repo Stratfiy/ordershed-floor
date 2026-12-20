@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_os_ai_requirement_form" model="ir.ui.view">
+        <field name="name">os.ai.requirement.form</field>
+        <field name="model">os.ai.requirement</field>
+        <field name="arch" type="xml">
+            <form string="Read requirement with AI">
+                <field name="state" invisible="1"/>
+                <field name="order_id" invisible="1"/>
+                <div invisible="state != 'ask'">
+                    <p>Paste what the buyer sent, or attach their Excel, CSV, PDF or a photo. AI lists the items; you check them before anything is added.</p>
+                    <group>
+                        <field name="text" placeholder="Paste the email or list"/>
+                        <field name="file" filename="file_name"/>
+                        <field name="file_name" invisible="1"/>
+                    </group>
+                </div>
+                <div invisible="state != 'review'">
+                    <p>Check each line. Untick anything wrong. Lines marked "Ask the buyer" need an answer before quoting.</p>
+                    <field name="line_ids">
+                        <list editable="bottom" create="0">
+                            <field name="use"/>
+                            <field name="description"/>
+                            <field name="part_number"/>
+                            <field name="quantity"/>
+                            <field name="unit"/>
+                            <field name="kind"/>
+                            <field name="material" optional="show"/>
+                            <field name="process" optional="show"/>
+                            <field name="needed_by" optional="hide"/>
+                            <field name="question"/>
+                            <field name="confidence" widget="percentage" optional="show"/>
+                            <field name="make_job" invisible="kind != 'custom'"/>
+                        </list>
+                    </field>
+                    <field name="buyer_notes" invisible="not buyer_notes"/>
+                </div>
+                <footer>
+                    <button name="action_read" type="object" string="Read" class="btn-primary" invisible="state != 'ask'"/>
+                    <button name="action_add" type="object" string="Add ticked lines to the quote" class="btn-primary" invisible="state != 'review'"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

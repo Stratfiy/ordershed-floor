@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_os" model="ir.ui.view">
+        <field name="name">stock.picking.form.ordershed.docs</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_os_new_inspection" type="object" string="Inspect"/>
+            </xpath>
+            <xpath expr="//page[@name='extra']" position="before">
+                <page string="Shipping and cartons" name="os_shipping">
+                    <group>
+                        <group>
+                            <field name="os_carrier"/>
+                            <field name="os_tracking_ref"/>
+                            <field name="os_vehicle_no"/>
+                        </group>
+                        <group>
+                            <field name="os_carton_count"/>
+                            <field name="os_net_kg"/>
+                            <field name="os_gross_kg"/>
+                        </group>
+                    </group>
+                    <field name="os_carton_ids">
+                        <list editable="bottom">
+                            <field name="number"/><field name="contents"/><field name="qty"/>
+                            <field name="net_kg"/><field name="gross_kg"/>
+                            <field name="length_cm"/><field name="width_cm"/><field name="height_cm"/>
+                        </list>
+                    </field>
+                    <field name="os_inspection_ids" readonly="1">
+                        <list><field name="name"/><field name="date"/><field name="part_description"/><field name="result"/></list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

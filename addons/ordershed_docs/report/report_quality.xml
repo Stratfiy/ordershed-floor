@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_inspection" model="ir.actions.report">
+        <field name="name">Inspection report</field>
+        <field name="model">os.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_inspection</field>
+        <field name="print_report_name">'Inspection %s' % object.name</field>
+        <field name="binding_model_id" ref="model_os_inspection"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_coc" model="ir.actions.report">
+        <field name="name">Certificate of conformance</field>
+        <field name="model">os.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_coc</field>
+        <field name="print_report_name">'CoC %s' % object.name</field>
+        <field name="binding_model_id" ref="model_os_inspection"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_inspection">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Inspection report</h1><div class="osd-no"><span t-out="o.name"/><t t-if="o.date"> · <span t-out="o.date" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Part</span><span t-out="o.part_description or o.product_id.display_name"/></td>
+                    <td><span class="k">Drawing / rev</span><span t-out="o.drawing_ref or '-'"/></td>
+                    <td><span class="k">Order</span><span t-out="o.sale_id.name or '-'"/></td>
+                    <td><span class="k">Buyer PO</span><span t-out="o.sale_id.client_order_ref or '-'"/></td>
+                </tr><tr>
+                    <td><span class="k">Lot qty</span><span t-out="o.lot_qty"/></td>
+                    <td><span class="k">Checked</span><span t-out="o.sample_qty"/></td>
+                    <td><span class="k">Inspector</span><span t-out="o.inspector_id.name"/></td>
+                    <td><span class="k">Result</span><span t-att-class="'osd-fail' if o.result == 'fail' else 'osd-pass'" t-field="o.result"/></td>
+                </tr></table>
+                <table class="osd-t">
+                    <thead><tr><th>#</th><th>What was checked</th><th>Spec</th><th>Tolerance</th><th>Measured</th><th>Instrument</th><th>Result</th></tr></thead>
+                    <tbody><tr t-foreach="o.line_ids" t-as="l">
+                        <td t-out="l_index + 1"/><td t-out="l.characteristic"/><td t-out="l.nominal"/><td t-out="l.tolerance"/>
+                        <td t-out="l.measured"/><td t-out="l.instrument"/><td t-att-class="'osd-fail' if l.result == 'fail' else ''"><span t-field="l.result"/></td>
+                    </tr></tbody>
+                </table>
+                <div class="osd-box osd-pre" t-if="o.note" t-out="o.note"/>
+                <p class="osd-note" t-if="o.photo_ids"><t t-out="len(o.photo_ids)"/> photos and certificates are kept with this report.</p>
+                <table class="osd-sign"><tr><td>Inspected by</td><td>Approved by</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_coc">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <t t-set="company" t-value="o.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/>
+                <h1>Certificate of conformance</h1><div class="osd-no"><span t-out="'CoC for %s' % o.name"/><t t-if="o.date"> · <span t-out="o.date" t-options="{'widget': 'date'}"/></t></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">Buyer</span><span t-out="o.sale_id.partner_id.commercial_partner_id.name or '-'"/></td>
+                    <td><span class="k">Buyer PO</span><span t-out="o.sale_id.client_order_ref or '-'"/></td>
+                    <td><span class="k">Our order</span><span t-out="o.sale_id.name or '-'"/></td>
+                </tr><tr>
+                    <td><span class="k">Part</span><span t-out="o.part_description or o.product_id.display_name"/></td>
+                    <td><span class="k">Drawing / rev</span><span t-out="o.drawing_ref or '-'"/></td>
+                    <td><span class="k">Quantity</span><span t-out="o.lot_qty"/></td>
+                </tr></table>
+                <t t-if="o.result == 'pass'">
+                    <p style="font-size:11pt; margin-top:12px">We certify that the parts listed above were made and inspected to the buyer's drawing and order, and conform to the requirements. Inspection record: <b t-out="o.name"/>.</p>
+                </t>
+                <t t-elif="o.result == 'conditional'">
+                    <p style="font-size:11pt; margin-top:12px">The parts listed above conform to the requirements except for the deviation below, which the buyer accepted.</p>
+                    <div class="osd-box osd-pre" t-out="o.note or 'Deviation not described.'"/>
+                </t>
+                <t t-else="">
+                    <div class="osd-box osd-fail">Not issued: these parts did not pass inspection.</div>
+                </t>
+                <table class="osd-sign"><tr><td>For <t t-out="company.name"/>, quality</td><td>Date</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

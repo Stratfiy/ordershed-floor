@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_os_docs" model="ir.ui.view">
+        <field name="name">sale.order.form.ordershed.docs</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_os_ai_read" type="object" string="Read requirement with AI" invisible="state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//page[@name='other_information']" position="before">
+                <page string="Requirement" name="os_requirement">
+                    <group>
+                        <field name="os_requirement" placeholder="Paste the buyer's email or list here."/>
+                    </group>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <strong>Summary</strong>
+                        <button name="action_os_ai_summary" type="object" string="Write summary with AI" class="btn-link"/>
+                    </div>
+                    <field name="os_ai_summary" placeholder="Short summary for the team and the buyer. Edit freely."/>
+                </page>
+                <page string="Export" name="os_export">
+                    <group>
+                        <group>
+                            <field name="os_is_export"/>
+                            <field name="os_port_loading" invisible="not os_is_export"/>
+                        </group>
+                        <group>
+                            <field name="os_port_discharge" invisible="not os_is_export"/>
+                            <field name="os_final_destination" invisible="not os_is_export"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
