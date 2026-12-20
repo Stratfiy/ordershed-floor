@@ -112,7 +112,7 @@ class SupplierPortal(http.Controller):
             what or "No description", gstin or "not given", phone)
         _lead("Supplier sign-up", company, contact, "Supplier sign-up", details + " Visit to verify, then set trust to Verified.")
         if company.os_wants_floor:
-            _lead("Floor setup", company, contact, "Floor setup", "Wants the full Floor to run their shop. " + details)
+            _lead("Floor interest", company, contact, "Floor interest", "Supplier asked about Floor (optional) for their own shop. " + details)
         request.env.cr.commit()
         authenticate(request.session, request.env, {"login": email, "password": password, "type": "password"})
         return request.redirect("/my/supplier?welcome=1")

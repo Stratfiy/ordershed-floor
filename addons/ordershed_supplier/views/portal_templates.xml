@@ -53,7 +53,7 @@
                         <div class="col-12">
                             <label class="form-check">
                                 <input type="checkbox" name="floor" value="1" class="form-check-input" t-att-checked="values.get('floor') or None"/>
-                                <span class="form-check-label">I make parts and also want <strong>Floor</strong>, free, to run my whole shop (jobs, machines, quality, GST)</span>
+                                <span class="form-check-label">Optional: tell me about <strong>Floor</strong>, OrderShed's factory OS for running my own shop (jobs, machines, quality, GST). Not needed to supply us.</span>
                             </label>
                         </div>
                     </div>
@@ -132,7 +132,7 @@
                     </div>
                 </div>
                 <div t-if="company.os_wants_floor" class="border rounded p-3 mt-3 small">
-                    <strong>Floor for your shop:</strong> we'll set it up with you and give you a separate login to run jobs, machines, quality and GST.
+                    <strong>Floor, optional:</strong> you asked about running your shop on Floor. We'll call you about it. Nothing changes here: jobs, quotes and payments stay in this portal.
                 </div>
                 <h5 t-if="quotes" class="mt-4">Your recent quotes</h5>
                 <table t-if="quotes" class="table table-sm">

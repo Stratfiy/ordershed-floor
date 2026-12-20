@@ -42,7 +42,7 @@ class TestSupplierOnboarding(HttpCase):
         self.assertEqual((company.name, company.os_supplier_type, company.os_trust, company.os_is_seller, company.os_wants_floor),
                          ("Sri Murugan Precision", "manufacturer", "new", True, True))
         leads = self.env["crm.lead"].search([("partner_id", "=", company.id)])
-        self.assertEqual(sorted(leads.tag_ids.mapped("name")), ["Floor setup", "Supplier sign-up"])
+        self.assertEqual(sorted(leads.tag_ids.mapped("name")), ["Floor interest", "Supplier sign-up"])
 
     def test_distributor_signup_no_floor_lead(self):
         self._join(type="distributor", company="Kovai Bearings", email="sales@kb-test.in", floor="1")
