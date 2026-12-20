@@ -86,6 +86,9 @@ class TestPayouts(TransactionCase):
         batch.with_user(self.checker).action_approve()
         rows = batch._bank_file_rows()
         self.assertEqual(rows[1][1:4], ["123456789012", "SBIN0001234", "19800.00"])
+        action = batch.action_download_file()
+        att = self.env["ir.attachment"].browse(int(action["url"].split("/")[3].split("?")[0]))
+        self.assertIn(b"SBIN0001234", att.raw.content)
         batch.line_ids.utr = "SBIN526012345678"
         batch.action_mark_paid()
         self.assertEqual(batch.state, "paid")

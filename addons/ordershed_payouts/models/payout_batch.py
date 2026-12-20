@@ -96,7 +96,7 @@ class OsPayoutBatch(models.Model):
         csv.writer(out).writerows(self._bank_file_rows())
         attachment = self.env["ir.attachment"].create({
             "name": "%s.csv" % self.name.replace(" ", "_"), "res_model": self._name, "res_id": self.id,
-            "datas": base64.b64encode(out.getvalue().encode()), "mimetype": "text/csv",
+            "raw": out.getvalue().encode(), "mimetype": "text/csv",
         })
         return {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
 
