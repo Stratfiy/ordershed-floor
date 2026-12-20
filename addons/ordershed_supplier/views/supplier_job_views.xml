@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="supplier_job_list" model="ir.ui.view">
+        <field name="name">os.supplier.job.list</field>
+        <field name="model">os.supplier.job</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="is_sample">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="process" optional="show"/>
+                <field name="material" optional="show"/>
+                <field name="quantity"/>
+                <field name="min_trust" optional="show"/>
+                <field name="quote_count" string="Quotes"/>
+                <field name="quote_by" optional="show"/>
+                <field name="is_sample" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'awarded'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="supplier_job_form" model="ir.ui.view">
+        <field name="name">os.supplier.job.form</field>
+        <field name="model">os.supplier.job</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open" type="object" string="Open for quotes" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state not in ('draft', 'open')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,awarded"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_purchase" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="not purchase_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Purchase order</span><field name="purchase_id" readonly="1" class="o_stat_value"/></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Sample" invisible="not is_sample"/>
+                    <div class="oe_title">
+                        <field name="name" readonly="1"/>
+                        <h1><field name="title" placeholder="e.g. Drive shaft, Ø25 × 180 mm"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="part_number"/>
+                            <field name="process"/>
+                            <field name="material"/>
+                            <field name="tolerance"/>
+                            <field name="finish"/>
+                        </group>
+                        <group>
+                            <label for="quantity"/>
+                            <div class="o_row"><field name="quantity"/><field name="uom"/></div>
+                            <field name="needed_by"/>
+                            <field name="quote_by"/>
+                            <field name="min_trust"/>
+                            <field name="markup_percent"/>
+                            <field name="is_sample"/>
+                            <field name="drawing" filename="drawing_name"/>
+                            <field name="drawing_name" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What suppliers need to know. Never name the buyer."/>
+                    <notebook>
+                        <page string="Quotes" name="quotes">
+                            <field name="quote_ids">
+                                <list create="0" decoration-success="state == 'awarded'" decoration-muted="state == 'lost'">
+                                    <field name="supplier_id"/>
+                                    <field name="trust" widget="badge"/>
+                                    <field name="unit_price"/>
+                                    <field name="lead_days"/>
+                                    <field name="total" optional="show"/>
+                                    <field name="buyer_unit_price"/>
+                                    <field name="buyer_total" optional="show"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="state"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_award" type="object" string="Award" class="btn-link"
+                                            invisible="state != 'sent' or parent.state != 'open' or parent.is_sample"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="supplier_job_search" model="ir.ui.view">
+        <field name="name">os.supplier.job.search</field>
+        <field name="model">os.supplier.job</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="part_number"/>
+                <filter name="open" string="Open for quotes" domain="[('state', '=', 'open')]"/>
+                <filter name="real" string="Real jobs" domain="[('is_sample', '=', False)]"/>
+                <filter name="samples" string="Samples" domain="[('is_sample', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="supplier_job_action" model="ir.actions.act_window">
+        <field name="name">Supplier jobs</field>
+        <field name="res_model">os.supplier.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{"search_default_real": 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Post a job for suppliers to quote</p>
+            <p>Suppliers see it on their portal, send their own price and lead time, and you award the best one.</p></field>
+    </record>
+
+    <record id="supplier_action" model="ir.actions.act_window">
+        <field name="name">Suppliers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("os_supplier_type", "!=", False)]</field>
+    </record>
+
+    <menuitem id="menu_suppliers_root" name="OrderShed suppliers" parent="purchase.menu_purchase_root" sequence="15"/>
+    <menuitem id="menu_supplier_jobs" name="Jobs to quote" parent="menu_suppliers_root" action="supplier_job_action" sequence="1"/>
+    <menuitem id="menu_suppliers" name="Suppliers" parent="menu_suppliers_root" action="supplier_action" sequence="2"/>
+</odoo>

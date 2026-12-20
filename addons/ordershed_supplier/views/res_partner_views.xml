@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="partner_form_supplier" model="ir.ui.view">
+        <field name="name">res.partner.form.os.supplier</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="OrderShed supplier" name="os_supplier" invisible="not os_supplier_type">
+                    <div class="mb-2">
+                        <button name="action_os_verify" type="object" string="Mark verified (visit done)" class="btn-primary"
+                                invisible="os_trust != 'new'"/>
+                        <button name="action_os_trust" type="object" string="Mark trusted" class="btn-secondary ms-2"
+                                invisible="os_trust != 'verified'"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="os_supplier_type"/>
+                            <field name="os_trust" widget="badge"/>
+                            <field name="os_processes"/>
+                            <field name="os_wants_floor"/>
+                        </group>
+                    </group>
+                    <field name="os_quote_ids" readonly="1">
+                        <list>
+                            <field name="job_id"/>
+                            <field name="unit_price"/>
+                            <field name="lead_days"/>
+                            <field name="state"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_supplier_job" model="ir.sequence">
+        <field name="name">Supplier job</field>
+        <field name="code">os.supplier.job</field>
+        <field name="prefix">JOB/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="product_made_to_drawing" model="product.product">
+        <field name="name">Part made to drawing</field>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="default_code">OS-MTD</field>
+    </record>
+
+    <!-- Practice jobs so a new supplier sees how quoting works before real jobs exist. Never awarded. -->
+    <data noupdate="1">
+        <record id="sample_job_shaft" model="os.supplier.job">
+            <field name="title">Drive shaft, Ø25 × 180 mm</field>
+            <field name="part_number">SAMPLE-SH-25</field>
+            <field name="process">CNC turning, keyway milling</field>
+            <field name="material">EN8</field>
+            <field name="tolerance">±0.02 mm on bearing seats</field>
+            <field name="finish">Black oxide</field>
+            <field name="quantity">200</field>
+            <field name="description">Sample job for practice. Quote as you would for a real order: price per piece including material, and days to dispatch.</field>
+            <field name="is_sample" eval="True"/>
+            <field name="state">open</field>
+        </record>
+        <record id="sample_job_bracket" model="os.supplier.job">
+            <field name="title">Mounting bracket, 3 mm sheet</field>
+            <field name="part_number">SAMPLE-BR-03</field>
+            <field name="process">Laser cutting, bending</field>
+            <field name="material">MS (IS 2062)</field>
+            <field name="tolerance">±0.2 mm</field>
+            <field name="finish">Powder coat, RAL 7035</field>
+            <field name="quantity">500</field>
+            <field name="description">Sample job for practice. Quote as you would for a real order.</field>
+            <field name="is_sample" eval="True"/>
+            <field name="state">open</field>
+        </record>
+        <record id="sample_job_housing" model="os.supplier.job">
+            <field name="title">Sensor housing</field>
+            <field name="part_number">SAMPLE-HS-60</field>
+            <field name="process">VMC milling, 3 setups</field>
+            <field name="material">Al 6061-T6</field>
+            <field name="tolerance">±0.05 mm, H7 bore</field>
+            <field name="finish">Clear anodise</field>
+            <field name="quantity">50</field>
+            <field name="description">Sample job for practice. Quote as you would for a real order.</field>
+            <field name="is_sample" eval="True"/>
+            <field name="state">open</field>
+        </record>
+    </data>
+</odoo>
