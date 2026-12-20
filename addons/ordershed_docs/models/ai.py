@@ -25,11 +25,11 @@ class OsAi(models.AbstractModel):
     @api.model
     def _settings(self):
         icp = self.env["ir.config_parameter"].sudo()
-        key = icp.get_str("ordershed.ai_api_key")
+        key = (icp.get_str("ordershed.ai_api_key") or "").strip()
         if not key:
             raise UserError("AI is not set up yet. Add the API key in Settings > Technical > System Parameters "
                             "as ordershed.ai_api_key.")
-        return key, icp.get_str("ordershed.ai_model") or DEFAULT_MODEL
+        return key, (icp.get_str("ordershed.ai_model") or "").strip() or DEFAULT_MODEL
 
     @api.model
     def _post(self, payload, key):
