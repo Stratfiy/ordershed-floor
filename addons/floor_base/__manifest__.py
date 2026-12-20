@@ -19,6 +19,10 @@
         "web._assets_primary_variables": [
             ("prepend", "floor_base/static/src/scss/primary_variables.scss"),
         ],
+        "web.report_assets_common": [
+            "floor_base/static/src/scss/floor_fonts.scss",
+            "floor_base/static/src/scss/report.scss",
+        ],
         "web.assets_frontend": [
             "floor_base/static/src/scss/floor_fonts.scss",
             "floor_base/static/src/scss/frontend.scss",

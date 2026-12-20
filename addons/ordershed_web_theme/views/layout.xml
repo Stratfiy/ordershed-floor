@@ -28,4 +28,18 @@
             </div>
         </xpath>
     </template>
+
+    <!-- Shop pages: the same trust strip as ordershed.com -->
+    <template id="shop_trust_strip" inherit_id="website.layout" name="OrderShed shop trust strip">
+        <xpath expr="//main" position="before">
+            <div t-if="request and request.httprequest.path.startswith('/shop')" class="os-trust-wrap">
+                <ul class="os-trust container">
+                    <li><b>Vetted shops</b><span>Visited before the first order</span></li>
+                    <li><b>Every custom order inspected</b><span>Report with the parts</span></li>
+                    <li><b>One price, one invoice</b><span>Custom and catalogue together</span></li>
+                    <li><b>India and abroad</b><span>Delivered to your dock</span></li>
+                </ul>
+            </div>
+        </xpath>
+    </template>
 </odoo>

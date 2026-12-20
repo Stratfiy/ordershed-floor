@@ -1,0 +1,7 @@
+// Quotes, orders and invoices printed from Floor: Figtree and OrderShed blue
+.o_report_layout_standard, .o_report_layout_boxed, .o_report_layout_bold, .o_report_layout_striped, .article, .header, .footer {
+    font-family: "Figtree", "DejaVu Sans", Arial, sans-serif;
+    color: #0b2a5b;
+}
+.article h1, .article h2, .article h3, .article h4 { font-weight: 800; color: #0b2a5b; letter-spacing: -0.01em; }
+.article table thead th { color: #0b2a5b; font-weight: 700; }
