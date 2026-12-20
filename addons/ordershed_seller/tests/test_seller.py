@@ -94,3 +94,21 @@ class TestSellerCatalogue(HttpCase):
             "part_number": "SB-SP20", "hsn": "84833000", "price": "90"})
         self.assertEqual(item.state, "review")
         self.assertFalse(tmpl.is_published)
+
+    def test_public_price_list(self):
+        item = self.env["os.seller.listing"].create({
+            "seller_id": self.shop.id, "name": "Hex bolt M10x40 8.8", "part_number": "SB-HB1040",
+            "hsn": "73181500", "price": 6.0, "stock_qty": 1200, "lead_days": 1})
+        item.action_approve()
+        hidden = self.env["os.seller.listing"].create({
+            "seller_id": self.shop.id, "name": "Hex bolt M12 not reviewed", "part_number": "SB-HB12",
+            "hsn": "73181500", "price": 9.0})
+        res = self.url_open("/site/v1/prices?q=hex bolt")
+        data = res.json()
+        names = [i["name"] for i in data["items"]]
+        self.assertIn("Hex bolt M10x40 8.8", names)
+        self.assertNotIn(hidden.name, names)
+        row = data["items"][names.index("Hex bolt M10x40 8.8")]
+        self.assertEqual((row["price"], row["stock"], row["ships_in"], row["hsn"]), (6.9, 1200.0, 1, "73181500"))
+        self.assertTrue(row["url"].startswith("http"))
+        self.assertIn("max-age", res.headers["Cache-Control"])

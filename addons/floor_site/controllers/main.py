@@ -35,12 +35,14 @@ LEAD_TAGS = {
     "floor": "OS.Floor",
     "portal": "Buyer portal",
     "launch": "Launch list",
+    "guide": "Guide reader",
 }
 LEAD_TITLES = {
     "quote": "Quote request",
     "floor": "OS.Floor application",
     "portal": "Buyer portal access request",
     "launch": "Early access request",
+    "guide": "Asked for new guides",
 }
 # extra questions a form may send; shown in the enquiry's notes under these labels
 LEAD_EXTRAS = (
