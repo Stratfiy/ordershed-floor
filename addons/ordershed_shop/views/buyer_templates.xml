@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="buyer_join_page" name="Buyers: sign up">
+        <t t-call="website.layout">
+            <div class="container py-5" style="max-width: 46rem" id="os_buyer_join">
+                <h1 class="mb-1">Buy on OrderShed</h1>
+                <p class="lead text-muted mb-4">Tell us what you need: custom parts to drawing or catalogue parts. We get it made or sourced, inspected and delivered, with one price and one invoice.</p>
+                <div t-if="error" class="alert alert-warning" t-out="error"/>
+                <form action="/buyers/join/submit" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <p class="d-none" aria-hidden="true"><input type="text" name="website_url" tabindex="-1" autocomplete="off"/></p>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Company name</label>
+                            <input name="company" class="form-control" required="1" maxlength="120" t-att-value="values.get('company')"/></div>
+                        <div class="col-md-6"><label class="form-label">Your name</label>
+                            <input name="name" class="form-control" required="1" maxlength="120" t-att-value="values.get('name')"/></div>
+                        <div class="col-md-6"><label class="form-label">Work email (your login)</label>
+                            <input name="email" type="email" class="form-control" required="1" maxlength="160" t-att-value="values.get('email')"/></div>
+                        <div class="col-md-6"><label class="form-label">Phone</label>
+                            <input name="phone" type="tel" class="form-control" required="1" maxlength="30" t-att-value="values.get('phone')"/></div>
+                        <div class="col-md-6"><label class="form-label">City</label>
+                            <input name="city" class="form-control" maxlength="80" t-att-value="values.get('city')"/></div>
+                        <div class="col-md-6"><label class="form-label">Country</label>
+                            <select name="country_id" class="form-select">
+                                <t t-set="chosen" t-value="values.get('country_id') or str(request.env.ref('base.in').id)"/>
+                                <option t-foreach="countries" t-as="c" t-att-value="c.id" t-att-selected="str(c.id) == chosen or None" t-out="c.name"/>
+                            </select></div>
+                        <div class="col-md-6"><label class="form-label">GSTIN <span class="text-muted small">optional, India only</span></label>
+                            <input name="gstin" class="form-control" maxlength="15" t-att-value="values.get('gstin')"/></div>
+                        <div class="col-md-6"><label class="form-label">Choose a password</label>
+                            <input name="password" type="password" class="form-control" required="1" minlength="8" autocomplete="new-password"/></div>
+                    </div>
+                    <button class="btn btn-primary btn-lg mt-4" type="submit">Create my account</button>
+                    <p class="small text-muted mt-3 mb-0">Already have an account? <a href="/web/login?redirect=/my/requests">Sign in</a>.
+                        Your drawings stay private: only shops allowed to quote see them, and never your company name.</p>
+                </form>
+                <div class="row g-3 mt-5 text-center small">
+                    <div class="col-4"><strong class="d-block fs-5">1</strong>Send what you need</div>
+                    <div class="col-4"><strong class="d-block fs-5">2</strong>Approve one price</div>
+                    <div class="col-4"><strong class="d-block fs-5">3</strong>Receive inspected parts with their papers</div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="buyer_requests" name="Buyers: send a requirement">
+        <t t-call="portal.portal_layout">
+            <div class="mt-3" id="os_buyer_requests" style="max-width: 46rem">
+                <div t-if="welcome" class="alert alert-success">Welcome to OrderShed. Send your first requirement below.</div>
+                <div t-if="sent" class="alert alert-success">Requirement sent. We'll reply with a quote here and by email, usually within a working day.</div>
+                <div t-if="error == 'empty'" class="alert alert-warning">Type what you need or attach a file.</div>
+                <div t-if="error == 'type'" class="alert alert-warning">That file type isn't accepted. Send PDF, images, CAD (STEP, DXF, DWG, IGES, STL), Excel, Word or ZIP.</div>
+                <div t-if="error == 'big'" class="alert alert-warning">Each file can be up to 25 MB.</div>
+                <div t-if="error == 'many'" class="alert alert-warning">Up to 10 files at a time.</div>
+                <h3>Send a requirement</h3>
+                <form action="/my/requests/send" method="post" enctype="multipart/form-data" class="border rounded p-3 mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label">What do you need?</label>
+                    <textarea name="details" rows="5" maxlength="8000" class="form-control"
+                              placeholder="Part numbers, quantities, material, finish, delivery address. Paste your email or list as it is."/>
+                    <div class="row g-2 mt-2">
+                        <div class="col-md-6"><label class="form-label small">Drawings, CAD or your list <span class="text-muted">up to 10 files</span></label>
+                            <input type="file" name="files" multiple="1" class="form-control"/></div>
+                        <div class="col-md-3"><label class="form-label small">Needed by</label>
+                            <input type="date" name="needed_by" class="form-control"/></div>
+                        <div class="col-md-3"><label class="form-label small">Your reference</label>
+                            <input name="ref" maxlength="60" class="form-control" placeholder="RFQ or PO no."/></div>
+                    </div>
+                    <button class="btn btn-primary mt-3">Send</button>
+                </form>
+                <h5>Your requests</h5>
+                <p t-if="not orders" class="small text-muted">Nothing yet.</p>
+                <table t-else="" class="table table-sm">
+                    <thead><tr><th>Request</th><th>Sent</th><th>Your ref</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="orders" t-as="o">
+                            <td><a t-att-href="o.get_portal_url()" t-out="o.name"/></td>
+                            <td t-out="o.create_date.strftime('%d %b %Y')"/>
+                            <td t-out="o.client_order_ref or ''"/>
+                            <td>
+                                <t t-if="o.state == 'draft'">We're preparing your quote</t>
+                                <t t-elif="o.state == 'sent'">Quote ready: open to approve</t>
+                                <t t-elif="o.state == 'sale'">Ordered</t>
+                                <t t-else="">Closed</t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_home_buyer_link" inherit_id="portal.portal_my_home" name="Buyers: send a requirement link">
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
+            <a t-if="not request.env.user.partner_id.commercial_partner_id.sudo().os_is_supplier_only()" href="/my/requests"
+               id="os_buyer_link" class="d-flex justify-content-between align-items-center border rounded p-3 mt-3 text-decoration-none">
+                <span><strong>Send a requirement</strong><br/><span class="small text-muted">Drawings, part lists or a pasted email. We quote, you approve.</span></span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </xpath>
+    </template>
+</odoo>

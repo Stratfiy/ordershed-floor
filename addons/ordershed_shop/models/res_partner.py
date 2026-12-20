@@ -47,3 +47,8 @@ class ResPartner(models.Model):
     def action_os_stop_terms(self):
         self.commercial_partner_id.write({"os_terms_approved": False})
         return True
+
+    def os_is_supplier_only(self):
+        """A supplier company that has never bought from us: no buyer pages for them."""
+        self.ensure_one()
+        return bool(self._fields.get("os_supplier_type") and self.os_supplier_type and not self.customer_rank)

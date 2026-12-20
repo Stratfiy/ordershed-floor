@@ -28,6 +28,8 @@ class SaleOrderLine(models.Model):
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
+    os_from_portal = fields.Boolean("Sent by the buyer on the portal", copy=False, index=True)
+
     os_pending_ids = fields.One2many("os.cart.pending", "order_id", string="Lines waiting for a price")
 
     def _get_update_prices_lines(self):
