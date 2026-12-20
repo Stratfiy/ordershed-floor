@@ -102,10 +102,11 @@ header#top {
     .badge { border-radius: 999px; font-weight: 700; padding: 0.4em 0.85em; }
     .text-bg-secondary { background: $os-tint !important; color: $os-blue !important; }
     .alert { border: 0; border-radius: 18px; font-weight: 600; }
-    .alert-success { background: #dcebdd; color: #1e4a2a; }
+    .alert-success { background: $os-blue; color: #ffffff; }
     .alert-info { background: $os-tint; color: $os-blue; }
-    .alert-warning { background: #fff1d6; color: #6b4300; }
+    .alert-warning { background: #bfd3f2; color: $os-blue; }
     .alert-danger { background: #fbe1e1; color: #7a1f1f; }
+    .alert-secondary { background: $os-tint; color: $os-blue; }
     .table { --bs-table-bg: transparent; color: $os-blue; }
     .table > :not(caption) > * > * { border-bottom-color: $os-canvas; padding: 0.75rem 0.5rem; }
     .table th { font-weight: 700; }
@@ -153,3 +154,21 @@ header#top {
     .s_text_block:has(> a[href^="tel:"]) { display: none !important; }
 }
 header#top .btn { border-radius: 999px !important; font-weight: 700; }
+
+// Brand colours only: every status tag in shades of our blue (red stays for errors)
+#wrapwrap {
+    .text-bg-success, .bg-success, .badge.bg-success { background: $os-blue !important; color: #fff !important; }
+    .text-bg-warning, .bg-warning, .text-bg-info, .bg-info, .text-bg-primary { background: #bfd3f2 !important; color: $os-blue !important; }
+    .text-bg-light, .text-bg-secondary { background: $os-tint !important; color: $os-blue !important; }
+    .text-success, .text-warning, .text-info, .text-primary { color: $os-blue !important; }
+    .border-warning, .border-success, .border-info { border-color: $os-tint !important; }
+    .badge[class*="o_"], .badge { border: 0; }
+}
+
+// Light footer, like the website: white, deep blue text, logo in its own colours
+#wrapwrap footer, #wrapwrap .o_footer { background: #ffffff !important; color: $os-muted; border-top: 1px solid $os-tint !important; }
+.os-footer img { filter: none; }
+.os-footer nav a { color: $os-blue !important; }
+.os-footer .os-footer-note { color: $os-muted; }
+#wrapwrap .o_footer_copyright { background: #ffffff !important; color: $os-muted; border-top: 1px solid $os-tint !important; }
+#wrapwrap .o_footer_copyright a { color: $os-blue; }
