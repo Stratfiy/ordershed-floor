@@ -183,6 +183,24 @@
                 </table>
                 <p t-if="job.description" class="small" t-out="job.description"/>
 
+                <div id="os_questions" class="border rounded p-3 mb-3">
+                    <h5>Questions</h5>
+                    <div t-if="msg == 'asked'" class="alert alert-success py-2 small">Question sent. We'll email you the answer.</div>
+                    <div t-foreach="queries" t-as="qq" class="mb-3 small">
+                        <div><strong>Q:</strong> <span style="white-space: pre-line" t-out="qq.question"/>
+                            <span t-if="qq.supplier_id == company" class="text-muted"> (yours)</span></div>
+                        <div t-if="qq.state == 'answered'"><strong>A:</strong> <span style="white-space: pre-line" t-out="qq.answer"/></div>
+                        <div t-else="" class="text-muted">Waiting for our answer.</div>
+                    </div>
+                    <p t-if="not queries" class="small text-muted">No questions yet. Unclear drawing, tolerance or quantity? Ask before you quote.</p>
+                    <form t-if="job.state == 'open'" t-attf-action="/my/jobs/#{job.id}/ask" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <textarea name="question" rows="2" maxlength="2000" class="form-control" required="1"
+                                  placeholder="Ask about this job. Answers that help everyone are shared without your name."/>
+                        <button class="btn btn-secondary btn-sm mt-2">Ask</button>
+                    </form>
+                </div>
+
                 <t t-if="quote and quote.state != 'sent'">
                     <div t-attf-class="alert #{'alert-success' if quote.state == 'awarded' else 'alert-secondary'}">
                         <t t-if="quote.state == 'awarded'">You got this job. The purchase order is under Purchase orders.</t>

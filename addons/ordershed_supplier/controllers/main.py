@@ -164,7 +164,17 @@ class SupplierPortal(http.Controller):
             return request.redirect("/my/jobs")
         quote = company.os_quote_ids.filtered(lambda q: q.job_id == job)[:1]
         return request.render("ordershed_supplier.portal_job", {
-            "company": company, "job": job, "quote": quote, "msg": kw.get("msg"), "page_name": "jobs"})
+            "company": company, "job": job, "quote": quote, "msg": kw.get("msg"), "page_name": "jobs",
+            "queries": job.queries_for(company)})
+
+    @http.route("/my/jobs/<int:job_id>/ask", type="http", auth="user", methods=["POST"], website=True)
+    def ask(self, job_id, **post):
+        company = _supplier()
+        job = company and self._job(company, job_id)
+        if not job or job.state != "open":
+            return request.redirect("/my/jobs")
+        job.ask(company, request.env.user, _clip(post.get("question"), 2000))
+        return request.redirect("/my/jobs/%s?msg=asked#os_questions" % job.id)
 
     @http.route("/my/jobs/<int:job_id>/drawing", type="http", auth="user")
     def drawing(self, job_id, **kw):

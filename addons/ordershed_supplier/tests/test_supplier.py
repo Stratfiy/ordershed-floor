@@ -98,3 +98,39 @@ class TestSupplierOnboarding(HttpCase):
         quote = self.env["os.supplier.quote"].create({"job_id": sample.id, "supplier_id": co.id, "unit_price": 90, "lead_days": 10})
         with self.assertRaises(UserError):
             quote.action_award()
+
+    def test_supplier_questions_on_a_job(self):
+        self._join()
+        self._join(company="Kovai Tools", email="kt@kt-test.in", name="Siva")
+        u1 = self.env["res.users"].search([("login", "=", "ravi@smp-test.in")])
+        u2 = self.env["res.users"].search([("login", "=", "kt@kt-test.in")])
+        s1, s2 = u1.partner_id.commercial_partner_id, u2.partner_id.commercial_partner_id
+        job = self.Job.create({"title": "Flange", "quantity": 10, "state": "open"})
+        # Supplier 1 asks on the job page
+        self.authenticate("ravi@smp-test.in", "test-pass-123")
+        res = self.url_open("/my/jobs/%s/ask" % job.id, data={"question": "Is the bore H7?", "csrf_token": self.csrf_token()})
+        self.assertIn("Question sent", res.text)
+        q = job.query_ids
+        self.assertEqual((q.supplier_id, q.state), (s1, "open"))
+        self.assertTrue(job.message_ids.filtered(lambda m: "Is the bore H7?" in (m.body or "")), "team is told")
+        # Supplier 2 does not see an unanswered question from someone else
+        self.assertNotIn(q, job.queries_for(s2))
+        # We answer and share; supplier 1 is emailed; supplier 2 sees it without the asker's name
+        q.answer = "Yes, H7. Drawing rev C."
+        q.action_answer()
+        mail = self.env["mail.mail"].search([("email_to", "=", "ravi@smp-test.in"), ("subject", "ilike", job.name)])
+        self.assertTrue(mail and "H7. Drawing rev C." in mail.body_html)
+        self.authenticate("kt@kt-test.in", "test-pass-123")
+        page = self.url_open("/my/jobs/%s" % job.id).text
+        self.assertIn("Drawing rev C.", page)
+        self.assertNotIn("Sri Murugan", page, "shared answers never say who asked")
+        # A private answer stays with the asker
+        q2 = job.ask(s1, u1, "Can we use EN8 instead?")
+        q2.write({"answer": "No.", "shared": False})
+        q2.action_answer()
+        self.assertNotIn(q2, job.queries_for(s2))
+        self.assertIn(q2, job.queries_for(s1))
+        # No questions once the job closes
+        job.state = "closed"
+        with self.assertRaises(UserError):
+            job.ask(s1, u1, "Late question")

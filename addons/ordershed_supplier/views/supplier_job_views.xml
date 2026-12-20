@@ -80,6 +80,19 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Questions" name="questions">
+                            <field name="query_ids">
+                                <list create="0" editable="bottom" decoration-bf="state == 'open'" decoration-muted="state == 'answered'">
+                                    <field name="create_date" string="Asked" readonly="1"/>
+                                    <field name="supplier_id" readonly="1"/>
+                                    <field name="question" readonly="1"/>
+                                    <field name="answer"/>
+                                    <field name="shared"/>
+                                    <field name="state" readonly="1"/>
+                                    <button name="action_answer" type="object" string="Send answer" class="btn-link" invisible="state != 'open'"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
@@ -119,5 +132,38 @@
 
     <menuitem id="menu_suppliers_root" name="OrderShed suppliers" parent="purchase.menu_purchase_root" sequence="15"/>
     <menuitem id="menu_supplier_jobs" name="Jobs to quote" parent="menu_suppliers_root" action="supplier_job_action" sequence="1"/>
+    <record id="supplier_query_action" model="ir.actions.act_window">
+        <field name="name">Supplier questions</field>
+        <field name="res_model">os.supplier.query</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{"search_default_open": 1}</field>
+    </record>
+    <record id="supplier_query_list" model="ir.ui.view">
+        <field name="name">os.supplier.query.list</field>
+        <field name="model">os.supplier.query</field>
+        <field name="arch" type="xml">
+            <list editable="top" create="0" decoration-bf="state == 'open'">
+                <field name="create_date" string="Asked" readonly="1"/>
+                <field name="job_id" readonly="1"/>
+                <field name="supplier_id" readonly="1"/>
+                <field name="question" readonly="1"/>
+                <field name="answer"/>
+                <field name="shared"/>
+                <field name="state" readonly="1"/>
+                <button name="action_answer" type="object" string="Send answer" class="btn-link" invisible="state != 'open'"/>
+            </list>
+        </field>
+    </record>
+    <record id="supplier_query_search" model="ir.ui.view">
+        <field name="name">os.supplier.query.search</field>
+        <field name="model">os.supplier.query</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="job_id"/><field name="supplier_id"/><field name="question"/>
+                <filter name="open" string="Waiting for answer" domain="[('state', '=', 'open')]"/>
+            </search>
+        </field>
+    </record>
+    <menuitem id="menu_supplier_queries" name="Supplier questions" parent="menu_suppliers_root" action="supplier_query_action" sequence="2"/>
     <menuitem id="menu_suppliers" name="Suppliers" parent="menu_suppliers_root" action="supplier_action" sequence="2"/>
 </odoo>

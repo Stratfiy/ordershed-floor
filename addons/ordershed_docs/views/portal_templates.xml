@@ -27,6 +27,14 @@
         </xpath>
     </template>
 
+    <!-- The message box on a quote or order is where buyers ask us questions -->
+    <template id="sale_order_questions_title" inherit_id="sale.sale_order_portal_template" name="OrderShed: questions box title">
+        <xpath expr="//h4[text()='Provide feedback']" position="replace">
+            <h4 class="pb-1">Questions about this order</h4>
+            <p class="small text-muted">Ask us anything about the quote, drawing, dates or delivery. We reply here and by email.</p>
+        </xpath>
+    </template>
+
     <!-- No "Powered by Odoo" on buyer and supplier pages -->
     <template id="hide_brand_promotion" inherit_id="web.brand_promotion" name="OrderShed: no Odoo brand line">
         <xpath expr="//div[hasclass('o_brand_promotion')]" position="attributes">
