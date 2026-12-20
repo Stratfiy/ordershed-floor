@@ -39,9 +39,11 @@ else
   problems+=("cert|Could not read the security certificate for $HOST")
 fi
 
-# 5. Last night's backup reached S3 (each company database, within 26 hours)
+# 5. Last night's backup reached S3 (each company database, within 26 hours; demos are rebuilt nightly, not backed up)
+demos=" $(for pair in ${DEMO_DBS:-}; do printf '%s ' "${pair%%:*}" "${pair%%:*}_new"; done)"
 if [ -n "${BACKUP_BUCKET:-}" ]; then
-  for db in $($COMPOSE exec -T db psql -U odoo -d postgres -tAc "select datname from pg_database where datname not in ('postgres','template0','template1')" 2>/dev/null); do
+  for db in $($COMPOSE exec -T db psql -U odoo -d postgres -tAc "select datname from pg_database where not datistemplate and datname <> 'postgres'" 2>/dev/null); do
+    case "$demos" in *" $db "*) continue ;; esac
     last=$(aws s3 ls "s3://$BACKUP_BUCKET/daily/$db/" --region "$REGION" 2>/dev/null | grep '\.dump$' | sort | tail -1 | awk '{print $1" "$2}')
     if [ -z "$last" ]; then
       problems+=("backup-$db|No backup found in S3 for database $db")
