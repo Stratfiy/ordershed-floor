@@ -1,0 +1,7 @@
+[Unit]
+Description=Floor health check (emails on problems)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/floor/scripts/health_check.sh
