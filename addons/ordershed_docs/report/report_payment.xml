@@ -32,7 +32,7 @@
             <td><span class="k">Method</span><span t-out="p.payment_method_line_id.name or p.journal_id.name"/></td>
             <td><span class="k">Bank reference (UTR)</span><span t-out="p.os_utr() or '-'"/></td>
         </tr><tr t-if="not incoming and p.partner_bank_id">
-            <td colspan="4"><span class="k">Into account</span><span t-out="p.partner_bank_id.bank_id.name or ''"/> ending <span t-out="(p.partner_bank_id.acc_number or '')[-4:]"/></td>
+            <td colspan="4"><span class="k">Into account</span><span t-out="p.partner_bank_id.bank_name or ''"/> ending <span t-out="(p.partner_bank_id.account_number or '')[-4:]"/></td>
         </tr></table>
         <t t-set="docs_paid" t-value="p.os_documents()"/>
         <table class="osd-t" t-if="docs_paid">

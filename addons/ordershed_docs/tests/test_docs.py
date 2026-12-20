@@ -124,10 +124,12 @@ class TestDocs(TransactionCase):
         bill = self.env["account.move"].create({"move_type": "in_invoice", "partner_id": self.supplier.id, "invoice_date": "2026-12-01",
             "ref": "SHOP-INV-7", "invoice_line_ids": [Command.create({"name": "Housings", "quantity": 1, "price_unit": 1000})]})
         bill.action_post()
-        out = self.env["account.payment.register"].with_context(active_model="account.move", active_ids=bill.ids).create({})._create_payments()
+        bank = self.env["res.partner.bank"].create({"partner_id": self.supplier.id, "account_number": "998877665544", "bank_name": "SBI", "allow_out_payment": True})
+        out = self.env["account.payment.register"].with_context(active_model="account.move", active_ids=bill.ids).create({"partner_bank_id": bank.id})._create_payments()
         html = Report._render_qweb_html("ordershed_docs.report_payment_doc", out.ids)[0]
         self.assertIn(b"Remittance advice", html)
         self.assertIn(b"SHOP-INV-7", html)
+        self.assertIn(b"5544", html)
         batch = self.env["os.payout.batch"].create({})
         self.assertIn(b"None yet", Report._render_qweb_html("ordershed_docs.report_payout_advices", batch.ids)[0])
         self.assertIn(b"Stuttgart", Report._render_qweb_html("ordershed_docs.report_requirement", so.ids)[0])
