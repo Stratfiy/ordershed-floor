@@ -1,0 +1,89 @@
+// Floor in the same look as ordershed.com: pale blue page, white cards, deep blue, Figtree, pill buttons.
+// Loaded last in the back office so it settles any clash with the older theme rules.
+:root {
+    --os-deep: #0b2a5b;
+    --os-canvas: #eef3fa;
+    --os-tint: #dce6f5;
+    --os-line: #dce6f5;
+    --os-muted: #4a5a70;
+}
+
+// Page: pale blue behind everything, white cards on top
+.o_web_client,
+.o_action_manager,
+.o_action_manager > .o_action,
+.o_content,
+.o_control_panel,
+.o_form_view .o_form_sheet_bg,
+.o-mail-Form-chatter,
+.o_action.o_floor_home,
+.o_kanban_renderer { background-color: var(--os-canvas); }
+.o_control_panel { border-bottom: 0; }
+
+.o_form_view .o_form_sheet_bg > .o_form_sheet,
+.o_form_view .o_form_sheet {
+    border-radius: 24px;
+    border: 1px solid var(--os-line);
+    box-shadow: none;
+}
+.o_list_view .o_content { padding: 0 16px 16px; }
+.o_list_view .o_list_renderer {
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid var(--os-line);
+}
+.o_list_renderer .o_list_table thead th { background: #fff; color: var(--os-muted); font-weight: 700; font-size: .8125rem; }
+.o_kanban_view .o_kanban_record { border-radius: 16px; border-color: var(--os-line); }
+
+// Type: heavy headings like the site
+.o_form_view .oe_title h1,
+.o_form_view .oe_title h1 .o_field_widget,
+.o_breadcrumb .active,
+.fh-greeting, .o_floor_home h1 {
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--os-deep);
+}
+.o_main_navbar .o_menu_brand { font-weight: 800; }
+.o_form_label, .o_form_view .o_cell .o_form_label { color: var(--os-muted); font-weight: 600; }
+
+// Buttons: pills, deep blue or white
+.btn { border-radius: 999px; font-weight: 700; }
+.btn-primary { background-color: var(--os-deep); border-color: var(--os-deep); }
+.btn-secondary { background-color: #fff; border-color: var(--os-line); color: var(--os-deep); }
+.btn-secondary:hover { background-color: var(--os-canvas); }
+.btn-link { color: var(--os-deep); }
+
+// Status pills: brand blues only; red stays for real problems
+.badge { border-radius: 999px; font-weight: 700; }
+.text-bg-success, .o_status_green { background-color: var(--os-deep) !important; color: #fff !important; }
+.text-bg-info, .text-bg-primary, .text-bg-secondary, .text-bg-light {
+    background-color: var(--os-tint) !important; color: var(--os-deep) !important;
+}
+.text-bg-warning {
+    background-color: #fff !important; color: var(--os-deep) !important; box-shadow: inset 0 0 0 1px #9bb3d6;
+}
+.o_status_bar .btn.o_arrow_button_current { background-color: var(--os-deep); color: #fff; }
+
+// Odoo's coloured dashboard tiles (sales, purchase) become white cards
+.o_dashboard_card,
+[class*="o_dashboard_card_"] {
+    background: #fff !important;
+    color: var(--os-deep) !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 16px !important;
+}
+
+// Empty-state pictures in brand blue, and no Odoo sales video or tour bubbles
+.o_view_nocontent [class*="o_view_nocontent_"]::before { filter: hue-rotate(-100deg) saturate(.7); }
+.o_sale_action_preview,
+.o_tour_pointer { display: none !important; }
+
+// Home screen app icons: one blue family, like the site's cards
+.fh-app .fh-icon {
+    --fh-bg: #dce6f5;
+    --fh-ink: #0b2a5b;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--os-line), 0 1px 2px rgba(11, 42, 91, .06);
+}
+.fh-app:hover .fh-icon { background: var(--os-tint); }

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_payment_doc" model="ir.actions.report">
+        <field name="name">Payment receipt / remittance advice</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_payment_doc</field>
+        <field name="print_report_name">('Payment receipt %s' if object.payment_type == 'inbound' else 'Remittance advice %s') % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_payout_advices" model="ir.actions.report">
+        <field name="name">Remittance advices (one per supplier)</field>
+        <field name="model">os.payout.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_docs.report_payout_advices</field>
+        <field name="print_report_name">'Remittance advices %s' % object.name</field>
+        <field name="binding_model_id" ref="ordershed_payouts.model_os_payout_batch"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="payment_doc_body">
+        <t t-set="incoming" t-value="p.payment_type == 'inbound'"/>
+        <h1 t-out="'Payment receipt' if incoming else 'Remittance advice'"/>
+        <div class="osd-no"><span t-out="p.name"/> · <span t-out="p.date" t-options="{'widget': 'date'}"/></div>
+        <p t-if="incoming">We have received your payment. Thank you.</p>
+        <p t-else="">We have paid the amount below into your bank account.</p>
+        <table class="osd-facts"><tr>
+            <td><span class="k" t-out="'Received from' if incoming else 'Paid to'"/><span t-out="p.partner_id.commercial_partner_id.name"/>
+                <t t-if="p.partner_id.commercial_partner_id.vat"><br/>GSTIN <t t-out="p.partner_id.commercial_partner_id.vat"/></t></td>
+            <td><span class="k">Amount</span><b style="font-size:13pt" t-out="p.amount" t-options="{'widget': 'monetary', 'display_currency': p.currency_id}"/></td>
+            <td><span class="k">Method</span><span t-out="p.payment_method_line_id.name or p.journal_id.name"/></td>
+            <td><span class="k">Bank reference (UTR)</span><span t-out="p.os_utr() or '-'"/></td>
+        </tr><tr t-if="not incoming and p.partner_bank_id">
+            <td colspan="4"><span class="k">Into account</span><span t-out="p.partner_bank_id.bank_id.name or ''"/> ending <span t-out="(p.partner_bank_id.acc_number or '')[-4:]"/></td>
+        </tr></table>
+        <t t-set="docs_paid" t-value="p.os_documents()"/>
+        <table class="osd-t" t-if="docs_paid">
+            <thead><tr><th t-out="'Invoice' if incoming else 'Your invoice / our bill'"/><th>Date</th><th>Order</th><th class="r">Invoice total</th><th class="r">Still due</th></tr></thead>
+            <tbody><tr t-foreach="docs_paid" t-as="m">
+                <td><span t-out="m.ref if (not incoming and m.ref) else m.name"/></td>
+                <td><span t-out="m.invoice_date" t-options="{'widget': 'date'}"/></td>
+                <td><span t-out="m.invoice_origin or '-'"/></td>
+                <td class="r"><span t-out="m.amount_total" t-options="{'widget': 'monetary', 'display_currency': m.currency_id}"/></td>
+                <td class="r"><span t-out="m.amount_residual" t-options="{'widget': 'monetary', 'display_currency': m.currency_id}"/></td>
+            </tr></tbody>
+        </table>
+        <div class="osd-box" t-if="p.memo"><span t-out="p.memo"/></div>
+        <p class="osd-note" t-if="not incoming">Payment within 30 days of parts passing inspection. Questions about this payment: office@nautomationlabs.com</p>
+        <p class="osd-note" t-else="">This receipt is computer generated and needs no signature.</p>
+    </template>
+
+    <template id="report_payment_doc">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="p"><t t-call="web.external_layout">
+            <t t-set="o" t-value="p"/><t t-set="company" t-value="p.company_id"/>
+            <div class="page osd"><t t-call="ordershed_docs.doc_style"/><t t-call="ordershed_docs.payment_doc_body"/></div>
+        </t></t></t>
+    </template>
+
+    <template id="report_payout_advices">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="b">
+            <t t-foreach="b.line_ids.mapped('payment_id')" t-as="p"><t t-call="web.external_layout">
+                <t t-set="o" t-value="p"/><t t-set="company" t-value="p.company_id"/>
+                <div class="page osd"><t t-call="ordershed_docs.doc_style"/><t t-call="ordershed_docs.payment_doc_body"/></div>
+            </t></t>
+            <t t-if="not b.line_ids.mapped('payment_id')"><t t-call="web.external_layout">
+                <t t-set="o" t-value="b"/><t t-set="company" t-value="b.company_id"/>
+                <div class="page osd"><t t-call="ordershed_docs.doc_style"/><h1>Remittance advices</h1>
+                    <p>None yet: advices are ready once this batch is marked paid with the UTR numbers.</p></div>
+            </t></t>
+        </t></t>
+    </template>
+</odoo>

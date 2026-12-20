@@ -116,5 +116,19 @@ class TestDocs(TransactionCase):
             for name in names:
                 html, _ = Report._render_qweb_html(name, recs[model].ids)
                 self.assertTrue(html, name)
+        inv.action_post()
+        pay = self.env["account.payment.register"].with_context(active_model="account.move", active_ids=inv.ids).create({})._create_payments()
+        html = Report._render_qweb_html("ordershed_docs.report_payment_doc", pay.ids)[0]
+        self.assertIn(b"Payment receipt", html)
+        self.assertIn(inv.name.encode(), html)
+        bill = self.env["account.move"].create({"move_type": "in_invoice", "partner_id": self.supplier.id, "invoice_date": "2026-12-01",
+            "ref": "SHOP-INV-7", "invoice_line_ids": [Command.create({"name": "Housings", "quantity": 1, "price_unit": 1000})]})
+        bill.action_post()
+        out = self.env["account.payment.register"].with_context(active_model="account.move", active_ids=bill.ids).create({})._create_payments()
+        html = Report._render_qweb_html("ordershed_docs.report_payment_doc", out.ids)[0]
+        self.assertIn(b"Remittance advice", html)
+        self.assertIn(b"SHOP-INV-7", html)
+        batch = self.env["os.payout.batch"].create({})
+        self.assertIn(b"None yet", Report._render_qweb_html("ordershed_docs.report_payout_advices", batch.ids)[0])
         self.assertIn(b"Stuttgart", Report._render_qweb_html("ordershed_docs.report_requirement", so.ids)[0])
         self.assertIn(b"data:image/png", Report._render_qweb_html("ordershed_docs.report_labels", pick.ids)[0])

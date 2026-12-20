@@ -14,7 +14,7 @@
     "license": "LGPL-3",
     "depends": [
         "sale_stock", "purchase_stock", "account", "l10n_in", "l10n_in_edi", "l10n_in_ewaybill_stock",
-        "ordershed_supplier", "floor_base",
+        "ordershed_supplier", "ordershed_payouts", "floor_base",
     ],
     "data": [
         "security/ir.access.csv",
@@ -25,6 +25,7 @@
         "report/report_stock.xml",
         "report/report_quality.xml",
         "report/report_invoice.xml",
+        "report/report_payment.xml",
         "views/inspection_views.xml",
         "views/stock_picking_views.xml",
         "views/sale_order_views.xml",

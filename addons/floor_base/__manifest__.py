@@ -39,6 +39,7 @@
             "floor_base/static/src/home/floor_app_icon.esm.js",
             "floor_base/static/src/home/floor_home.xml",
             "floor_base/static/src/home/floor_home.scss",
+            "floor_base/static/src/scss/floor_brand.scss",
         ],
     },
     "auto_install": False,
