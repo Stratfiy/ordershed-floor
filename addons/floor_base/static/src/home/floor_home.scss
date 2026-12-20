@@ -25,7 +25,7 @@
         font-size: clamp(1.75rem, 3.4vw, 2.5rem);
         font-weight: 700;
         letter-spacing: -0.03em;
-        color: #14263f;
+        color: #0b2a5b;
     }
 }
 .fh-date {
@@ -58,7 +58,7 @@
         border: 0;
         outline: 0;
         background: transparent;
-        color: #14263f;
+        color: #0b2a5b;
         font-size: 1rem;
         &::placeholder { color: #7a8696; }
     }
@@ -76,13 +76,13 @@
     gap: 12px;
     padding: 18px 8px 14px;
     border-radius: 20px;
-    color: #14263f;
+    color: #0b2a5b;
     text-decoration: none;
     animation: fh-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--fh-i, 0) * 14ms);
     transition: background-color 0.16s ease;
     &:hover, &:focus-visible {
-        color: #14263f;
+        color: #0b2a5b;
         background: rgba(20, 38, 63, 0.045);
         outline: 0;
         .fh-icon { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 22px -10px var(--fh-ink); }

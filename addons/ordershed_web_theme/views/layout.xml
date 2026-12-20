@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Our logo in the header, linking to the account home -->
+    <template id="header_logo" inherit_id="website.option_header_brand_logo" name="OrderShed header logo">
+        <xpath expr="//a[@data-name='Navbar Logo']" position="replace">
+            <a data-name="Navbar Logo" href="/my" t-attf-class="navbar-brand logo os-brand #{_link_class}">
+                <img src="/ordershed_web_theme/static/img/logo.svg" alt="OrderShed" width="150" height="34"/>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- A short, real footer instead of the sample one -->
+    <template id="footer" inherit_id="website.footer_custom" name="OrderShed footer">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="os-footer" t-if="not no_footer">
+                <div class="container">
+                    <div class="os-footer-row">
+                        <img src="/ordershed_web_theme/static/img/logo.svg" alt="OrderShed" width="132" height="30"/>
+                        <nav>
+                            <a href="/my">My account</a>
+                            <a href="/my/jobs">Jobs to quote</a>
+                            <a href="https://ordershed.com/contact/">Contact</a>
+                            <a href="https://ordershed.com/">ordershed.com</a>
+                        </nav>
+                    </div>
+                    <p class="os-footer-note">OrderShed, a product of NAutomation Labs Private Limited. office@nautomationlabs.com</p>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

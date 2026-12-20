@@ -13,7 +13,7 @@ class FloorWebManifest(WebManifest):
             {
                 "short_name": "Floor",
                 "background_color": "#ffffff",
-                "theme_color": "#14263f",
+                "theme_color": "#0b2a5b",
                 "icons": [
                     {
                         "src": f"/floor_base/static/src/img/floor-icon-{size}.png",

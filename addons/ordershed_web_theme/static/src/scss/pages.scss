@@ -1,0 +1,155 @@
+// OrderShed look for the buyer and supplier pages, matching ordershed.com:
+// our deep blue on a pale blue page, white rounded cards, black-weight tight headlines.
+$os-blue: #0b2a5b;
+$os-blue-dark: #071d40;
+$os-canvas: #eef3fa;
+$os-tint: #dce6f5;
+$os-muted: #4a5a70;
+
+#wrapwrap {
+    font-family: "Figtree", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-weight: 500;
+    color: $os-blue;
+    background: $os-canvas;
+    -webkit-font-smoothing: antialiased;
+}
+#wrapwrap main { background: $os-canvas; }
+
+// Headings: heavy and tight
+#wrapwrap {
+    h1, h2, h3, .h1, .h2, .h3 {
+        font-family: inherit;
+        font-weight: 900;
+        color: $os-blue;
+        letter-spacing: -0.035em;
+        line-height: 0.95;
+    }
+    h1, .h1 { font-size: clamp(2.4rem, 7vw, 4rem); }
+    h2, .h2 { font-size: clamp(1.9rem, 5vw, 2.8rem); }
+    h3, .h3 { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.05; }
+    h4, h5, h6, .h4, .h5 { font-family: inherit; font-weight: 800; color: $os-blue; letter-spacing: -0.01em; }
+    .lead { font-weight: 500; color: $os-muted; }
+    .text-muted, .text-body-secondary { color: $os-muted !important; }
+    a { color: $os-blue; text-underline-offset: 3px; }
+}
+
+// Header: white bar, our logo, plain links
+header#top {
+    .navbar, .o_header_standard, .o_main_nav { background: #ffffff !important; }
+    .navbar { border-bottom: 0; box-shadow: 0 1px 0 rgba(11, 42, 91, 0.06); }
+    .os-brand img { height: 34px; width: auto; }
+    .nav-link { color: $os-blue !important; font-weight: 600; }
+}
+
+// Buttons: pills
+#wrapwrap .btn {
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0;
+    padding: 0.7rem 1.5rem;
+}
+#wrapwrap .btn-sm { padding: 0.45rem 1rem; }
+#wrapwrap .btn-lg { padding: 0.95rem 2rem; font-size: 1.1rem; }
+#wrapwrap .btn-primary {
+    background: $os-blue !important;
+    border-color: $os-blue !important;
+    color: #fff !important;
+    &:hover, &:focus { background: $os-blue-dark !important; border-color: $os-blue-dark !important; }
+}
+#wrapwrap .btn-secondary, #wrapwrap .btn-light, #wrapwrap .btn-outline-primary, #wrapwrap .btn-outline-secondary {
+    background: $os-tint !important;
+    border-color: $os-tint !important;
+    color: $os-blue !important;
+    &:hover { background: #c9d8ee !important; border-color: #c9d8ee !important; }
+}
+
+// Cards: every bordered box becomes a white rounded card with no hairline
+#wrapwrap main {
+    .border.rounded, .card, .os-job-card, .o_portal_wrap .list-group, .o_portal_docs .list-group-item,
+    .o_portal_my_home .o_portal_index_card > a, form .border.rounded {
+        background: #ffffff;
+        border: 0 !important;
+        border-radius: 24px !important;
+        box-shadow: 0 18px 40px -28px rgba(11, 42, 91, 0.45);
+    }
+    a.border.rounded, a.os-job-card, .o_portal_index_card > a {
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        &:hover { transform: translateY(-2px); box-shadow: 0 24px 48px -26px rgba(11, 42, 91, 0.55); }
+    }
+    .border.rounded.p-3 { padding: 1.4rem 1.5rem !important; }
+    .card-body { padding: 1.4rem 1.5rem; }
+    .list-group-item { border-color: $os-canvas; }
+}
+
+// Forms: plain bold labels, thick soft borders
+#wrapwrap {
+    .form-label, label:not(.form-check-label) { font-weight: 700; color: $os-blue; }
+    .form-control, .form-select {
+        border: 2px solid $os-tint;
+        border-radius: 14px;
+        min-height: 50px;
+        font-weight: 500;
+        color: $os-blue;
+        background-color: #ffffff;
+        &:focus { border-color: $os-blue; box-shadow: none; }
+    }
+    textarea.form-control { min-height: 110px; }
+    .form-check-input { border: 2px solid #9fb4d3; &:checked { background-color: $os-blue; border-color: $os-blue; } }
+}
+
+// Status tags, notices and tables
+#wrapwrap {
+    .badge { border-radius: 999px; font-weight: 700; padding: 0.4em 0.85em; }
+    .text-bg-secondary { background: $os-tint !important; color: $os-blue !important; }
+    .alert { border: 0; border-radius: 18px; font-weight: 600; }
+    .alert-success { background: #dcebdd; color: #1e4a2a; }
+    .alert-info { background: $os-tint; color: $os-blue; }
+    .alert-warning { background: #fff1d6; color: #6b4300; }
+    .alert-danger { background: #fbe1e1; color: #7a1f1f; }
+    .table { --bs-table-bg: transparent; color: $os-blue; }
+    .table > :not(caption) > * > * { border-bottom-color: $os-canvas; padding: 0.75rem 0.5rem; }
+    .table th { font-weight: 700; }
+    .breadcrumb { background: transparent; font-weight: 600; }
+}
+
+// Portal home ("My account") tiles
+#wrapwrap .o_portal_my_home {
+    .o_portal_index_card > a { padding: 1.4rem 1.5rem; }
+    .o_portal_index_card h5, .o_portal_index_card .h5 { font-weight: 800; }
+}
+#wrapwrap .o_portal_sidebar .card, #wrapwrap .o_portal_wrap .card { border-radius: 24px !important; }
+
+// Footer: short, deep blue
+#wrapwrap footer, #wrapwrap .o_footer {
+    background: $os-blue !important;
+    color: #c9d6ec;
+    border: 0;
+}
+.os-footer {
+    padding: 48px 0 24px;
+    .os-footer-row { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+    img { height: 30px; width: auto; filter: brightness(0) invert(1); }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+    nav a { color: #ffffff !important; font-weight: 600; text-decoration: none; }
+    .os-footer-note { margin: 28px 0 0; font-size: 0.9rem; color: #a9b8d0; }
+}
+#wrapwrap .o_footer_copyright { background: $os-blue-dark !important; color: #a9b8d0; border: 0; }
+#wrapwrap .o_footer_copyright a { color: #c9d6ec; }
+
+// Sign-in page
+.oe_login_form, .oe_signup_form, .oe_reset_password_form {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 2rem 1.75rem !important;
+    box-shadow: 0 18px 40px -28px rgba(11, 42, 91, 0.45);
+}
+
+// No "Powered by" line under the footer
+#wrapwrap .o_footer_copyright .o_brand_promotion { display: none; }
+
+// Header: drop Odoo's sample phone, email and "Contact Us" button
+header#top {
+    a[href^="tel:"], a[href^="mailto:info@yourcompany"], a[href="/contactus"].btn,
+    .s_text_block:has(> a[href^="tel:"]) { display: none !important; }
+}
+header#top .btn { border-radius: 999px !important; font-weight: 700; }
