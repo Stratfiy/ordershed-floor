@@ -134,3 +134,17 @@ class TestSupplierOnboarding(HttpCase):
         job.state = "closed"
         with self.assertRaises(UserError):
             job.ask(s1, u1, "Late question")
+
+    def test_supplier_downloads_the_drawing(self):
+        self._join()
+        job = self.Job.create({"title": "Bracket", "quantity": 5, "state": "open", "drawing_name": "BR-1.pdf"})
+        att = self.env["ir.attachment"].create({"name": "BR-1.pdf", "raw": b"%PDF-1.4 drawing"})
+        job.drawing = att.raw
+        self.authenticate("ravi@smp-test.in", "test-pass-123")
+        res = self.url_open("/my/jobs/%s/drawing" % job.id)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.content, b"%PDF-1.4 drawing")
+        self.assertIn("BR-1.pdf", res.headers.get("Content-Disposition", ""))
+        self.authenticate(None, None)
+        self.assertNotEqual(self.url_open("/my/jobs/%s/drawing" % job.id).content, b"%PDF-1.4 drawing", "public can't download")
+

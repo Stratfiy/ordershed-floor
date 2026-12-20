@@ -5,7 +5,6 @@ their catalogue; manufacturers land on the job board. Everyone starts at trust l
 team gets a CRM lead to visit and verify them. A manufacturer can also ask for the full Floor.
 """
 
-import base64
 import logging
 import re
 
@@ -182,12 +181,9 @@ class SupplierPortal(http.Controller):
         job = company and self._job(company, job_id)
         if not job or not job.drawing:
             return request.not_found()
-        data = base64.b64decode(job.drawing)
         name = job.drawing_name or "%s-drawing" % job.name
-        return request.make_response(data, [
-            ("Content-Type", "application/octet-stream"),
-            ("Content-Disposition", http.content_disposition(name)),
-        ])
+        stream = request.env["ir.binary"].sudo()._get_stream_from(job, "drawing", filename=name)
+        return stream.get_response(as_attachment=True)
 
     @http.route("/my/jobs/<int:job_id>/quote", type="http", auth="user", methods=["POST"], website=True)
     def quote(self, job_id, **post):
