@@ -52,6 +52,7 @@ const RULES = [
     [/approval/, "check", "green"],
     [/ordershed/, "cube", "blue"],
     [/floor_social|social/, "megaphone", "rose"],
+    [/floor_blog|\bblog\b/, "pen", "violet"],
     [/discuss|messages|\bmail\b/, "chat", "violet"],
     [/website|ecommerce|portal/, "globe", "blue"],
     [/point_of_sale|\bpos/, "till", "rose"],

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="post_form" model="ir.ui.view">
+        <field name="name">floor.blog.post.form</field>
+        <field name="model">floor.blog.post</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary" invisible="state != 'draft'"
+                        groups="floor_blog.group_manager" confirm="Put this post on ordershed.com?" />
+                    <button name="action_preview" type="object" string="Preview" invisible="state != 'draft' or not id" />
+                    <button name="action_open" type="object" string="See it on the website" invisible="state != 'live' or is_waiting" />
+                    <button name="action_unpublish" type="object" string="Take off the website" invisible="state != 'live'"
+                        groups="floor_blog.group_manager" confirm="Take this post off the website? Its link will stop working." />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="not is_waiting">
+                        This post goes on the website on <field name="publish_date" class="oe_inline" readonly="1" />.
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Title, e.g. How to measure a bearing" /></h1></div>
+                    <group>
+                        <group>
+                            <field name="summary" placeholder="One or two sentences. Google shows about 155 characters." />
+                            <field name="summary_length" string="Characters" />
+                            <field name="topic" />
+                            <field name="byline" />
+                            <field name="publish_date" readonly="state == 'live'" />
+                            <field name="slug" readonly="state == 'live'" placeholder="Made from the title" />
+                            <field name="url" widget="url" invisible="state != 'live'" />
+                        </group>
+                        <group>
+                            <field name="cover" widget="image" options="{'size': [0, 220]}" />
+                            <field name="cover_alt" placeholder="e.g. A worn bearing next to a caliper" />
+                            <field name="is_waiting" invisible="1" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Post" name="body">
+                            <field name="body" widget="html" class="oe-bordered-editor"
+                                placeholder="Write here. Type / for headings, lists, tables and pictures." />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="post_list" model="ir.ui.view">
+        <field name="name">floor.blog.post.list</field>
+        <field name="model">floor.blog.post</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="topic" />
+                <field name="byline" optional="show" />
+                <field name="publish_date" />
+                <field name="state" widget="badge" decoration-success="state == 'live'" />
+            </list>
+        </field>
+    </record>
+    <record id="post_search" model="ir.ui.view">
+        <field name="name">floor.blog.post.search</field>
+        <field name="model">floor.blog.post</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="body" />
+                <filter name="draft" string="Drafts" domain="[('state', '=', 'draft')]" />
+                <filter name="live" string="Published" domain="[('state', '=', 'live')]" />
+                <group><filter name="by_topic" string="Topic" context="{'group_by': 'topic'}" /></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_posts" model="ir.actions.act_window">
+        <field name="name">Blog posts</field>
+        <field name="res_model">floor.blog.post</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write your first post</p>
+            <p>Add a title, a photo and the text, check it with Preview, then Publish.</p>
+        </field>
+    </record>
+    <menuitem id="menu_root" name="Blog" sequence="46" action="action_posts" web_icon="floor_blog,static/description/icon.png" groups="group_user" />
+</odoo>

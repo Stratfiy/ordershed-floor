@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The posts the website started with. noupdate: once installed they belong to the editors. -->
+<odoo noupdate="1">
+    <record id="post_what_to_put_in_an_rfq" model="floor.blog.post">
+        <field name="name">What to put in an RFQ to get a clear price</field>
+        <field name="slug">what-to-put-in-an-rfq</field>
+        <field name="topic">buying</field>
+        <field name="summary">Six things that turn a request for quote into a price you can compare, plus a template to copy.</field>
+        <field name="byline">OrderShed team</field>
+        <field name="cover" type="bytes" file="floor_blog/static/seed/made.jpg" />
+        <field name="cover_alt">Machined aluminium parts lying on their drawing</field>
+        <field name="publish_date">2026-12-21 09:00:00</field>
+        <field name="state">live</field>
+        <field name="body"><![CDATA[<p>Most quotes are slow because the first reply is a list of questions. Answer these six up front and the next message you get can be a price.</p>
+<h2>The six things</h2>
+<ol>
+<li><b>What it is.</b> For a standard part, the maker and full part number. For a custom part, the drawing with its revision.</li>
+<li><b>How many.</b> This order, and what you expect in a year. Setup cost is spread over the batch, so quantity changes the price of each piece.</li>
+<li><b>Material and finish.</b> The exact grade, such as EN8, SS304 or AL 6061-T6, and any plating or coating.</li>
+<li><b>What must be accurate.</b> Mark the few dimensions that matter. Tight tolerances on every dimension cost money and add nothing.</li>
+<li><b>Where and when.</b> Delivery address and the date you need it, not "urgent".</li>
+<li><b>Papers.</b> Inspection report, material certificate or anything else your stores will ask for. It is harder to get these after the parts are made.</li>
+</ol>
+<h2>Three words that slow a quote down</h2>
+<ul>
+<li><b>"Equivalent."</b> Say what must stay the same: size, load, material or brand.</li>
+<li><b>"Standard."</b> Name the standard. ISO, DIN and IS versions of a part can differ.</li>
+<li><b>"As per sample."</b> Send photos and measurements too. A worn sample is not the original size.</li>
+</ul>
+<h2>Copy this</h2>
+<blockquote><p>Part: 6205-2RS deep-groove ball bearing, any reputed make<br>Quantity: 40 now, about 200 a year<br>Must have: rubber seals both sides, C3 clearance<br>Deliver to: Hosur 635109, by 15 January<br>Papers: GST invoice, maker's packing</p></blockquote>
+<p>Have a whole list? Send the spreadsheet as it is. <a href="/upload/">Upload your list</a> and we read it line by line, custom and standard parts together.</p>]]></field>
+    </record>
+    <record id="post_find_a_spare_without_a_part_number" model="floor.blog.post">
+        <field name="name">No part number? How to identify a machine spare</field>
+        <field name="slug">find-a-spare-without-a-part-number</field>
+        <field name="topic">spares</field>
+        <field name="summary">The label has worn off and the machine is stopped. What to measure and photograph for bearings, seals, belts, cylinders and sensors.</field>
+        <field name="byline">OrderShed team</field>
+        <field name="cover" type="bytes" file="floor_blog/static/seed/cat-bearings.jpg" />
+        <field name="cover_alt">A ball bearing standing on its edge</field>
+        <field name="publish_date">2026-12-20 09:00:00</field>
+        <field name="state">live</field>
+        <field name="body"><![CDATA[<p>The label has worn off, the manual is missing and the machine is waiting. Most spares can still be identified from a few measurements, because many of the parts inside imported machines are made to common sizes.</p>
+<h2>First, take four photos</h2>
+<ul>
+<li>The machine's nameplate: maker, model, serial number and year.</li>
+<li>The part in place, so its job is clear.</li>
+<li>The part on its own, next to a scale.</li>
+<li>Any marking left on it, even half a number. Wipe it clean and light it from the side.</li>
+</ul>
+<h2>Then measure</h2>
+<table>
+<thead><tr><th>Part</th><th>Measure</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Ball bearing</td><td>Bore × outside × width</td><td>25 × 52 × 15 mm is a 6205</td></tr>
+<tr><td>Oil seal</td><td>Shaft × housing × width</td><td>30 × 47 × 7 mm</td></tr>
+<tr><td>O-ring</td><td>Inside diameter × thickness</td><td>20 × 2.5 mm</td></tr>
+<tr><td>Timing belt</td><td>Tooth pitch, number of teeth, width</td><td>5 mm, 90 teeth, 15 mm</td></tr>
+<tr><td>Air cylinder</td><td>Bore × stroke, port thread</td><td>32 × 100 mm, G1/8</td></tr>
+<tr><td>Proximity sensor</td><td>Body thread, voltage, PNP or NPN, NO or NC</td><td>M12, 24 V DC, PNP, NO</td></tr>
+</tbody>
+</table>
+<h2>Small letters matter</h2>
+<p>On a bearing, the letters after the number change the part. <b>2RS</b> means rubber seals on both sides. <b>ZZ</b> or <b>2Z</b> means metal shields. <b>C3</b> means more internal clearance than normal, often used where the bearing runs hot. Leave one out and you can get a bearing that fits but does not last.</p>
+<h2>Measure the machine, not only the part</h2>
+<p>Seals, bushes and belts wear or stretch. Where you can, measure the shaft and the housing as well, and send both numbers.</p>
+<h2>When nothing matches</h2>
+<p>Some parts were made only for that machine: guides, cams, change parts and special shafts. Those can be measured, drawn and made again.</p>
+<p><a href="/catalogue/#requirement">Send us the photos and sizes</a>. We will tell you if it is a standard part or one to make.</p>]]></field>
+    </record>
+    <record id="post_landed_cost_of_an_imported_part" model="floor.blog.post">
+        <field name="name">What an imported part really costs in India</field>
+        <field name="slug">landed-cost-of-an-imported-part</field>
+        <field name="topic">import</field>
+        <field name="summary">The supplier's price is only the start. How freight, customs duty, surcharge and IGST add up, with a worked example.</field>
+        <field name="byline">OrderShed team</field>
+        <field name="cover" type="bytes" file="floor_blog/static/seed/port.jpg" />
+        <field name="cover_alt">Shipping containers at a port seen from above</field>
+        <field name="publish_date">2026-12-19 09:00:00</field>
+        <field name="state">live</field>
+        <field name="body"><![CDATA[<p>A supplier abroad quotes ₹1,00,000. What will it cost by the time it reaches your stores? In the example below, about ₹1,24,000, and you need more cash than that on the day it clears customs.</p>
+<h2>How it adds up</h2>
+<ol>
+<li><b>Assessable value.</b> The price plus freight and insurance to India.</li>
+<li><b>Basic customs duty.</b> A percentage of that value. It depends on the HSN code of the part.</li>
+<li><b>Social welfare surcharge.</b> Usually 10% of the basic duty, not of the value. Some goods are exempt.</li>
+<li><b>IGST.</b> Charged on all three together.</li>
+</ol>
+<h2>A worked example</h2>
+<p>This assumes 7.5% basic duty and 18% IGST. Your part's rates may differ.</p>
+<table>
+<thead><tr><th>Line</th><th>₹</th></tr></thead>
+<tbody>
+<tr><td>Supplier's price</td><td>1,00,000</td></tr>
+<tr><td>Freight</td><td>8,000</td></tr>
+<tr><td>Insurance</td><td>1,125</td></tr>
+<tr><td><b>Assessable value</b></td><td><b>1,09,125</b></td></tr>
+<tr><td>Basic duty, 7.5%</td><td>8,184</td></tr>
+<tr><td>Surcharge, 10% of the duty</td><td>818</td></tr>
+<tr><td>IGST, 18%</td><td>21,263</td></tr>
+<tr><td><b>Total with IGST</b></td><td><b>1,39,390</b></td></tr>
+</tbody>
+</table>
+<p>If you are GST-registered and can claim the IGST back as input credit, take it off: that leaves about ₹1,18,100. Add clearance and local delivery, say ₹6,000, and the real cost is about ₹1,24,100.</p>
+<h2>Where the estimate goes wrong</h2>
+<ul>
+<li><b>The wrong HSN code.</b> It sets the duty, so agree it before you order.</li>
+<li><b>Small orders.</b> Courier and clearance fees barely change with quantity, so ten pieces can cost far more each than a hundred.</li>
+<li><b>A trade agreement you did not claim.</b> A lower rate usually needs proof of origin from the supplier.</li>
+<li><b>Extra duties.</b> Some goods from some countries carry anti-dumping duty.</li>
+</ul>
+<h2>The number to compare</h2>
+<p>When you compare an Indian and an imported option, compare the price delivered to your door, without the GST you can claim back.</p>
+<p>That is how we quote: one delivered price per line. <a href="/import-export/">See how we handle imports</a>, or <a href="/quote/">ask for a price</a>.</p>
+<p><i>General guidance, not tax advice. Rates and exemptions change, so check your HSN code with your customs broker before ordering.</i></p>]]></field>
+    </record>
+</odoo>

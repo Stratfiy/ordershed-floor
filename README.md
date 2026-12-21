@@ -167,3 +167,15 @@ curl -X POST https://<shop>.floor.ordershed.com/mcp \
   -H "Authorization: Bearer <key>" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"factory_today","arguments":{}}}'
 ```
+
+## Blog (`floor_blog`)
+
+Write posts in Floor (app "Blog"), readers see them on ordershed.com/blog/. Floor itself is never linked.
+
+- **Write.** Title, short summary, topic, cover photo and what it shows, then the text. In the editor type `/` for headings, lists, tables and pictures.
+- **Preview** opens the draft on the website behind a private key. **Publish** puts it live within about a minute; with a future "Publish on" date it waits until then. **Take off the website** makes its link stop working.
+- **Who.** Settings > Users: "Writer" drafts, "Publisher" publishes. Only a publisher can change a live post. The administrator is a publisher.
+- The web address is made from the title and is fixed once the post is live.
+- Posts leave Floor as plain, cleaned HTML (`/site/v1/posts`, `/site/v1/post`, `/site/v1/blog-image`). Another site address: system parameter `floor_blog.site`.
+
+Install on a database: `odoo -d <db> -i floor_blog --stop-after-init`.

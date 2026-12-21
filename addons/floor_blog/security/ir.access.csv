@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_blog_user,Blog posts: writer,floor.blog.post,group_user,cru,
+access_blog_manager,Blog posts: publisher,floor.blog.post,group_manager,crud,
