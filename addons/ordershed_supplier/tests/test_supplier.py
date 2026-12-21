@@ -177,3 +177,61 @@ class TestSupplierOnboarding(HttpCase):
         self.authenticate(None, None)
         self.assertNotEqual(self.url_open("/my/jobs/%s/drawing" % job.id).content, b"%PDF-1.4 drawing", "public can't download")
 
+
+
+@tagged("post_install", "-at_install")
+class TestSellerFromWebsite(HttpCase):
+    """ordershed.com/sell/ posts here; no login is made and nothing of Floor is shown."""
+
+    def _post(self, **extra):
+        vals = {"type": "manufacturer", "company": "Kyungnam Track Co", "name": "Min Park",
+                "email": "sales@kt-test.kr", "phone": "+82 55 000 0000", "city": "Gimhae", "country": "South Korea",
+                "registration": "KR-123-45-67890", "brands": "KT", "site": "https://kt-test.kr",
+                "what": "Track links and rollers", "categories": "Construction equipment, Belts, seals and filters, Bearings",
+                "page": "/sell/"}
+        vals.update(extra)
+        return self.url_open("/site/v1/seller", data=vals)
+
+    def _cats(self):
+        Cat = self.env["product.category"]
+        made = {}
+        for top_name, child in (("Spares", "Construction equipment"), ("Sourced", "Belts, seals and filters"), ("Sourced", "Bearings")):
+            top = Cat.search([("name", "=", top_name), ("parent_id", "=", False)], limit=1) or Cat.create({"name": top_name})
+            made[child] = Cat.search([("name", "=", child), ("parent_id", "=", top.id)], limit=1) or Cat.create(
+                {"name": child, "parent_id": top.id})
+        return made
+
+    def test_overseas_seller_from_website(self):
+        self._cats()
+        res = self._post()
+        self.assertEqual(res.json(), {"ok": True})
+        company = self.env["res.partner"].search([("name", "=", "Kyungnam Track Co")])
+        self.assertEqual(len(company), 1)
+        self.assertEqual((company.os_supplier_type, company.os_trust, company.os_is_seller, company.country_id.code,
+                          company.os_registration, company.vat, company.os_brands),
+                         ("manufacturer", "new", True, "KR", "KR-123-45-67890", False, "KT"))
+        self.assertEqual(sorted(company.os_category_ids.mapped("name")),
+                         ["Bearings", "Belts, seals and filters", "Construction equipment"])
+        self.assertFalse(self.env["res.users"].search([("login", "=", "sales@kt-test.kr")]), "no login is made")
+        lead = self.env["crm.lead"].search([("partner_id", "=", company.id)])
+        self.assertEqual(lead.tag_ids.mapped("name"), ["Supplier sign-up"])
+        self.assertIn("No login yet", lead.description)
+        self.assertIn("Overseas", lead.description)
+
+    def test_same_email_twice_makes_one_company(self):
+        first = self._post()
+        self.assertEqual(first.json(), {"ok": True})
+        again = self._post(company="Kyungnam Track Co 2")
+        self.assertEqual(again.json(), {"ok": True, "already": True})
+        found = self.env["res.partner"].search([("email", "=ilike", "sales@kt-test.kr"), ("parent_id", "=", False)])
+        self.assertEqual(found.mapped("name"), ["Kyungnam Track Co"])
+
+    def test_checks_and_robots(self):
+        self.assertFalse(self._post(email="nope").json()["ok"])
+        self.assertFalse(self._post(type="").json()["ok"])
+        self.assertFalse(self._post(country="India", registration="123").json()["ok"], "Indian GSTIN is still checked")
+        self.assertEqual(self._post(website="http://spam", company="Robot Ltd").json(), {"ok": True})
+        self.assertFalse(self.env["res.partner"].search([("name", "=", "Robot Ltd")]))
+        ok = self._post(country="India", registration="33ABCDE1234F1Z5", email="a@in-test.in", company="Chennai Seals")
+        self.assertEqual(ok.json(), {"ok": True})
+        self.assertEqual(self.env["res.partner"].search([("name", "=", "Chennai Seals")]).vat, "33ABCDE1234F1Z5")

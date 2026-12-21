@@ -3,7 +3,7 @@
     "summary": "Suppliers sign up and get in at once, Amazon Business style: distributors list their catalogue, "
                "manufacturers see jobs and quote their own price, and can switch on the full Floor for their shop. "
                "We compare quotes, add our markup and award the job as a purchase order. Trust grows from New to Verified to Trusted.",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "category": "Purchase",
     "author": "NAutomation Labs Private Limited",
     "license": "AGPL-3",
