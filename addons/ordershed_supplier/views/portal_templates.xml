@@ -5,7 +5,7 @@
         <t t-call="website.layout">
             <div class="container py-5" style="max-width: 46rem" id="os_join">
                 <h1 class="mb-1">Sell on OrderShed</h1>
-                <p class="lead text-muted mb-4">Get orders from buyers across India and abroad. Sign up in two minutes and start right away.</p>
+                <p class="lead text-muted mb-4">Reach buyers across India. Makers and distributors from any country can join. Sign up in two minutes; it costs nothing.</p>
 
                 <div t-if="error" class="alert alert-warning" t-out="error"/>
 
@@ -43,11 +43,35 @@
                             <input name="phone" type="tel" class="form-control" required="1" maxlength="30" t-att-value="values.get('phone')"/></div>
                         <div class="col-md-6"><label class="form-label">City</label>
                             <input name="city" class="form-control" maxlength="80" t-att-value="values.get('city')"/></div>
-                        <div class="col-md-6"><label class="form-label">GSTIN <span class="text-muted small">optional</span></label>
-                            <input name="gstin" class="form-control" maxlength="15" t-att-value="values.get('gstin')"/></div>
+                        <div class="col-md-6"><label class="form-label">Country</label>
+                            <select name="country_id" class="form-select">
+                                <t t-foreach="countries" t-as="c">
+                                    <option t-att-value="c.id" t-att-selected="c.id == country or None" t-out="c.name"/>
+                                </t>
+                            </select></div>
+                        <div class="col-md-6"><label class="form-label">GSTIN or company registration number <span class="text-muted small">optional</span></label>
+                            <input name="gstin" class="form-control" maxlength="40" t-att-value="values.get('gstin')"/></div>
+                        <div class="col-md-6"><label class="form-label">Website <span class="text-muted small">optional</span></label>
+                            <input name="website" class="form-control" maxlength="160" t-att-value="values.get('website')"/></div>
                         <div class="col-12"><label class="form-label">What you make or sell</label>
                             <input name="what" class="form-control" maxlength="300" placeholder="e.g. CNC turning and VMC, or bearings and fasteners"
                                    t-att-value="values.get('what')"/></div>
+                        <div class="col-12"><label class="form-label">Brands you make or are authorised to sell <span class="text-muted small">optional</span></label>
+                            <input name="brands" class="form-control" maxlength="300" placeholder="e.g. your own brand, or the brands you distribute"
+                                   t-att-value="values.get('brands')"/></div>
+                        <div class="col-12" t-if="groups">
+                            <label class="form-label">Categories you supply <span class="text-muted small">tick all that apply</span></label>
+                            <div class="row g-3">
+                                <div class="col-md-4" t-foreach="groups" t-as="g">
+                                    <div class="fw-bold small text-muted mb-1" t-out="g[0]"/>
+                                    <label class="form-check d-block" t-foreach="g[1]" t-as="cat">
+                                        <input type="checkbox" name="categories" class="form-check-input" t-att-value="cat.id"
+                                               t-att-checked="cat.id in picked or None"/>
+                                        <span class="form-check-label small" t-out="cat.name"/>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                         <div class="col-md-6"><label class="form-label">Choose a password</label>
                             <input name="password" type="password" class="form-control" required="1" minlength="8" autocomplete="new-password"/></div>
                         <div class="col-12">
@@ -59,7 +83,7 @@
                     </div>
                     <button class="btn btn-primary btn-lg mt-4" type="submit">Create my account</button>
                     <p class="small text-muted mt-3 mb-0">Already have an account? <a href="/web/login?redirect=/my/supplier">Sign in</a>.
-                        Signing up doesn't guarantee orders. New suppliers start with small jobs; bigger jobs open after our team visits you.</p>
+                        Signing up doesn't guarantee orders. New suppliers start with small jobs; bigger jobs open once our team has verified you, by a visit in India or by documents overseas.</p>
                 </form>
 
                 <div class="row g-3 mt-5 text-center small">

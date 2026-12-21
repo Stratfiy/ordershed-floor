@@ -18,6 +18,12 @@ class ResPartner(models.Model):
              "Trusted: after good orders; sees every job.",
     )
     os_processes = fields.Char("What they make or sell")
+    os_registration = fields.Char("Company registration number", help="For suppliers outside India, who have no GSTIN.")
+    os_brands = fields.Char("Brands they hold", help="Brands the supplier makes or is authorised to sell.")
+    os_category_ids = fields.Many2many(
+        "product.category", "os_supplier_category_rel", "partner_id", "category_id", string="Categories they supply",
+        help="Catalogue categories chosen at sign-up. Used to send them the right enquiries.",
+    )
     os_wants_floor = fields.Boolean("Wants the full Floor", help="Asked to run their shop on Floor when signing up.")
     os_quote_ids = fields.One2many("os.supplier.quote", "supplier_id", "Quotes")
 

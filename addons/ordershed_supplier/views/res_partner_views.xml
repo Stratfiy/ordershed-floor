@@ -18,6 +18,9 @@
                             <field name="os_supplier_type"/>
                             <field name="os_trust" widget="badge"/>
                             <field name="os_processes"/>
+                            <field name="os_brands"/>
+                            <field name="os_registration"/>
+                            <field name="os_category_ids" widget="many2many_tags"/>
                             <field name="os_wants_floor"/>
                         </group>
                     </group>

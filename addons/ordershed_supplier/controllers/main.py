@@ -22,6 +22,31 @@ def _clip(value, n=160):
     return (value or "").strip()[:n]
 
 
+GROUPS = ("Made", "Sourced", "Spares")
+
+
+def _form_values(kind, values, error):
+    """Everything the sign-up page needs: countries, and catalogue categories by group."""
+    env = request.env
+    Cat = env["product.category"].sudo()
+    groups = []
+    for name in GROUPS:
+        top = Cat.search([("name", "=", name), ("parent_id", "=", False)], limit=1)
+        if top:
+            groups.append((name, Cat.search([("parent_id", "=", top.id)], order="name")))
+    india = env.ref("base.in", raise_if_not_found=False)
+    try:
+        country = int(values.get("country_id") or 0)
+    except (TypeError, ValueError):
+        country = 0
+    return {
+        "kind": kind, "values": values, "error": error, "groups": groups,
+        "countries": env["res.country"].sudo().search([], order="name"),
+        "country": country or (india.id if india else 0),
+        "picked": {int(c) for c in request.httprequest.form.getlist("categories") if c.isdigit()},
+    }
+
+
 def _supplier():
     """The signed-in user's supplier company, or None."""
     user = request.env.user
@@ -57,14 +82,13 @@ class SupplierPortal(http.Controller):
         if _supplier():
             return request.redirect("/my/supplier")
         kind = kw.get("type") if kw.get("type") in TYPES else ""
-        return request.render("ordershed_supplier.join_page", {"kind": kind, "values": kw, "error": None})
+        return request.render("ordershed_supplier.join_page", _form_values(kind, kw, None))
 
     @http.route("/suppliers/join/submit", type="http", auth="public", methods=["POST"], website=True)
     def join_submit(self, **post):
         def again(error):
             values = {k: v for k, v in post.items() if k not in ("password", "csrf_token")}
-            return request.render("ordershed_supplier.join_page",
-                                  {"kind": post.get("type"), "values": values, "error": error})
+            return request.render("ordershed_supplier.join_page", _form_values(post.get("type"), values, error))
 
         if post.get("website_url"):  # hidden field only robots fill in
             return request.redirect("/")
@@ -73,6 +97,17 @@ class SupplierPortal(http.Controller):
         email, phone = _clip(post.get("email")).lower(), _clip(post.get("phone"), 30)
         city, gstin = _clip(post.get("city"), 80), _clip(post.get("gstin"), 15).upper()
         what = _clip(post.get("what"), 300)
+        brands, website = _clip(post.get("brands"), 300), _clip(post.get("website"), 160)
+        india = request.env.ref("base.in", raise_if_not_found=False)
+        try:
+            country = request.env["res.country"].sudo().browse(int(post.get("country_id") or 0)).exists()
+        except (TypeError, ValueError):
+            country = request.env["res.country"]
+        country = country or india
+        in_india = bool(india and country == india)
+        cat_ids = [int(c) for c in request.httprequest.form.getlist("categories") if c.isdigit()]
+        categories = request.env["product.category"].sudo().browse(cat_ids).exists().filtered(
+            lambda c: c.parent_id.name in GROUPS and not c.parent_id.parent_id)
         password = post.get("password") or ""
         if kind not in TYPES:
             return again("Please choose what you do: sell from stock, or make to drawing.")
@@ -82,19 +117,21 @@ class SupplierPortal(http.Controller):
             return again("Please enter a valid email. It is your login.")
         if len(password) < 8:
             return again("Please choose a password of at least 8 characters.")
-        if gstin and not re.match(r"^[0-9A-Z]{15}$", gstin):
+        if in_india and gstin and not re.match(r"^[0-9A-Z]{15}$", gstin):
             return again("A GSTIN has 15 letters and numbers. Leave it blank if you don't have it to hand.")
         Users = request.env["res.users"].sudo()
         if Users.with_context(active_test=False).search_count([("login", "=ilike", email)], limit=1):
             return again("This email already has a login. Please sign in instead.")
 
         Partner = request.env["res.partner"].sudo()
-        india = request.env.ref("base.in", raise_if_not_found=False)
         company = Partner.create({
             "name": company_name, "is_company": True, "city": city, "phone": phone, "email": email,
-            "vat": gstin or False, "country_id": india.id if india else False,
+            "vat": (gstin or False) if in_india else False,
+            "os_registration": False if in_india else (_clip(post.get("gstin"), 40) or False),
+            "country_id": country.id if country else False, "website": website or False,
             "os_supplier_type": kind, "os_trust": "new", "os_is_seller": True,
-            "os_processes": what, "os_wants_floor": kind == "manufacturer" and bool(post.get("floor")),
+            "os_processes": what, "os_brands": brands or False, "os_category_ids": [(6, 0, categories.ids)],
+            "os_wants_floor": kind == "manufacturer" and bool(post.get("floor")),
         })
         contact = Partner.create({"name": name, "parent_id": company.id, "email": email, "phone": phone, "type": "contact"})
         try:
@@ -106,10 +143,14 @@ class SupplierPortal(http.Controller):
             request.env.cr.rollback()
             return again("We couldn't create your login. Please call us and we'll set it up.")
 
-        details = "%s, %s. %s. GSTIN: %s. Phone %s." % (
+        details = "%s, %s, %s. %s. Categories: %s. Brands: %s. Tax or registration number: %s. Phone %s." % (
             dict(company._fields["os_supplier_type"].selection)[kind], city or "city not given",
-            what or "No description", gstin or "not given", phone)
-        _lead("Supplier sign-up", company, contact, "Supplier sign-up", details + " Visit to verify, then set trust to Verified.")
+            country.name if country else "country not given", what or "No description",
+            ", ".join(categories.mapped("name")) or "none chosen", brands or "not given",
+            _clip(post.get("gstin"), 40) or "not given", phone)
+        check = ("Visit to verify, then set trust to Verified." if in_india
+                 else "Overseas: check company registration and brand authorisation by documents, then set trust to Verified.")
+        _lead("Supplier sign-up", company, contact, "Supplier sign-up", details + " " + check)
         if company.os_wants_floor:
             _lead("Floor interest", company, contact, "Floor interest", "Supplier asked about Floor (optional) for their own shop. " + details)
         request.env.cr.commit()

@@ -53,6 +53,35 @@ class TestSupplierOnboarding(HttpCase):
         catalogue = self.url_open("/my/catalogue")
         self.assertIn("Your catalogue", catalogue.text, "distributors can list products straight away")
 
+    def test_overseas_maker_signs_up_with_categories_and_brands(self):
+        Cat = self.env["product.category"]
+        top = Cat.search([("name", "=", "Sourced"), ("parent_id", "=", False)], limit=1) or Cat.create({"name": "Sourced"})
+        bearings = Cat.search([("name", "=", "Bearings"), ("parent_id", "=", top.id)], limit=1) or Cat.create(
+            {"name": "Bearings", "parent_id": top.id})
+        other = Cat.create({"name": "Not in the catalogue"})
+        korea = self.env.ref("base.kr")
+        page = self.url_open("/suppliers/join")
+        self.assertIn("Categories you supply", page.text)
+        self.assertIn("Bearings", page.text)
+        self.authenticate(None, None)
+        res = self.url_open("/suppliers/join/submit", data=dict(
+            _form(company="Hanil Forging", email="export@hanil-test.kr", city="Gimhae", country_id=str(korea.id),
+                  gstin="KR-123-45-67890", brands="Hanil", website="hanil-test.kr"),
+            categories=[str(bearings.id), str(other.id)], csrf_token=self.csrf_token()))
+        self.assertIn("/my/supplier", res.url)
+        company = self.env["res.users"].search([("login", "=", "export@hanil-test.kr")]).partner_id.commercial_partner_id
+        self.assertEqual(company.country_id, korea)
+        self.assertFalse(company.vat, "a foreign number is not stored as a GSTIN")
+        self.assertEqual(company.os_registration, "KR-123-45-67890")
+        self.assertEqual(company.os_brands, "Hanil")
+        self.assertEqual(company.os_category_ids, bearings, "only catalogue categories are kept")
+        lead = self.env["crm.lead"].search([("partner_id", "=", company.id)])
+        self.assertIn("Overseas", lead.description)
+        self.assertIn("Bearings", lead.description)
+
+    def test_indian_gstin_still_checked(self):
+        self.assertIn("15 letters and numbers", self._join(gstin="BAD").text)
+
     def test_signup_checks(self):
         self.assertIn("at least 8", self._join(password="short").text)
         self.assertIn("choose what you do", self._join(type="").text)
