@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Taken from the pages of ordershed.com on 24 Dec 2026. noupdate: edits made in Floor (AKBAR, Answers) are kept on upgrade. -->
+<odoo noupdate="1">
+    <record id="answer_order" model="akbar.answer">
+        <field name="name">What can I order?</field>
+        <field name="keywords">buy make parts services custom standard capability</field>
+        <field name="audience">all</field>
+        <field name="answer">Custom parts made to your drawing (CNC machining, turning, sheet metal, fabrication, castings and forgings, assemblies) and standard parts from authorised sellers (bearings, fasteners, motion parts, electrical, pneumatics, raw material and more), on one order.</field>
+        <field name="link">https://www.ordershed.com/capabilities/</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="answer_moq" model="akbar.answer">
+        <field name="name">Is there a minimum order?</field>
+        <field name="keywords">moq smallest prototype one piece sample small quantity</field>
+        <field name="audience">all</field>
+        <field name="answer">No. We quote single prototypes and production runs. Small orders cost more per part, and the quote will show it.</field>
+        <field name="link">https://www.ordershed.com/faq/</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="answer_send" model="akbar.answer">
+        <field name="name">What do I need to send for a quote?</field>
+        <field name="keywords">rfq drawing step pdf file information details needed price quotation</field>
+        <field name="audience">all</field>
+        <field name="answer">For custom parts: a drawing (PDF with revision) and a 3D model (STEP). For standard parts: part numbers or a list. Add quantity, material, finish and the date you need it by.</field>
+        <field name="link">https://www.ordershed.com/quote/</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="answer_nda" model="akbar.answer">
+        <field name="name">Can you sign an NDA first?</field>
+        <field name="keywords">confidential secret agreement private nda drawing safe</field>
+        <field name="audience">all</field>
+        <field name="answer">Yes. Choose the NDA option when you send your requirement and your files are handled under our mutual NDA. Drawings go only to the shop that makes the part.</field>
+        <field name="link">https://www.ordershed.com/faq/</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="answer_who" model="akbar.answer">
+        <field name="name">Who makes my parts?</field>
+        <field name="keywords">factory manufacturer shop location partner supplier name</field>
+        <field name="audience">buyer</field>
+        <field name="answer">Partner machine shops in India that we have visited and checked. We place the work, inspect it and answer for it. You deal with us, not the shop.</field>
+        <field name="link">https://www.ordershed.com/quality-compliance/</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="answer_quality" model="akbar.answer">
+        <field name="name">How do you check quality?</field>
+        <field name="keywords">inspection tolerance test certificate report iso coc testing</field>
+        <field name="audience">all</field>
+        <field name="answer">Every custom order is inspected against your drawing before dispatch. On the standard tier (±100 µm) we sample every batch. On the precision tier (±25 µm) we check critical features on every part.</field>
+        <field name="link">https://www.ordershed.com/quality-compliance/</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="answer_progress" model="akbar.answer">
+        <field name="name">Can I see the progress of my order?</field>
+        <field name="keywords">track tracking status where order progress portal follow</field>
+        <field name="audience">buyer</field>
+        <field name="answer">Yes. Choose "Track my order" here and check your email with a code. You then see which of the 12 steps your order has reached, its documents and its shipment.</field>
+        <field name="link">https://www.ordershed.com/how-it-works/</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="answer_pay" model="akbar.answer">
+        <field name="name">How do I pay?</field>
+        <field name="keywords">payment terms advance balance credit invoice bank</field>
+        <field name="audience">buyer</field>
+        <field name="answer">An advance when you approve the quote, and the balance on dispatch. The exact split is on your quote.</field>
+        <field name="link">https://www.ordershed.com/faq/</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="answer_wrong" model="akbar.answer">
+        <field name="name">What if a part is wrong?</field>
+        <field name="keywords">defect reject return refund warranty complaint rework damaged</field>
+        <field name="audience">buyer</field>
+        <field name="answer">Tell us within 30 days of delivery. We check it against the drawing and the inspection report, and remake or refund the part if it is our fault.</field>
+        <field name="link">https://www.ordershed.com/faq/</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="answer_abroad" model="akbar.answer">
+        <field name="name">Do you ship outside India?</field>
+        <field name="keywords">export uk europe usa international freight delivery country abroad</field>
+        <field name="audience">all</field>
+        <field name="answer">Yes, to the UK, Europe and the US. The quote covers freight and export papers, with an estimate of duty at your end.</field>
+        <field name="link">https://www.ordershed.com/import-export/</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="answer_duty" model="akbar.answer">
+        <field name="name">What about import duty?</field>
+        <field name="keywords">customs tariff hs hsn code duty</field>
+        <field name="audience">all</field>
+        <field name="answer">It depends on your part's commodity code. We look it up before we quote.</field>
+        <field name="link">https://www.ordershed.com/import-export/</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="answer_import" model="akbar.answer">
+        <field name="name">Can you import parts into India?</field>
+        <field name="keywords">import foreign abroad source gst rupees</field>
+        <field name="audience">all</field>
+        <field name="answer">Yes. We buy from authorised sellers abroad, clear customs, and invoice you in rupees with GST.</field>
+        <field name="link">https://www.ordershed.com/import-export/</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="answer_price" model="akbar.answer">
+        <field name="name">How long does a quote take, and how is it priced?</field>
+        <field name="keywords">how long quote price cost estimate time when quick fast</field>
+        <field name="audience">buyer</field>
+        <field name="answer">An engineer checks your files, then you get one price covering every line, freight and paperwork. The more complete the drawing, quantity and material, the quicker the quote. I can't promise a fixed time.</field>
+        <field name="link">https://www.ordershed.com/how-it-works/</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="answer_steps" model="akbar.answer">
+        <field name="name">How does an order work, step by step?</field>
+        <field name="keywords">process workflow stages steps how work order after quote</field>
+        <field name="audience">all</field>
+        <field name="answer">Your requirement is received and priced, you approve one quote, and the parts are placed for manufacturing. They are made, tested and packed, then shipped, delivered and invoiced, and the order is closed. You can follow all 12 steps here.</field>
+        <field name="link">https://www.ordershed.com/how-it-works/</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="answer_join" model="akbar.answer">
+        <field name="name">How do I join as a supplier?</field>
+        <field name="keywords">sell vendor register signup sign up partner manufacturer distributor onboard join</field>
+        <field name="audience">supplier</field>
+        <field name="answer">Sign up free on ordershed.com/sell. Distributors list their catalogue; manufacturers see jobs and send their own price. Our team then visits and checks certificates, which opens more jobs to you.</field>
+        <field name="link">https://www.ordershed.com/sell/</field>
+        <field name="sequence">150</field>
+    </record>
+    <record id="answer_trust" model="akbar.answer">
+        <field name="name">Why can't I see every job?</field>
+        <field name="keywords">trust level verified trusted new job hidden visible</field>
+        <field name="audience">supplier</field>
+        <field name="answer">New suppliers see starter jobs. After our team has visited and checked your certificates you are Verified and see more. After good orders you are Trusted and see every job.</field>
+        <field name="link">https://www.ordershed.com/for-manufacturers/</field>
+        <field name="sequence">160</field>
+    </record>
+    <record id="answer_paid" model="akbar.answer">
+        <field name="name">When do suppliers get paid?</field>
+        <field name="keywords">supplier payment bill invoice when paid money msme due</field>
+        <field name="audience">supplier</field>
+        <field name="answer">Payment follows the goods passing our inspection and your invoice matching the order. Your order page shows the status. Ask me for "My shop orders" to see it here.</field>
+        <field name="link">https://www.ordershed.com/for-manufacturers/</field>
+        <field name="sequence">170</field>
+    </record>
+    <record id="answer_floor" model="akbar.answer">
+        <field name="name">What is OS.Floor?</field>
+        <field name="keywords">floor software erp factory digital os.floor app</field>
+        <field name="audience">all</field>
+        <field name="answer">OS.Floor is OrderShed's software for running a shop: enquiries, orders, production, machines, inspection, stock and GST invoices in one place.</field>
+        <field name="link">https://www.ordershed.com/for-manufacturers/</field>
+        <field name="sequence">180</field>
+    </record>
+    <record id="answer_contact" model="akbar.answer">
+        <field name="name">How do I contact you?</field>
+        <field name="keywords">phone email call number address contact person human</field>
+        <field name="audience">all</field>
+        <field name="answer">Email office@nautomationlabs.com or call +91 70757 01878. Or choose "Talk to a person" and the team gets this chat.</field>
+        <field name="link">https://www.ordershed.com/contact/</field>
+        <field name="sequence">190</field>
+    </record>
+    <record id="answer_privacy" model="akbar.answer">
+        <field name="name">What happens to this chat?</field>
+        <field name="keywords">privacy data stored gdpr delete chat record</field>
+        <field name="audience">all</field>
+        <field name="answer">We store the chat to help you and to fix wrong answers. An AI service may read your message and attached files to answer. Email us to have the chat deleted.</field>
+        <field name="link">https://www.ordershed.com/privacy/</field>
+        <field name="sequence">200</field>
+    </record>
+</odoo>

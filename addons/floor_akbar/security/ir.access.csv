@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_chat,AKBAR chats: reviewer,akbar.chat,group_reviewer,rud,
+access_message,AKBAR messages: reviewer,akbar.message,group_reviewer,ru,
+access_action,AKBAR actions: reviewer,akbar.action,group_reviewer,r,
+access_answer,AKBAR answers: reviewer,akbar.answer,group_reviewer,crud,

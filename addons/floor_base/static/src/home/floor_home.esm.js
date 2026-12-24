@@ -42,6 +42,7 @@ const ICONS = {
     till: '<rect x="3.5" y="12" width="17" height="8.5" rx="2"/><path d="M6.5 12 8 4.5h8l1.5 7.5M10 8h4M8 16h8"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
     megaphone: '<path d="M4 10v4a1.5 1.5 0 0 0 1.5 1.5H8l8 4.5V4L8 8.5H5.5A1.5 1.5 0 0 0 4 10Z"/><path d="M19 9.5a3.5 3.5 0 0 1 0 5M8 15.5l1 5h2.5"/>',
+    drone: '<path d="M3 7h6M15 7h6M6 7v2.5M18 7v2.5M6 9.5 9 12M18 9.5 15 12"/><rect x="8.5" y="10" width="7" height="6" rx="2.5"/><circle cx="12" cy="13" r="1"/><path d="M10 16l-1.5 3M14 16l1.5 3"/>',
     flask: '<path d="M9.5 3h5M10.5 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9V3"/><path d="M7.8 15h8.4"/>',
 };
 const SVG =
@@ -50,6 +51,7 @@ const SVG =
 const RULES = [
     [/floor_today|\btoday\b/, "sun", "amber"],
     [/approval/, "check", "green"],
+    [/akbar/, "drone", "blue"],
     [/ordershed/, "cube", "blue"],
     [/floor_social|social/, "megaphone", "rose"],
     [/floor_blog|\bblog\b/, "pen", "violet"],

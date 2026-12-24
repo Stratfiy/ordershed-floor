@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="sale_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.akbar</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Order path" name="os_path">
+                    <group>
+                        <group>
+                            <field name="os_step" string="Now at" />
+                            <field name="os_path_text" string="All 12 steps" />
+                        </group>
+                        <group>
+                            <field name="os_job_ids" string="Shop jobs" readonly="1">
+                                <list><field name="name" /><field name="title" /><field name="state" /><field name="purchase_id" /></list>
+                            </field>
+                        </group>
+                    </group>
+                    <field name="os_update_ids" string="Updates">
+                        <list editable="bottom" delete="0">
+                            <field name="create_date" string="When" readonly="1" />
+                            <field name="step" />
+                            <field name="note" />
+                            <field name="by_id" readonly="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="sale_order_list" model="ir.ui.view">
+        <field name="name">sale.order.list.akbar</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after"><field name="os_step" string="Step" optional="hide" /></field>
+        </field>
+    </record>
+    <record id="purchase_order_form" model="ir.ui.view">
+        <field name="name">purchase.order.form.akbar</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Shop updates" name="os_updates">
+                    <field name="os_update_ids">
+                        <list editable="bottom" delete="0">
+                            <field name="create_date" string="When" readonly="1" />
+                            <field name="step" />
+                            <field name="expected" />
+                            <field name="note" />
+                            <field name="by_id" readonly="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="supplier_job_form" model="ir.ui.view">
+        <field name="name">os.supplier.job.form.akbar</field>
+        <field name="model">os.supplier.job</field>
+        <field name="inherit_id" ref="ordershed_supplier.supplier_job_form" />
+        <field name="arch" type="xml">
+            <field name="needed_by" position="before"><field name="sale_id" /></field>
+        </field>
+    </record>
+
+    <record id="rate_list" model="ir.ui.view">
+        <field name="name">akbar.rate.list</field>
+        <field name="model">akbar.rate</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="process" /><field name="material" />
+                <field name="setup" /><field name="per_kg" /><field name="min_order" />
+                <field name="spread" /><field name="max_kg" /><field name="checked_on" />
+                <field name="currency_id" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+    <record id="action_rates" model="ir.actions.act_window">
+        <field name="name">Rate card</field>
+        <field name="res_model">akbar.rate</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first rate</p>
+            <p>AKBAR gives a rough estimate only when the process and material are here. With nothing here, it sends the request to an engineer.</p>
+        </field>
+    </record>
+    <menuitem id="menu_rates" name="Rate card" parent="floor_akbar.menu_root" action="action_rates" sequence="4" />
+</odoo>

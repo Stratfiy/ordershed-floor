@@ -1,0 +1,77 @@
+# AKBAR, the drone assistant
+
+One assistant in three places: ordershed.com, the buyer and supplier portal, and inside Floor.
+Every answer comes from Floor's own records or from answers the team wrote. The AI finds and words them.
+
+| Add-on | For | What it adds |
+|---|---|---|
+| `floor_akbar` | any Floor | the drone, chats, review queue, written answers, look-ups in every app the person may open, to-dos |
+| `ordershed_akbar` | the OrderShed back office | buyers, suppliers, the 12-step order path, shop updates, rate card, chasing stuck orders |
+
+## The fixed order path
+
+A step counts only when Floor holds the record that proves it (`ordershed_akbar/models/order_path.py`). The AI cannot move an order.
+
+| | Step | Proof in Floor | What AKBAR does |
+|---|---|---|---|
+| 1 | Requirement received | enquiry or quotation | takes the requirement and files, asks for what is missing |
+| 2 | Being priced | quotation has lines | reads the drawing, rough estimate from our rate card, shows jobs to suppliers and takes their price |
+| 3 | Quote sent | quotation sent | tells the buyer and links the quote |
+| 4 | Order confirmed | quotation accepted | |
+| 5 | Placed for manufacturing | all purchase orders confirmed | |
+| 6 | In manufacturing | shop update, or our production order | asks the shop for updates, warns the team of delays |
+| 7 | Testing and inspection | receipt, shop update or an inspection report | |
+| 8 | Passed and packed | every report passed | a failed report shows as a problem |
+| 9 | Shipped | every delivery done | carrier, tracking number, documents |
+| 10 | Delivered | buyer or team recorded it | takes "arrived" or "something is wrong" |
+| 11 | Invoiced in full | nothing left to invoice | amount to pay |
+| 12 | Paid and closed | every invoice paid | |
+
+A daily job (`_os_chase`) gives the order's owner one to-do when a step that waits for us or the shop takes too long. Limits are in `STEPS`.
+
+**For the path to work, link the shop's work to the buyer's order:** set "For buyer order" on the supplier job. Jobs made with
+"AI read requirement" are linked by themselves. A purchase order that has the order number as its source is found too.
+
+## Rules in code
+
+- A person sees records only when signed in, or after typing a six-digit code sent to their email. An email typed in a form proves nothing.
+- A contact without a login sees only what is in their own name. Suppliers never see the buyer; buyers never see the shop or our costs.
+- AKBAR prepares, the person presses Confirm, fixed code saves the values that were on the screen. Each one runs once.
+- A sentence with a price, "48 hours" or "guarantee" that is not in our records is cut, and the chat is put up for review.
+- Limits: 60 messages a day per chat, 1,000 AI answers a day in total, 2 AI answers at the same time, so Floor stays quick for everyone.
+- With the AI off or failing, buttons, forms, tracking and written answers still work.
+
+## Fixing a wrong answer
+
+Floor > AKBAR > To check. Open the chat, press "Write the right answer", save, then "Mark as fixed". It is used from the next question.
+A chat gets there when AKBAR had no answer, hit an error, was marked not helpful, cut a price, or someone asked for a person or reported a problem.
+
+## Going live
+
+1. `scripts/server_deploy.sh`, then on the back office database: `odoo -d nautomationlabs -i ordershed_akbar --stop-after-init`
+   (for a factory's own Floor: `-i floor_akbar`).
+2. Settings > Technical > System Parameters:
+
+| Key | Start | Meaning |
+|---|---|---|
+| `floor_akbar.on` | 1 | 0 hides AKBAR everywhere |
+| `floor_akbar.public` | 0 | 1 lets website visitors and portal users chat |
+| `floor_akbar.ai` | 0 | 1 uses the AI model |
+| `floor_akbar.team_email` | empty | who hears about new requirements and people who want a person (empty: the company's email) |
+| `floor_akbar.model`, `floor_akbar.region` | Nova Pro, Mumbai | the Bedrock model |
+| `floor_akbar.ai_calls_per_day`, `ai_at_once`, `messages_per_chat_day`, `keep_days` | 1000, 2, 60, 365 | limits, and days a chat is kept |
+
+3. For the AI, the server's own AWS role needs one permission (no key is stored):
+   `bedrock:InvokeModel` on `arn:aws:bedrock:*:<account>:inference-profile/apac.amazon.nova-pro-v1:0` and
+   `arn:aws:bedrock:*::foundation-model/amazon.nova-pro-v1:0`. Containers also need the instance's metadata hop limit at 2.
+4. Fill AKBAR > Rate card for rough estimates. While it is empty, AKBAR gives none.
+
+## Daily check from the Agent-AKBAR repo
+
+`GET /akbar/v1/review` with a reviewer's API key returns counts, reasons and links. No names or chat text leave Floor.
+
+## Tests
+
+`odoo -d <db> -u floor_akbar,ordershed_akbar --test-tags /floor_akbar,/ordershed_akbar --stop-after-init`
+
+`akbar.js` is copied to the website repo (`orsdershed-site/akbar.js`). Change it here first.

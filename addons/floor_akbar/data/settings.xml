@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Settings > Technical > System Parameters. noupdate: what you change is kept on upgrade. -->
+<odoo noupdate="1">
+    <function model="akbar.brain" name="_default_settings" />
+</odoo>
