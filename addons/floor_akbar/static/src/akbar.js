@@ -20,6 +20,7 @@
 
   function call(data) {
     data.token = keep(KEY) || undefined;
+    if (inFloor) data.page = location.pathname;
     return fetch(URL_, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, off: r.status === 404 }; }); });
   }
@@ -192,7 +193,7 @@
       c.items.forEach(function (b) {
         var x = el("button", "chip", b.label); x.type = "button";
         x.addEventListener("click", function () {
-          if (b.form) { track("form", { form: b.form }); ask({ op: "form", form: b.form }, null, "Getting the form"); }
+          if (b.form) { track("form", { form: b.form }); ask({ op: "form", form: b.form, values: b.values }, null, "Getting the form"); }
           else if (b.do) ask({ op: "do", do: b.do });
           else if (b.say) say(b.say);
         });
@@ -231,7 +232,7 @@
         if (f.type === "choice") { i = el("select"); i.appendChild(el("option", null, "Choose")).value = ""; f.choices.forEach(function (o) { var x = el("option", null, o[1]); x.value = o[0]; i.appendChild(x); }); if (f.required && f.choices.length === 1) i.value = f.choices[0][0]; }
         else if (f.type === "long") i = el("textarea");
         else { i = el("input"); i.type = { number: "text", date: "date", email: "email", phone: "tel" }[f.type] || "text"; if (f.type === "number") i.inputMode = "decimal"; var ac = { name: "name", company: "organization", email: "email", phone: "tel" }[f.key]; if (ac) i.autocomplete = ac; }
-        i.name = f.key; if (c.values[f.key]) i.value = c.values[f.key]; if (f.required) i.setAttribute("aria-required", "true");
+        i.name = f.key; if (f.hint) i.placeholder = f.hint; if (c.values[f.key]) i.value = c.values[f.key]; if (f.required) i.setAttribute("aria-required", "true");
         lab.appendChild(i); n.appendChild(lab);
       });
       if (c.files) { var at = el("button", "chip", "Attach a drawing or list"); at.type = "button"; at.addEventListener("click", function () { pick.click(); }); n.appendChild(at); }

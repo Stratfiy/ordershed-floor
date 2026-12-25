@@ -124,6 +124,8 @@ class Akbar(http.Controller):
             return self._open(Brain, Chat, chat, channel, user, data)
         if not chat:
             return _reply({"ok": False, "gone": True, "error": "This chat has ended. Please start a new one."})
+        if channel == "floor" and isinstance(data.get("page"), str):
+            chat.page = data["page"][:200]  # so "this order" means the one on the screen
         try:
             return getattr(self, "_op_" + op)(Brain, chat, data)
         except UserError as exc:

@@ -47,6 +47,9 @@ class AkbarBrain(models.AbstractModel):
         if chat._is_staff():
             lines.append("You are talking to %s, who works here. Amounts are in %s. They see only what their login allows." % (
                 chat.user_id.name, self.env.company.currency_id.name))
+            here = self._page_record(chat)
+            if here:
+                lines.append("On their screen now: %s %s. \"This\" or \"it\" may mean that." % (here._description.lower(), here.display_name))
         return lines
 
     @api.model
@@ -90,6 +93,24 @@ class AkbarBrain(models.AbstractModel):
             turn.learn(result)
             return result[:20000]
         return super()._use(turn, call)
+
+    @api.model
+    def _page_record(self, chat):
+        """The record open on the person's screen, if they may read it. Taken from the page address."""
+        parts = [p for p in (chat.page or "").split("/") if p]
+        if len(parts) < 3 or parts[0] != "odoo" or not parts[-1].isdigit():
+            return None
+        slug = parts[-2]
+        if slug.startswith("m-"):
+            slug = slug[2:]
+        model = slug if slug in self.env else None
+        if not model:
+            domain = [("id", "=", int(slug[7:]))] if slug.startswith("action-") and slug[7:].isdigit() else [("path", "=", slug)]
+            model = self.env["ir.actions.act_window"].sudo().search(domain, limit=1).res_model
+        if not model or model not in self.env or self.env[model]._abstract or not self.env[model].has_access("read"):
+            return None
+        record = self.env[model].browse(int(parts[-1])).exists()
+        return record if record and record.has_access("read") else None
 
     # ------------------------------------------------------------ look-ups
     @api.model

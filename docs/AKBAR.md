@@ -6,6 +6,7 @@ Every answer comes from Floor's own records or from answers the team wrote. The 
 | Add-on | For | What it adds |
 |---|---|---|
 | `floor_akbar` | any Floor | the drone, chats, review queue, written answers, look-ups in every app the person may open, to-dos |
+| `floor_akbar_buy` | any Floor with Purchase (installs by itself) | the whole purchase cycle, from request to paid |
 | `ordershed_akbar` | the OrderShed back office | buyers, suppliers, the 12-step order path, shop updates, rate card, chasing stuck orders |
 
 ## The fixed order path
@@ -31,6 +32,27 @@ A daily job (`_os_chase`) gives the order's owner one to-do when a step that wai
 
 **For the path to work, link the shop's work to the buyer's order:** set "For buyer order" on the supplier job. Jobs made with
 "AI read requirement" are linked by themselves. A purchase order that has the order number as its source is found too.
+
+## Buying (request to paid)
+
+Staff can type what they want, attach a paper, or only use the buttons. After each step AKBAR shows the next one, already filled in.
+
+| Step | AKBAR does it with | Fixed check before it is saved |
+|---|---|---|
+| Request | Ask to buy (anyone in the company) | items matched to Floor; new ones are marked |
+| Ask vendors | Ask vendors for prices, up to 5, with email | vendor name must fit one vendor; not asked twice |
+| Price | Enter a vendor's price | every item needs a price |
+| Compare | table: total, delivery date, past on-time orders | plain arithmetic; AKBAR marks the lowest and never chooses |
+| Order | Confirm an order | approval rules hold; others can be cancelled |
+| Approve | Approve or reject | only the named approver; a reason to reject |
+| Goods in | Receive goods, all or part, with a lot or heat number | never more than ordered |
+| Bill | Enter a vendor's bill, from a photo or typed | same bill twice is refused; total compared with order and receipt |
+| Post | Check and post a bill | ordered, received and billed must agree, and the paper's total within 1 rupee |
+| Paid | Record a payment made | never more than is due. It records; it moves no money |
+
+Also: add a vendor, remind a vendor, cancel an order, low stock, price history, new enquiry, draft quotation.
+Every action runs with the person's own rights. If the document changed after it was shown, AKBAR stops and asks to start again.
+Not covered: goods sent back, credit notes, serial numbers, foreign-currency landed cost, paying through a bank.
 
 ## Rules in code
 
@@ -59,6 +81,7 @@ A chat gets there when AKBAR had no answer, hit an error, was marked not helpful
 | `floor_akbar.ai` | 0 | 1 uses the AI model |
 | `floor_akbar.team_email` | empty | who hears about new requirements and people who want a person (empty: the company's email) |
 | `floor_akbar.model`, `floor_akbar.region` | Nova Pro, Mumbai | the Bedrock model |
+| `floor_akbar.ai_tokens_per_month` | 5000000 | stops the AI for this Floor until the 1st; buttons and forms keep working |
 | `floor_akbar.ai_calls_per_day`, `ai_at_once`, `messages_per_chat_day`, `keep_days` | 1000, 2, 60, 365 | limits, and days a chat is kept |
 
 3. For the AI, the server's own AWS role needs one permission (no key is stored):
@@ -72,6 +95,6 @@ A chat gets there when AKBAR had no answer, hit an error, was marked not helpful
 
 ## Tests
 
-`odoo -d <db> -u floor_akbar,ordershed_akbar --test-tags /floor_akbar,/ordershed_akbar --stop-after-init`
+`odoo -d <db> -u floor_akbar,ordershed_akbar --test-tags /floor_akbar,/floor_akbar_buy,/ordershed_akbar --stop-after-init`
 
 `akbar.js` is copied to the website repo (`orsdershed-site/akbar.js`). Change it here first.
