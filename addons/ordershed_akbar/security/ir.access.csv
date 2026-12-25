@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_update_sales,Order updates: sales,os.order.update,sales_team.group_sale_salesman,cru,
+access_update_purchase,Order updates: purchase,os.order.update,purchase.group_purchase_user,cru,
+access_rate_sales,Rate card: sales,akbar.rate,sales_team.group_sale_salesman,r,
+access_rate_manager,Rate card: sales manager,akbar.rate,sales_team.group_sale_manager,crud,

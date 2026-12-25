@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="chat_list" model="ir.ui.view">
+        <field name="name">akbar.chat.list</field>
+        <field name="model">akbar.chat</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-bf="review == 'check'">
+                <field name="last_on" string="Last message" />
+                <field name="name" string="Who" />
+                <field name="channel" widget="badge" />
+                <field name="last_text" />
+                <field name="message_count" string="Messages" />
+                <field name="review" widget="badge" decoration-warning="review == 'check'" decoration-success="review == 'fixed'" />
+                <field name="review_reason" />
+            </list>
+        </field>
+    </record>
+    <record id="chat_form" model="ir.ui.view">
+        <field name="name">akbar.chat.form</field>
+        <field name="model">akbar.chat</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_fixed" type="object" string="Mark as fixed" class="btn-primary" invisible="review != 'check'" />
+                    <button name="action_write_answer" type="object" string="Write the right answer" />
+                    <field name="review" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1" /></h1></div>
+                    <div class="alert alert-warning" role="status" invisible="review != 'check'"><field name="review_reason" readonly="1" /></div>
+                    <group>
+                        <group>
+                            <field name="channel" readonly="1" />
+                            <field name="partner_id" readonly="1" />
+                            <field name="email" readonly="1" />
+                            <field name="page" readonly="1" />
+                        </group>
+                        <group>
+                            <field name="create_date" string="Started" readonly="1" />
+                            <field name="last_on" string="Last message" readonly="1" />
+                            <field name="reviewer_id" readonly="1" />
+                            <field name="review_note" placeholder="What was wrong and what you changed" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Chat" name="chat">
+                            <field name="message_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="When" />
+                                    <field name="author" widget="badge" />
+                                    <field name="body" />
+                                    <field name="rating" />
+                                    <field name="rating_note" optional="show" />
+                                    <field name="ms" optional="hide" />
+                                    <field name="tokens" optional="hide" />
+                                    <field name="error" optional="hide" />
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="author" />
+                                        <field name="body" />
+                                        <field name="rating" />
+                                        <field name="rating_note" />
+                                        <field name="tool_log" />
+                                        <field name="cards" />
+                                        <field name="model" />
+                                        <field name="tokens" />
+                                        <field name="ms" />
+                                        <field name="error" />
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Prepared and confirmed" name="actions">
+                            <field name="action_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="When" />
+                                    <field name="kind" />
+                                    <field name="summary" />
+                                    <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'" />
+                                    <field name="result" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="chat_search" model="ir.ui.view">
+        <field name="name">akbar.chat.search</field>
+        <field name="model">akbar.chat</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message_ids" string="Words in the chat" filter_domain="[('message_ids.body', 'ilike', self)]" />
+                <field name="partner_id" />
+                <field name="email" />
+                <filter name="to_check" string="To check" domain="[('review', '=', 'check')]" />
+                <filter name="errors" string="With errors" domain="[('message_ids.error', '!=', False)]" />
+                <filter name="disliked" string="Marked not helpful" domain="[('message_ids.rating', '=', 'down')]" />
+                <separator />
+                <filter name="website" string="Website" domain="[('channel', '=', 'website')]" />
+                <filter name="portal" string="Portal" domain="[('channel', '=', 'portal')]" />
+                <filter name="floor" string="Inside Floor" domain="[('channel', '=', 'floor')]" />
+                <group>
+                    <filter name="by_reason" string="Why it needs checking" context="{'group_by': 'review_reason'}" />
+                    <filter name="by_channel" string="Where" context="{'group_by': 'channel'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_check" model="ir.actions.act_window">
+        <field name="name">Chats to check</field>
+        <field name="res_model">akbar.chat</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_check': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to check</p>
+            <p>Chats land here when AKBAR had no answer, hit an error, was marked not helpful, or someone asked for a person.</p>
+        </field>
+    </record>
+    <record id="action_chats" model="ir.actions.act_window">
+        <field name="name">All chats</field>
+        <field name="res_model">akbar.chat</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="answer_list" model="ir.ui.view">
+        <field name="name">akbar.answer.list</field>
+        <field name="model">akbar.answer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="answer" />
+                <field name="audience" />
+            </list>
+        </field>
+    </record>
+    <record id="answer_form" model="ir.ui.view">
+        <field name="name">akbar.answer.form</field>
+        <field name="model">akbar.answer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" placeholder="e.g. Is there a minimum order?" />
+                        <field name="answer" placeholder="Exactly what we are happy for AKBAR to say" />
+                        <field name="keywords" placeholder="e.g. moq smallest prototype one piece" />
+                        <field name="audience" />
+                        <field name="link" />
+                        <field name="active" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_answers" model="ir.actions.act_window">
+        <field name="name">Answers</field>
+        <field name="res_model">akbar.answer</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p>What AKBAR may say about the company. Change one here and it is used from the next question.</p></field>
+    </record>
+
+    <menuitem id="menu_root" name="AKBAR" sequence="47" web_icon="floor_akbar,static/description/icon.png" groups="group_reviewer" />
+    <menuitem id="menu_check" name="To check" parent="menu_root" action="action_check" sequence="1" />
+    <menuitem id="menu_chats" name="All chats" parent="menu_root" action="action_chats" sequence="2" />
+    <menuitem id="menu_answers" name="Answers" parent="menu_root" action="action_answers" sequence="3" />
+</odoo>

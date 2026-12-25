@@ -11,6 +11,7 @@ A product of NAutomation Labs Private Limited.
 ## Docs
 - [Architecture](docs/ARCHITECTURE.md) — marketplace + linked Floor, order types, rules, modules, AI
 - [Modules](docs/MODULES.md) — full feature checklist, tagged CE / OCA / Build
+- [AKBAR](docs/AKBAR.md) — the drone assistant: order path, rules, going live
 - [Porting to 20](docs/PORTING_20.md) — how OCA modules are ported, and what changed
 
 ## Run locally

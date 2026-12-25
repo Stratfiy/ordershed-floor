@@ -1,3 +1,5 @@
 python-barcode
 python-dateutil
 markdown2
+# floor_akbar: AWS sign-in for the AI model (uses the server's role, no key)
+boto3

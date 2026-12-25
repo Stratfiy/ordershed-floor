@@ -13,6 +13,7 @@ APPS = {
     "floor_base.menu_floor_today": (0, None),
     "floor_approvals.menu_root": (0.5, None),
     "ordershed_connector.menu_root": (1, "OrderShed jobs"),
+    "floor_akbar.menu_root": (0.7, None),
     "crm.crm_menu_root": (2, "Enquiries"),
     "sale.sale_menu_root": (3, "Sales"),
     "purchase.menu_purchase_root": (4, "Purchase"),

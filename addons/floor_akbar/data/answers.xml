@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Starter answers. noupdate: edits made in Floor are kept on upgrade. -->
+<odoo noupdate="1">
+    <record id="answer_what" model="akbar.answer">
+        <field name="name">What can AKBAR do in Floor?</field>
+        <field name="keywords">akbar help what can you do assistant bot drone</field>
+        <field name="audience">staff</field>
+        <field name="answer">I look things up in every Floor app you can open: enquiries, quotes, orders, purchase, production, machines, inspection, stock, invoices and approvals. I can also make a to-do for you. I show you what I will save, and nothing is saved until you press Confirm.</field>
+    </record>
+</odoo>

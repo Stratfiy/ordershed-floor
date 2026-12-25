@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="need_list" model="ir.ui.view">
+        <field name="name">floor.need.list</field>
+        <field name="model">floor.need</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" /><field name="user_id" /><field name="line_ids" widget="many2many_tags" string="Items" />
+                <field name="needed_by" />
+                <field name="state" widget="badge" decoration-warning="state == 'asked'" decoration-info="state in ('quotes', 'ordered')" decoration-success="state == 'received'" />
+            </list>
+        </field>
+    </record>
+    <record id="need_form" model="ir.ui.view">
+        <field name="name">floor.need.form</field>
+        <field name="model">floor.need</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="state" widget="statusbar" statusbar_visible="asked,quotes,ordered,received" /></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" /></h1></div>
+                    <group>
+                        <group><field name="user_id" /><field name="needed_by" /></group>
+                        <group><field name="reason" /><field name="refused" /></group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="name" /><field name="product_id" /><field name="quantity" /><field name="uom_id" />
+                        </list>
+                    </field>
+                    <field name="purchase_ids" readonly="1" groups="purchase.group_purchase_user">
+                        <list>
+                            <field name="name" /><field name="partner_id" /><field name="floor_priced_on" /><field name="date_planned" />
+                            <field name="amount_untaxed" /><field name="state" widget="badge" /><field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="action_need" model="ir.actions.act_window">
+        <field name="name">Buying requests</field>
+        <field name="res_model">floor.need</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No requests yet</p><p>Anyone can ask here, or tell AKBAR what is needed.</p></field>
+    </record>
+    <menuitem id="menu_need" name="Buying requests" parent="purchase.menu_procurement_management" action="action_need" sequence="0" />
+</odoo>
