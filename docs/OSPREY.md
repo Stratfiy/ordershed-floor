@@ -1,4 +1,4 @@
-# Osprey, the drone assistant
+# Osprey, the assistant
 
 Its first name was AKBAR, so the add-ons, settings and code still say `akbar`. People using it only see Osprey.
 
@@ -7,7 +7,7 @@ Every answer comes from Floor's own records or from answers the team wrote. The 
 
 | Add-on | For | What it adds |
 |---|---|---|
-| `floor_akbar` | any Floor | the drone, chats, review queue, written answers, look-ups in every app the person may open, to-dos |
+| `floor_akbar` | any Floor | the chat window, stored chats, review queue, written answers, look-ups in every app the person may open, to-dos |
 | `floor_akbar_buy` | any Floor with Purchase (installs by itself) | the whole purchase cycle, from request to paid |
 | `ordershed_akbar` | the OrderShed back office | buyers, suppliers, the 12-step order path, shop updates, rate card, chasing stuck orders |
 

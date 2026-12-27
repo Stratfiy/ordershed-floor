@@ -205,7 +205,7 @@ class TestAkbar(AkbarCase):
         with self.assertRaises(AccessError):
             self.env["akbar.chat"].with_user(talk.record.user_id).search([])
 
-    def test_pages_of_floor_carry_the_drone(self):
+    def test_pages_of_floor_carry_the_assistant(self):
         page = self.url_open("/web/login").text
         self.assertIn("web.assets_frontend", page)
 

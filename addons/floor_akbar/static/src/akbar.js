@@ -1,12 +1,12 @@
 /** @odoo-module ignore **/
-/* Osprey, the drone assistant. One file for every place it flies:
+/* Osprey, the OrderShed assistant. One file for every place it appears:
      - ordershed.com:  <script src="/akbar.js" data-endpoint="/api/floor/akbar/" defer></script>
      - Floor (portal and back office): loaded by the add-on floor_akbar, endpoint /akbar/v1
    This file lives in ordershed-floor/addons/floor_akbar/static/src/akbar.js. The website keeps an exact copy.
    Everything shown comes from the server as data and is written as text, never as HTML. */
 (function () {
   "use strict";
-  if (window.top !== window.self || document.getElementById("akbar-drone")) return;
+  if (window.top !== window.self || document.getElementById("osprey-chat")) return;
   var tag = document.currentScript, set = (tag && tag.dataset) || {};
   var URL_ = set.endpoint || "/akbar/v1";
   var inFloor = !set.endpoint && /^\/(odoo|web)(\/|$|\?)/.test(location.pathname) && !/^\/web\/(login|signup|reset)/.test(location.pathname);
@@ -25,34 +25,28 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, off: r.status === 404 }; }); });
   }
 
-  // ---- the drone ------------------------------------------------------------------------
-  // White body, blue arms: reads on the dark website, on white Floor pages and in the chat header.
-  var DRONE = '<svg class="drone" viewBox="0 0 132 92" aria-hidden="true"><g class="fly">' +
-    '<g stroke="#8FB2E3" stroke-width="4" stroke-linecap="round"><path d="M52 40 38 24M80 40 94 24"/></g>' +
-    '<g class="rot" fill="#DCE6F5" stroke="#5B8BD0" stroke-width="1.4"><ellipse cx="38" cy="21" rx="17" ry="3.4"/><ellipse cx="94" cy="21" rx="17" ry="3.4"/></g>' +
-    '<g stroke="#5B8BD0" stroke-width="6" stroke-linecap="round"><path d="M48 48 24 40M84 48l24-8"/><path d="M24 41v-7M108 41v-7" stroke-width="5"/></g>' +
-    '<g class="rot" fill="#fff" stroke="#5B8BD0" stroke-width="1.8"><ellipse cx="24" cy="32" rx="22" ry="4.2"/><ellipse cx="108" cy="32" rx="22" ry="4.2"/></g>' +
-    '<path d="M50 66 43 78M82 66l7 12M37 78h13M82 78h13" stroke="#5B8BD0" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
-    '<path class="beam" d="M58 62 40 92h52L74 62z" fill="#6FA8DC" opacity="0"/>' +
-    '<rect x="41" y="36" width="50" height="31" rx="14" fill="#fff" stroke="#5B8BD0" stroke-width="2.4"/>' +
-    '<path d="M54 42.5h24" stroke="#BFD3F2" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<circle cx="66" cy="54" r="9.4" fill="#0B2A5B"/><circle class="eye" cx="66" cy="54" r="5.4" fill="#6FA8DC"/><circle class="glint" cx="68" cy="52" r="1.8" fill="#fff"/>' +
-    '<circle class="led" cx="49" cy="55" r="2.2" fill="#2F6BAD"/><circle class="led" cx="83" cy="55" r="2.2" fill="#2F6BAD"/></g></svg>';
+  // ---- the mascot: an osprey in a safety helmet, with a hex nut on its chest ---------------
+  // White edges keep it clear on the dark website, on white Floor pages and in the chat header.
+  var BIRD = '<svg class="bird" viewBox="0 0 120 120" aria-hidden="true"><g class="bob"><path d="M17 118C15 91 31 77 60 77s45 14 43 41z" fill="#2F6BAD" stroke="#fff" stroke-width="2.5"/><path d="M41 118c-3-20 4-34 19-34s22 14 19 34z" fill="#fff"/><path d="M27 118c-1-10 1-18 6-25M93 118c1-10-1-18-6-25" fill="none" stroke="#0B2A5B" stroke-width="3" stroke-linecap="round"/>' +
+    '<g class="nut"><path d="M60 95l9.5 5.5v11L60 117l-9.5-5.5v-11z" fill="#F2B233" stroke="#0B2A5B" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60" cy="106" r="4" fill="#fff" stroke="#0B2A5B" stroke-width="2.4"/></g>' +
+    '<g class="head"><path d="M27 50c0-22 13-34 33-34s33 12 33 34c0 21-14 33-33 33S27 71 27 50z" fill="#fff" stroke="#8FB2E3" stroke-width="2.2"/><path d="M31 48c8-5 18-4 22 4 2 8-4 15-12 15-3 1-5 3-6 6-4-6-6-16-4-25zM89 48c-8-5-18-4-22 4-2 8 4 15 12 15 3 1 5 3 6 6 4-6 6-16 4-25z" fill="#0B2A5B"/>' +
+    '<g class="eyes"><circle cx="43" cy="56" r="8" fill="#F2B233"/><circle cx="77" cy="56" r="8" fill="#F2B233"/><g class="look"><circle cx="44" cy="56" r="4.8" fill="#0B2A5B"/><circle cx="76" cy="56" r="4.8" fill="#0B2A5B"/><circle cx="45.6" cy="54.4" r="1.8" fill="#fff"/><circle cx="77.6" cy="54.4" r="1.8" fill="#fff"/></g></g>' +
+    '<path d="M52 60c4-4 12-4 16 0 1 8-3 14-8 19-5-5-9-11-8-19z" fill="#33445E"/><path d="M52.4 62c4-3 11-3 15.2 0" fill="none" stroke="#F2B233" stroke-width="3" stroke-linecap="round"/><path d="M29 38C29 17 42 6 60 6s31 11 31 32z" fill="#2F6BAD" stroke="#fff" stroke-width="2.4"/><path d="M53 7c0-3 14-3 14 0v24H53z" fill="#BFD3F2"/><path d="M22 40c0-4 3-6 7-6h62c4 0 7 2 7 6s-3 5-7 5C80 41 40 41 29 45c-4 0-7-1-7-5z" fill="#0B2A5B" stroke="#fff" stroke-width="2.2"/></g></g></svg>';
 
   var CSS = ":host{all:initial}*{box-sizing:border-box}" +
     ".root{--navy:#0B2A5B;--blue:#2F6BAD;--mid:#5B8BD0;--sky:#BFD3F2;--pale:#EEF3FA;--line:#DCE6F5;--soft:#4A5A70;position:fixed;bottom:20px;z-index:1040;font:500 15px/1.45 Figtree,'Segoe UI',system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased}" +
     ".root.right{right:20px}.root.left{left:16px;bottom:14px}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}" +
     ":focus-visible{outline:3px solid var(--mid);outline-offset:2px}" +
     ".launch{display:block;border:0;background:none;padding:0;text-align:center;position:relative}" +
-    ".launch .drone{width:104px;height:auto;display:block;margin:0 auto -4px;filter:drop-shadow(0 8px 8px rgba(11,42,91,.28))}" +
+    ".launch .bird{width:92px;height:auto;display:block;margin:0 auto -9px;filter:drop-shadow(0 8px 8px rgba(11,42,91,.28))}" +
     ".launch .pad{display:inline-block;background:var(--navy);color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:14px;box-shadow:0 8px 20px -8px rgba(11,42,91,.6)}" +
-    ".left .launch .drone{width:64px}.left .launch .pad{display:none}" +
+    ".left .launch .bird{width:62px;margin-bottom:0}.left .launch .pad{display:none}" +
     ".open .launch,.open .hint{display:none}" +
     ".hint{position:absolute;bottom:calc(100% + 6px);width:236px;background:#fff;border-radius:16px;padding:12px 34px 12px 14px;box-shadow:0 16px 40px -12px rgba(11,42,91,.45);font-size:14.5px;text-align:left}" +
     ".right .hint{right:0}.left .hint{left:0}.hint button{border:0;background:none;padding:0;text-align:left;font-weight:600}.hint .x{position:absolute;top:4px;right:4px;width:28px;height:28px;font-size:18px;line-height:1;text-align:center;color:var(--soft);font-weight:500}" +
     ".panel{display:none;flex-direction:column;width:392px;max-width:calc(100vw - 24px);height:min(660px,calc(100vh - 40px));height:min(660px,calc(100dvh - 40px));background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(11,42,91,.55),0 0 0 1px rgba(11,42,91,.08)}" +
     ".open .panel{display:flex}" +
-    ".top{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:10px 10px 10px 14px}.top .drone{width:62px;flex:none}.top b{display:block;font-weight:800;font-size:17px;line-height:1.2}.top small{font-size:13px;color:var(--sky)}.top .who{flex:1;min-width:0}" +
+    ".top{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:10px 10px 10px 14px}.top .bird{width:50px;flex:none}.top b{display:block;font-weight:800;font-size:17px;line-height:1.2}.top small{font-size:13px;color:var(--sky)}.top .who{flex:1;min-width:0}" +
     ".top button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;height:36px;min-width:36px;padding:0 10px;font-size:13px;font-weight:600}" +
     ".log{flex:1;overflow-y:auto;padding:16px 14px;background:var(--pale);display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}" +
     ".m{max-width:88%;padding:10px 14px;border-radius:18px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;border-bottom-left-radius:6px}.m a{color:var(--blue);font-weight:600}" +
@@ -68,30 +62,30 @@
     ".go{border:0;background:var(--navy);color:#fff;border-radius:999px;padding:12px 18px;font-weight:700}.go:disabled{opacity:.5}.no{border:0;background:var(--line);border-radius:999px;padding:12px 18px;font-weight:700}.two{display:flex;gap:8px}.two .go{flex:1}.say{font-size:13.5px;color:var(--soft);margin:0}.say.bad{color:#A5281B;font-weight:600}" +
     ".path{list-style:none;margin:0;padding:0}.path li{position:relative;padding:0 0 11px 28px;color:var(--soft);display:flex;justify-content:space-between;gap:10px}.path li:last-child{padding-bottom:0}.path li::before{content:'';position:absolute;left:3px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--sky);background:#fff;z-index:1}.path li::after{content:'';position:absolute;left:10px;top:16px;bottom:-4px;width:2px;background:var(--sky)}.path li:last-child::after{display:none}" +
     ".path .done{color:var(--navy);font-weight:600}.path .done::before{background:var(--navy);border-color:var(--navy)}.path .done::after{background:var(--navy)}.path .now{color:var(--navy);font-weight:800}.path .now::before{border-color:var(--mid);background:var(--mid);box-shadow:0 0 0 4px var(--line)}.path .skipped::before{border-style:dashed}.path time{font-weight:500;font-size:13px;color:var(--soft);white-space:nowrap}" +
-    ".wait{align-self:flex-start;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px}.wait .drone{width:56px}" +
+    ".wait{align-self:flex-start;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px}.wait .bird{width:48px}" +
     ".files{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;background:#fff}.files span{background:var(--pale);border-radius:10px;padding:4px 4px 4px 10px;font-size:13px;display:flex;align-items:center;gap:2px;max-width:100%}.files button{border:0;background:none;width:26px;height:26px;font-size:16px;line-height:1}" +
     ".bar{display:flex;gap:6px;align-items:flex-end;padding:10px;background:#fff;border-top:1px solid var(--line)}.bar textarea{flex:1;border:2px solid var(--line);border-radius:18px;padding:9px 14px;resize:none;max-height:120px;height:44px;font-size:16px;line-height:1.4;background:#fff}.bar textarea:focus{outline:0;border-color:var(--navy)}" +
     ".ico{border:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pale)}.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ico.send{background:var(--navy);color:#fff}.ico:disabled{opacity:.45}" +
     ".foot{margin:0;padding:0 14px 10px;background:#fff;font-size:12px;color:var(--soft);text-align:center}.foot a{color:inherit}" +
-    ".fly{animation:hover 3.4s ease-in-out infinite}.rot ellipse{animation:spin .16s linear infinite alternate;transform-box:fill-box;transform-origin:center}.led{animation:led 1.6s steps(2) infinite}.eye,.glint{animation:look 6s ease-in-out infinite}" +
-    ".busy .beam{animation:scan 1.1s ease-in-out infinite}.busy .eye,.busy .glint{animation-duration:1.4s}" +
-    "@keyframes hover{0%,100%{transform:translateY(2px) rotate(-1.4deg)}50%{transform:translateY(-4px) rotate(1.4deg)}}.fly{transform-origin:66px 50px}@keyframes spin{from{transform:scaleX(1)}to{transform:scaleX(.62)}}@keyframes led{0%{opacity:1}100%{opacity:.15}}@keyframes look{0%,40%,100%{transform:none}50%,62%{transform:translateX(-2.6px)}74%,88%{transform:translateX(2.6px)}}@keyframes scan{0%,100%{opacity:.08}50%{opacity:.5}}" +
-    "@media (max-width:640px){.root.right{right:10px;bottom:76px}.launch .drone{width:82px}.launch .pad{font-size:13px;padding:5px 12px}.root.open{inset:0;bottom:0;right:0;left:0}.open .panel{width:100%;max-width:none;height:100%;border-radius:0}}" +
-    "@media (prefers-reduced-motion:reduce){.fly,.rot ellipse,.led,.eye,.glint{animation:none!important}.busy .beam{animation:none;opacity:.35}}@media print{.root{display:none}}";
+    ".bob{animation:bob 3.6s ease-in-out infinite}.eyes{animation:blink 5.2s linear infinite;transform-box:fill-box;transform-origin:center}.look{animation:look 7s ease-in-out infinite}" +
+    ".nut{transform-origin:60px 106px}.busy .nut{animation:turn 1.4s linear infinite}.busy .head{animation:tilt 1.6s ease-in-out infinite;transform-origin:60px 78px}" +
+    "@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}@keyframes look{0%,42%,100%{transform:none}50%,62%{transform:translateX(-2px)}74%,88%{transform:translateX(2px)}}@keyframes turn{to{transform:rotate(360deg)}}@keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}" +
+    "@media (max-width:640px){.root.right{right:10px;bottom:76px}.launch .bird{width:74px}.launch .pad{font-size:13px;padding:5px 12px}.root.open{inset:0;bottom:0;right:0;left:0}.open .panel{width:100%;max-width:none;height:100%;border-radius:0}}" +
+    "@media (prefers-reduced-motion:reduce){.bob,.eyes,.look,.nut,.head{animation:none!important}}@media print{.root{display:none}}";
 
-  var host = el("div"); host.id = "akbar-drone";
+  var host = el("div"); host.id = "osprey-chat";
   var shadow = host.attachShadow({ mode: "open" });
   var style = el("style", null, CSS); shadow.appendChild(style);
   var root = el("div", "root " + (inFloor ? "left" : "right")); shadow.appendChild(root);
 
-  function drone() { var s = el("span"); s.innerHTML = DRONE; return s.firstChild; }
+  function bird() { var s = el("span"); s.innerHTML = BIRD; return s.firstChild; }
   function icon(d) { var s = el("span"); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; return s.firstChild; }
 
   var launch = el("button", "launch"); launch.type = "button"; launch.setAttribute("aria-label", "Ask Osprey, the OrderShed assistant");
-  launch.appendChild(drone()); launch.appendChild(el("span", "pad", "Ask Osprey"));
+  launch.appendChild(bird()); launch.appendChild(el("span", "pad", "Ask Osprey"));
   var panel = el("section", "panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Osprey assistant");
   var top = el("div", "top"), who = el("div", "who"), again = el("button", null, "New chat"), shut = el("button", null, "Close");
-  top.appendChild(drone()); who.appendChild(el("b", null, "Osprey")); who.appendChild(el("small", null, inFloor ? "Your Floor assistant" : "Your order assistant"));
+  top.appendChild(bird()); who.appendChild(el("b", null, "Osprey")); who.appendChild(el("small", null, inFloor ? "Your Floor assistant" : "Your order assistant"));
   top.appendChild(who); top.appendChild(again); top.appendChild(shut); again.type = shut.type = "button";
   var log = el("div", "log"); log.setAttribute("role", "log"); log.setAttribute("aria-live", "polite"); log.tabIndex = 0;
   var tray = el("div", "files"); tray.hidden = true;
@@ -113,7 +107,7 @@
   function setBusy(on, text) {
     busy = on; send.disabled = on; root.classList.toggle("busy", on);
     if (waitRow) { waitRow.remove(); waitRow = null; }
-    if (on) { waitRow = el("div", "wait"); waitRow.appendChild(drone()); waitRow.appendChild(el("span", null, text || "Looking it up")); log.appendChild(waitRow); down(); }
+    if (on) { waitRow = el("div", "wait"); waitRow.appendChild(bird()); waitRow.appendChild(el("span", null, text || "Looking it up")); log.appendChild(waitRow); down(); }
   }
   function down() { log.scrollTop = log.scrollHeight; }
   function note(text) { var m = el("div", "m err", text); m.setAttribute("role", "alert"); log.appendChild(m); down(); }

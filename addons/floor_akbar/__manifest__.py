@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
     "name": "Osprey",
-    "summary": "The drone assistant on every Floor screen: answers from Floor's own records, prepares work for a "
+    "summary": "The assistant on every Floor screen: answers from Floor's own records, prepares work for a "
                "person to confirm, and keeps every chat for review",
     "version": "20.0.1.0.0",
     "category": "Productivity",

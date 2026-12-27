@@ -32,7 +32,7 @@ READABLE = {"pdf": "pdf", "png": "png", "jpg": "jpeg", "jpeg": "jpeg", "webp": "
 LOCK = 727401         # first of the database locks that limit how many AI calls run at once
 
 SETTINGS = {
-    "floor_akbar.on": "1",                                # the drone is shown and answers
+    "floor_akbar.on": "1",                                # the assistant is shown and answers
     "floor_akbar.public": "0",                            # visitors and portal users may chat
     "floor_akbar.ai": "0",                                # use the AI model; without it: buttons, forms, written answers
     "floor_akbar.model": "apac.amazon.nova-pro-v1:0",
