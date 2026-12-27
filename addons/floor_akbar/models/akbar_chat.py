@@ -18,7 +18,7 @@ CODES_PER_EMAIL_HOUR = 5
 
 class AkbarChat(models.Model):
     _name = "akbar.chat"
-    _description = "AKBAR chat"
+    _description = "Osprey chat"
     _order = "last_on desc, id desc"
 
     name = fields.Char(compute="_compute_name")
@@ -108,7 +108,7 @@ class AkbarChat(models.Model):
         self.write({"review": "fixed", "reviewer_id": self.env.uid})
 
     def action_write_answer(self):
-        """Open a new answer, filled with what the person asked, so AKBAR knows it next time."""
+        """Open a new answer, filled with what the person asked, so Osprey knows it next time."""
         self.ensure_one()
         return {"type": "ir.actions.act_window", "res_model": "akbar.answer", "view_mode": "form", "target": "new",
                 "context": {"default_name": self.last_text, "default_audience": "staff" if self.channel == "floor" else "all"}}
@@ -174,17 +174,17 @@ class AkbarChat(models.Model):
 
     def _transcript(self, limit=30):
         self.ensure_one()
-        who = {"person": "Person", "akbar": "AKBAR", "note": "Note"}
+        who = {"person": "Person", "akbar": "Osprey", "note": "Note"}
         return "\n".join("%s: %s" % (who[m.author], m.body) for m in self.message_ids[-limit:] if m.body)
 
 
 class AkbarMessage(models.Model):
     _name = "akbar.message"
-    _description = "AKBAR message"
+    _description = "Osprey message"
     _order = "id"
 
     chat_id = fields.Many2one("akbar.chat", required=True, ondelete="cascade", index=True)
-    author = fields.Selection([("person", "Person"), ("akbar", "AKBAR"), ("note", "Note")], required=True)
+    author = fields.Selection([("person", "Person"), ("akbar", "Osprey"), ("note", "Note")], required=True)
     body = fields.Text()
     cards = fields.Text(help="What was shown under the message, as data.")
     tool_log = fields.Text("What it looked up")
@@ -198,7 +198,7 @@ class AkbarMessage(models.Model):
 
 class AkbarAction(models.Model):
     _name = "akbar.action"
-    _description = "Something AKBAR prepared for a person to confirm"
+    _description = "Something Osprey prepared for a person to confirm"
     _order = "id desc"
 
     chat_id = fields.Many2one("akbar.chat", required=True, ondelete="cascade", index=True)

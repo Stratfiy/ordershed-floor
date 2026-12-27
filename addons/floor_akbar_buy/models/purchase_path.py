@@ -106,7 +106,7 @@ class AccountMove(models.Model):
     _inherit = "account.move"
 
     floor_paper_total = fields.Monetary("Total on the vendor's paper", copy=False,
-                                        help="Typed or read from the vendor's own bill. AKBAR posts the bill only when Floor's total agrees.")
+                                        help="Typed or read from the vendor's own bill. Osprey posts the bill only when Floor's total agrees.")
 
     def _floor_match(self):
         """Three-way match: ordered, received and billed, line by line. Returns (rows, problems)."""

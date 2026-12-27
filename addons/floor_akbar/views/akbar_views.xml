@@ -116,7 +116,7 @@
         <field name="context">{'search_default_to_check': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing to check</p>
-            <p>Chats land here when AKBAR had no answer, hit an error, was marked not helpful, or someone asked for a person.</p>
+            <p>Chats land here when Osprey had no answer, hit an error, was marked not helpful, or someone asked for a person.</p>
         </field>
     </record>
     <record id="action_chats" model="ir.actions.act_window">
@@ -145,7 +145,7 @@
                 <sheet>
                     <group>
                         <field name="name" placeholder="e.g. Is there a minimum order?" />
-                        <field name="answer" placeholder="Exactly what we are happy for AKBAR to say" />
+                        <field name="answer" placeholder="Exactly what we are happy for Osprey to say" />
                         <field name="keywords" placeholder="e.g. moq smallest prototype one piece" />
                         <field name="audience" />
                         <field name="link" />
@@ -159,10 +159,10 @@
         <field name="name">Answers</field>
         <field name="res_model">akbar.answer</field>
         <field name="view_mode">list,form</field>
-        <field name="help" type="html"><p>What AKBAR may say about the company. Change one here and it is used from the next question.</p></field>
+        <field name="help" type="html"><p>What Osprey may say about the company. Change one here and it is used from the next question.</p></field>
     </record>
 
-    <menuitem id="menu_root" name="AKBAR" sequence="47" web_icon="floor_akbar,static/description/icon.png" groups="group_reviewer" />
+    <menuitem id="menu_root" name="Osprey" sequence="47" web_icon="floor_akbar,static/description/icon.png" groups="group_reviewer" />
     <menuitem id="menu_check" name="To check" parent="menu_root" action="action_check" sequence="1" />
     <menuitem id="menu_chats" name="All chats" parent="menu_root" action="action_chats" sequence="2" />
     <menuitem id="menu_answers" name="Answers" parent="menu_root" action="action_answers" sequence="3" />

@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""What AKBAR can look up about buying. Everything runs with the person's own rights."""
+"""What Osprey can look up about buying. Everything runs with the person's own rights."""
 import json
 import re
 

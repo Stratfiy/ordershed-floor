@@ -1,5 +1,5 @@
 /** @odoo-module ignore **/
-/* AKBAR, the drone assistant. One file for every place it flies:
+/* Osprey, the drone assistant. One file for every place it flies:
      - ordershed.com:  <script src="/akbar.js" data-endpoint="/api/floor/akbar/" defer></script>
      - Floor (portal and back office): loaded by the add-on floor_akbar, endpoint /akbar/v1
    This file lives in ordershed-floor/addons/floor_akbar/static/src/akbar.js. The website keeps an exact copy.
@@ -87,21 +87,21 @@
   function drone() { var s = el("span"); s.innerHTML = DRONE; return s.firstChild; }
   function icon(d) { var s = el("span"); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; return s.firstChild; }
 
-  var launch = el("button", "launch"); launch.type = "button"; launch.setAttribute("aria-label", "Ask AKBAR, the OrderShed assistant");
-  launch.appendChild(drone()); launch.appendChild(el("span", "pad", "Ask AKBAR"));
-  var panel = el("section", "panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "AKBAR assistant");
+  var launch = el("button", "launch"); launch.type = "button"; launch.setAttribute("aria-label", "Ask Osprey, the OrderShed assistant");
+  launch.appendChild(drone()); launch.appendChild(el("span", "pad", "Ask Osprey"));
+  var panel = el("section", "panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Osprey assistant");
   var top = el("div", "top"), who = el("div", "who"), again = el("button", null, "New chat"), shut = el("button", null, "Close");
-  top.appendChild(drone()); who.appendChild(el("b", null, "AKBAR")); who.appendChild(el("small", null, inFloor ? "Your Floor assistant" : "Your order assistant"));
+  top.appendChild(drone()); who.appendChild(el("b", null, "Osprey")); who.appendChild(el("small", null, inFloor ? "Your Floor assistant" : "Your order assistant"));
   top.appendChild(who); top.appendChild(again); top.appendChild(shut); again.type = shut.type = "button";
   var log = el("div", "log"); log.setAttribute("role", "log"); log.setAttribute("aria-live", "polite"); log.tabIndex = 0;
   var tray = el("div", "files"); tray.hidden = true;
   var bar = el("form", "bar"), clip = el("button", "ico"), pick = el("input"), box = el("textarea"), send = el("button", "ico send");
   clip.type = "button"; clip.setAttribute("aria-label", "Attach a drawing or list"); clip.appendChild(icon("M20 11.5 12 19.4a5 5 0 0 1-7.1-7.1l8.5-8.4a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.5"));
   pick.type = "file"; pick.multiple = true; pick.accept = ACCEPT; pick.hidden = true;
-  box.rows = 1; box.placeholder = "Write to AKBAR"; box.setAttribute("aria-label", "Write to AKBAR"); box.maxLength = 4000;
+  box.rows = 1; box.placeholder = "Write to Osprey"; box.setAttribute("aria-label", "Write to Osprey"); box.maxLength = 4000;
   send.type = "submit"; send.setAttribute("aria-label", "Send"); send.appendChild(icon("M5 12h14M13 6l6 6-6 6"));
   [clip, pick, box, send].forEach(function (n) { bar.appendChild(n); });
-  var foot = el("p", "foot", inFloor ? "AKBAR can be wrong. Check before you act. Chats are saved."
+  var foot = el("p", "foot", inFloor ? "Osprey can be wrong. Check before you act. Chats are saved."
     : "AI can be wrong; our team confirms prices and dates. Chats are saved. ");
   if (!inFloor) { var pv = el("a", null, "Privacy"); pv.href = "https://www.ordershed.com/privacy/"; pv.target = "_blank"; pv.rel = "noopener"; foot.appendChild(pv); }
   [top, log, tray, bar, foot].forEach(function (n) { panel.appendChild(n); });
@@ -300,7 +300,7 @@
   panel.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer) add(e.dataTransfer.files); });
   panel.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") close(); });  // Floor's own shortcuts stay quiet while typing here
 
-  // ---- a first word from AKBAR, once per visit --------------------------------------------------
+  // ---- a first word from Osprey, once per visit --------------------------------------------------
   var hint = null;
   function hideHint() { if (hint) { hint.remove(); hint = null; } keep(SEEN, "1"); }
   function firstWord() {
@@ -318,11 +318,11 @@
     if (keep(KEY)) {  // the same chat goes on from page to page in this tab
       call({ op: "open" }).then(function (res) { if (res.ok && res.token) { started = true; res.messages.forEach(show); } else keep(KEY, null); }).catch(function () {});
     } else if (!calm) setTimeout(firstWord, 7000);
-    window.AKBAR = { open: function () { open(); }, say: function (t) { open(true); setTimeout(function () { say(String(t)); }, 900); } };
+    window.Osprey = { open: function () { open(); }, say: function (t) { open(true); setTimeout(function () { say(String(t)); }, 900); } };
   }
   function boot() {
     if (keep(ON) === "1") return appear();
-    // asked once per visit: is AKBAR switched on here? If not, nothing is shown.
+    // asked once per visit: is Osprey switched on here? If not, nothing is shown.
     call({ op: "open" }).then(function (res) { if (res.ok) { keep(ON, "1"); appear(); } }).catch(function () {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""What AKBAR is allowed to say about the company. People write these; the AI only finds and rewords them."""
+"""What Osprey is allowed to say about the company. People write these; the AI only finds and rewords them."""
 import re
 
 from odoo import api, fields, models
@@ -21,7 +21,7 @@ def words(text):
 
 class AkbarAnswer(models.Model):
     _name = "akbar.answer"
-    _description = "AKBAR answer"
+    _description = "Osprey answer"
     _order = "sequence, id"
 
     name = fields.Char("Question", required=True)

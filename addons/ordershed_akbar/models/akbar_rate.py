@@ -16,7 +16,7 @@ class AkbarRate(models.Model):
     per_kg = fields.Monetary("Price per kg of finished part", required=True, help="Our selling price: material, work and margin together.")
     min_order = fields.Monetary("Smallest order value")
     spread = fields.Float("Shown range (± %)", default=25.0, help="25 shows 750 to 1,250 for a price of 1,000.")
-    max_kg = fields.Float("Heaviest part (kg)", default=20.0, help="Above this AKBAR gives no estimate.")
+    max_kg = fields.Float("Heaviest part (kg)", default=20.0, help="Above this Osprey gives no estimate.")
     checked_on = fields.Date("Rates checked on", default=fields.Date.context_today, required=True)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)

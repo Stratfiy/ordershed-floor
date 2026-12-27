@@ -18,7 +18,7 @@ def looks(name, **args):
 
 
 class AkbarCase(HttpCase):
-    """Talks to AKBAR as a browser does. The AI model is replaced by a script of answers."""
+    """Talks to Osprey as a browser does. The AI model is replaced by a script of answers."""
 
     @classmethod
     def setUpClass(cls):
