@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="said">
+        <div t-if="said" class="alert alert-success" t-out="said"/>
+        <div t-if="error" class="alert alert-warning" t-out="error"/>
+    </template>
+
+    <template id="stock_page" name="Buyers: my stock">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <div id="os_stock">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h3 class="mb-0">My stock</h3>
+                    <div class="d-flex gap-2">
+                        <a t-if="items" href="/my/stock/labels" class="btn btn-secondary">Print QR labels</a>
+                        <a href="/my/agents" class="btn btn-secondary">Approvals and apps</a>
+                    </div>
+                </div>
+                <t t-call="ordershed_agents.said"/>
+                <p t-if="not items">Upload the items you buy again and again. When one reaches its minimum, a reorder is drafted for you to approve.</p>
+
+                <table t-if="coming" class="table table-sm align-middle">
+                    <thead><tr><th>On the way</th><th class="text-end">Quantity</th><th>Request</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="coming" t-as="l">
+                            <td t-out="l.name"/>
+                            <td class="text-end"><t t-out="show(l.qty)"/> <t t-out="l.unit or ''"/></td>
+                            <td><a t-att-href="l.task_id.order_id.get_portal_url()" t-out="l.task_id.order_id.name"/></td>
+                            <td class="text-end">
+                                <form t-attf-action="/my/stock/arrived/#{l.id}" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button class="btn btn-sm btn-secondary">It arrived</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div t-if="items" class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>Item</th><th>Where</th><th>In stock</th><th>Minimum</th><th>Order quantity</th><th>Draft reorders</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="items" t-as="i" t-att-class="'table-warning' if i.low else None">
+                                <td><t t-out="i.name"/><div class="small text-muted"><t t-out="i.code or ''"/><t t-if="i.low"> Low</t></div></td>
+                                <td t-out="i.place or ''"/>
+                                <td>
+                                    <form t-attf-id="f#{i.id}" t-attf-action="/my/stock/#{i.id}" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    </form>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input t-attf-form="f#{i.id}" name="qty" inputmode="decimal" class="form-control form-control-sm" style="width:5.5rem" t-att-value="show(i.qty)" t-attf-aria-label="In stock: #{i.name}"/>
+                                        <span class="small" t-out="i.unit or ''"/>
+                                    </div>
+                                </td>
+                                <td><input t-attf-form="f#{i.id}" name="min_qty" inputmode="decimal" class="form-control form-control-sm" style="width:5.5rem" t-att-value="show(i.min_qty)" t-attf-aria-label="Minimum: #{i.name}"/></td>
+                                <td><input t-attf-form="f#{i.id}" name="order_qty" inputmode="decimal" class="form-control form-control-sm" style="width:5.5rem" t-att-value="show(i.order_qty)" t-attf-aria-label="Order quantity: #{i.name}"/></td>
+                                <td><input t-attf-form="f#{i.id}" type="checkbox" name="auto" value="1" class="form-check-input" t-att-checked="'checked' if i.auto else None" t-attf-aria-label="Draft reorders: #{i.name}"/></td>
+                                <td class="text-end text-nowrap">
+                                    <button t-attf-form="f#{i.id}" class="btn btn-sm btn-primary">Save</button>
+                                    <button t-attf-form="f#{i.id}" name="what" value="remove" class="btn btn-sm btn-link">Remove</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-lg-6">
+                        <form action="/my/stock/upload" method="post" enctype="multipart/form-data" class="border rounded p-3 h-100">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <h5>Upload a list</h5>
+                            <p class="small text-muted">Excel or CSV with a heading row: Item and Quantity, and if you have them Code, Unit, Location, Minimum and Order quantity. A Tally stock summary saved as Excel has the first two. Uploading again corrects the counts.</p>
+                            <input type="file" name="file" accept=".xlsx,.xlsm,.csv,.txt" class="form-control" required="required" aria-label="Stock list"/>
+                            <button class="btn btn-primary mt-3">Upload</button>
+                        </form>
+                    </div>
+                    <div class="col-lg-6">
+                        <form action="/my/stock/add" method="post" class="border rounded p-3 h-100">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <h5>Add one item</h5>
+                            <div class="row g-2">
+                                <div class="col-8"><label class="form-label small">Item</label><input name="name" class="form-control" required="required" maxlength="200"/></div>
+                                <div class="col-4"><label class="form-label small">Code</label><input name="code" class="form-control" maxlength="64"/></div>
+                                <div class="col-3"><label class="form-label small">In stock</label><input name="qty" inputmode="decimal" class="form-control"/></div>
+                                <div class="col-3"><label class="form-label small">Unit</label><input name="unit" class="form-control" placeholder="nos" maxlength="16"/></div>
+                                <div class="col-3"><label class="form-label small">Minimum</label><input name="min_qty" inputmode="decimal" class="form-control"/></div>
+                                <div class="col-3"><label class="form-label small">Order qty</label><input name="order_qty" inputmode="decimal" class="form-control"/></div>
+                            </div>
+                            <button class="btn btn-primary mt-3">Add</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="labels_page" name="Buyers: QR labels">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <style>
+                .os_labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.75rem}
+                .os_label{display:flex;gap:.75rem;align-items:center;border:1px solid #9aa8b8;border-radius:6px;padding:.5rem;break-inside:avoid;background:#fff;color:#111}
+                .os_label img{width:88px;height:88px}
+                @media print{header,footer,.d-print-none,#osprey-chat{display:none!important}}
+            </style>
+            <div class="d-print-none mb-3">
+                <h3>QR labels</h3>
+                <p>Print, cut and stick one on each shelf. Anyone who scans a label can record parts used or received for that one item, without a login. They see no prices.</p>
+                <a href="/my/stock">Back to my stock</a>
+                <p class="mt-2">Press Ctrl+P (or Cmd+P) to print.</p>
+            </div>
+            <div class="os_labels">
+                <div t-foreach="items" t-as="i" class="os_label">
+                    <img t-att-src="i._label()" t-attf-alt="QR code for #{i.name}"/>
+                    <div><strong t-out="i.name"/><div class="small" t-out="i.code or ''"/><div class="small" t-out="i.place or ''"/></div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="scan_page" name="Shelf label">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+            <div class="container py-4" style="max-width:26rem" id="os_scan">
+                <h3 class="mb-1" t-out="item.name"/>
+                <p class="text-muted" t-if="item.code or item.place"><t t-out="' · '.join(filter(None, [item.code, item.place]))"/></p>
+                <t t-call="ordershed_agents.said"/>
+                <p class="fs-4 mb-3"><strong><t t-out="show(item.qty)"/> <t t-out="item.unit or ''"/></strong> in stock<span t-if="item.low" class="badge text-bg-warning ms-2">Low</span></p>
+                <form method="post" t-attf-action="/s/#{item.token}">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label" for="qty">How many?</label>
+                    <input id="qty" name="qty" inputmode="decimal" class="form-control form-control-lg" required="required" autocomplete="off"/>
+                    <label class="form-label mt-3" for="who">Your name <span class="text-muted">(optional)</span></label>
+                    <input id="who" name="who" class="form-control" maxlength="60" t-att-value="who"/>
+                    <div class="d-grid gap-2 mt-3">
+                        <button name="what" value="used" class="btn btn-primary btn-lg">Used</button>
+                        <button name="what" value="received" class="btn btn-secondary btn-lg">Received</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="task_page" name="Approve agent work">
+        <t t-call="website.layout">
+            <div class="container py-5" style="max-width:40rem" id="os_task">
+                <h3 t-out="task.title"/>
+                <p t-out="task.detail"/>
+                <t t-set="said" t-value="False"/>
+                <t t-call="ordershed_agents.said"/>
+                <t t-if="open">
+                    <form method="post" t-att-action="request.httprequest.path">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <table t-if="task.line_ids" class="table align-middle">
+                            <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="task.line_ids" t-as="l">
+                                    <td><t t-out="l.name"/><div class="small text-muted" t-out="l.code or ''"/></td>
+                                    <td><div class="d-flex align-items-center gap-1">
+                                        <input t-attf-name="qty_#{l.id}" inputmode="decimal" class="form-control" style="width:7rem" t-att-value="show(l.qty)" t-attf-aria-label="Quantity: #{l.name}"/>
+                                        <span t-out="l.unit or ''"/></div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="files">Files: <t t-out="', '.join(files.mapped('name'))"/></p>
+                        <p t-if="task.needed_by">Needed by <t t-out="task.needed_by" t-options="{'widget': 'date'}"/></p>
+                        <p class="small text-muted">Approving asks OrderShed for a price. It does not place an order. Set a quantity to 0 to leave an item out.</p>
+                        <button name="answer" value="yes" class="btn btn-primary">Approve</button>
+                        <button name="answer" value="no" class="btn btn-secondary">Reject</button>
+                    </form>
+                </t>
+                <div t-elif="task.state == 'done'" class="alert alert-success">Approved<t t-if="task.order_id">. Your request number is <strong t-out="task.order_id.name"/></t>. We'll send you a quote to accept.</div>
+                <div t-elif="task.state == 'rejected'" class="alert alert-info">Rejected. Nothing was sent.</div>
+                <div t-else="" class="alert alert-info">This is no longer open.</div>
+                <p><a href="/my/agents">All approvals</a></p>
+            </div>
+        </t>
+    </template>
+
+    <template id="agents_page" name="Buyers: approvals and apps">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <div id="os_agents">
+                <h3>Approvals</h3>
+                <t t-call="ordershed_agents.said"/>
+                <p t-if="not waiting">Nothing is waiting for you.</p>
+                <a t-foreach="waiting" t-as="t" t-attf-href="/my/agents/#{t.id}" class="d-flex justify-content-between align-items-center border rounded p-3 mb-2 text-decoration-none">
+                    <span><strong t-out="t.title"/><br/><span class="small text-muted" t-out="t.detail"/></span><span class="text-nowrap ms-3">Check</span>
+                </a>
+
+                <h4 class="mt-4">Work apps</h4>
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="border rounded p-3 h-100">
+                            <h5>Outlook</h5>
+                            <t t-if="box and box.state == 'on'">
+                                <p>Connected: <strong t-out="box.address"/><br/><span class="small text-muted"><t t-out="box.found"/> request<t t-if="box.found != 1">s</t> found so far</span></p>
+                            </t>
+                            <p t-elif="box">The connection to <t t-out="box.address"/> has ended. Please connect again.</p>
+                            <t t-else="">
+                                <p>We watch your Inbox for new parts requests and draft them for you to approve. You don't forward anything.</p>
+                                <ul class="small">
+                                    <li>We can read mail only. We can't send, change or delete it.</li>
+                                    <li>Only mail that arrives after you connect is checked.</li>
+                                    <li>Mail that isn't a parts request is not kept.</li>
+                                    <li t-if="ai">Mail that mentions buying is read by an AI model on Amazon Web Services.</li>
+                                </ul>
+                            </t>
+                            <form action="/my/agents/outlook" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button t-if="box" name="what" value="off" class="btn btn-secondary">Disconnect</button>
+                                <button t-if="outlook and not (box and box.state == 'on')" name="what" value="on" class="btn btn-primary">Connect Outlook</button>
+                                <span t-if="not outlook and not box" class="text-muted">Outlook is not switched on yet.</span>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="border rounded p-3 h-100">
+                            <h5>Slack, Microsoft Teams or Google Chat</h5>
+                            <p>Get a message in your channel when something waits for approval. Make an incoming webhook in that app and paste its link here.</p>
+                            <form t-foreach="hooks" t-as="h" action="/my/agents/chat" method="post" class="d-flex justify-content-between align-items-center mb-2">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <span><t t-out="dict(h._fields['app'].selection)[h.app]"/> connected<span t-if="h.error" class="d-block small text-danger" t-out="h.error"/></span>
+                                <button name="remove" t-att-value="h.id" class="btn btn-sm btn-secondary">Remove</button>
+                            </form>
+                            <form action="/my/agents/chat" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input name="url" type="url" class="form-control" placeholder="https://" required="required" autocomplete="off" aria-label="Webhook link"/>
+                                <button class="btn btn-primary">Connect</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <t t-if="past">
+                    <h4 class="mt-4">What the agents did</h4>
+                    <table class="table table-sm">
+                        <thead><tr><th>Date</th><th>Agent</th><th>Work</th><th>Answer</th><th>Request</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="past" t-as="t">
+                                <td class="text-nowrap" t-out="t.create_date.strftime('%d %b %Y')"/>
+                                <td t-out="dict(t._fields['agent'].selection)[t.agent]"/>
+                                <td t-out="t.title"/>
+                                <td><t t-out="dict(t._fields['state'].selection)[t.state] if t.state != 'waiting' else 'Not answered'"/><div class="small text-muted" t-out="t.decided_by or ''"/></td>
+                                <td><a t-if="t.order_id" t-att-href="t.order_id.get_portal_url()" t-out="t.order_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_home_stock" inherit_id="portal.portal_my_home" name="Buyers: stock link">
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
+            <a t-if="not request.env.user.partner_id.commercial_partner_id.sudo().os_is_supplier_only()" href="/my/stock"
+               id="os_stock_link" class="d-flex justify-content-between align-items-center border rounded p-3 mt-3 text-decoration-none">
+                <span><strong>My stock and approvals</strong><br/><span class="small text-muted">Track what you hold. Reorders are drafted when something runs low.</span></span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </xpath>
+    </template>
+</odoo>

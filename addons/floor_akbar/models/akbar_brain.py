@@ -345,17 +345,21 @@ class AkbarBrain(models.AbstractModel):
             ("chat_id", "=", chat.id), ("author", "=", "person"), ("create_date", ">", since)
         ]) > self._number("floor_akbar.messages_per_chat_day", 60)
 
+    def _used(self, day, month):
+        """(AI calls since `day`, tokens since `month`). Add-ons that call the AI elsewhere add their own."""
+        self.env["akbar.message"].flush_model(["tokens"])
+        calls = self.env["akbar.message"].sudo().search_count([("model", "!=", False), ("create_date", ">", day)])
+        self.env.cr.execute("SELECT COALESCE(SUM(tokens), 0) FROM akbar_message WHERE create_date >= %s", [month])
+        return calls, self.env.cr.fetchone()[0]
+
     def _slot(self):
         """Under today's limit, and one of the few places for an AI call is free. Held until this request ends."""
-        since = fields.Datetime.subtract(fields.Datetime.now(), days=1)
-        if self.env["akbar.message"].sudo().search_count(
-                [("model", "!=", False), ("create_date", ">", since)]) >= self._number("floor_akbar.ai_calls_per_day", 1000):
+        now = fields.Datetime.now()
+        calls, tokens = self._used(fields.Datetime.subtract(now, days=1), now.replace(day=1, hour=0, minute=0, second=0, microsecond=0))
+        if calls >= self._number("floor_akbar.ai_calls_per_day", 1000):
             _logger.warning("Osprey: today's AI limit is reached")
             return False
-        month = fields.Datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        self.env["akbar.message"].flush_model(["tokens"])
-        self.env.cr.execute("SELECT COALESCE(SUM(tokens), 0) FROM akbar_message WHERE create_date >= %s", [month])
-        if self.env.cr.fetchone()[0] >= self._number("floor_akbar.ai_tokens_per_month", 5000000):
+        if tokens >= self._number("floor_akbar.ai_tokens_per_month", 5000000):
             _logger.warning("Osprey: this month's AI limit is reached")
             return False
         for n in range(max(self._number("floor_akbar.ai_at_once", 2), 1)):

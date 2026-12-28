@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="cron_mail" model="ir.cron">
+        <field name="name">Agents: read connected mailboxes for parts requests</field>
+        <field name="model_id" ref="model_os_mailbox" />
+        <field name="state">code</field>
+        <field name="code">model._sync_all()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <record id="cron_ask" model="ir.cron">
+        <field name="name">Agents: ask buyers to approve what is waiting</field>
+        <field name="model_id" ref="model_os_agent_task" />
+        <field name="state">code</field>
+        <field name="code">model._ask_waiting()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>
