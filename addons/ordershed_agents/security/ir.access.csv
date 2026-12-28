@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_item_sales,Buyer stock: sales,os.buyer.item,sales_team.group_sale_salesman,r,
+access_item_manager,Buyer stock: sales manager,os.buyer.item,sales_team.group_sale_manager,ru,
+access_move_sales,Buyer stock history: sales,os.buyer.move,sales_team.group_sale_salesman,r,
+access_task_sales,Agent work: sales,os.agent.task,sales_team.group_sale_salesman,r,
+access_line_sales,Agent work lines: sales,os.agent.line,sales_team.group_sale_salesman,r,
+access_mailbox_admin,Connected mailboxes: settings,os.mailbox,base.group_system,rd,
+access_hook_admin,Chat alerts: settings,os.chat.hook,base.group_system,rd,
+access_use_admin,Agent AI use: settings,os.agent.use,base.group_system,r,

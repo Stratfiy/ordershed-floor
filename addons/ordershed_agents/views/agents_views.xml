@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="task_list" model="ir.ui.view">
+        <field name="name">os.agent.task.list</field>
+        <field name="model">os.agent.task</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="create_date" string="When" />
+                <field name="company_id" />
+                <field name="agent" />
+                <field name="title" />
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'waiting'" />
+                <field name="decided_by" />
+                <field name="order_id" />
+            </list>
+        </field>
+    </record>
+    <record id="task_form" model="ir.ui.view">
+        <field name="name">os.agent.task.form</field>
+        <field name="model">os.agent.task</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header><field name="state" widget="statusbar" /></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="title" /></h1></div>
+                    <group>
+                        <group><field name="company_id" /><field name="user_id" /><field name="agent" /><field name="needed_by" /></group>
+                        <group><field name="order_id" /><field name="asked_on" /><field name="decided_on" /><field name="decided_by" /></group>
+                    </group>
+                    <field name="detail" />
+                    <field name="line_ids"><list><field name="code" /><field name="name" /><field name="qty" /><field name="unit" /><field name="received" /></list></field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="item_list" model="ir.ui.view">
+        <field name="name">os.buyer.item.list</field>
+        <field name="model">os.buyer.item</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-warning="low">
+                <field name="company_id" /><field name="code" /><field name="name" /><field name="place" optional="hide" />
+                <field name="qty" /><field name="unit" /><field name="min_qty" /><field name="order_qty" /><field name="low" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+    <record id="item_search" model="ir.ui.view">
+        <field name="name">os.buyer.item.search</field>
+        <field name="model">os.buyer.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" /><field name="code" /><field name="company_id" />
+                <filter name="low" string="Low" domain="[('low', '=', True)]" />
+                <group><filter name="by_buyer" string="Buyer" context="{'group_by': 'company_id'}" /></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_tasks" model="ir.actions.act_window">
+        <field name="name">Agent work</field>
+        <field name="res_model">os.agent.task</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No agent work yet</p><p>Drafts from buyers' stock and email show here, with who approved them.</p></field>
+    </record>
+    <record id="action_items" model="ir.actions.act_window">
+        <field name="name">Buyers' stock</field>
+        <field name="res_model">os.buyer.item</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_agents" name="Agents" parent="sale.sale_menu_root" sequence="35" />
+    <menuitem id="menu_tasks" name="Agent work" parent="menu_agents" action="action_tasks" sequence="1" />
+    <menuitem id="menu_items" name="Buyers' stock" parent="menu_agents" action="action_items" sequence="2" />
+</odoo>
