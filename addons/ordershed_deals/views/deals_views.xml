@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="job_form" model="ir.ui.view">
+        <field name="name">os.supplier.job.form.deals</field>
+        <field name="model">os.supplier.job</field>
+        <field name="inherit_id" ref="ordershed_supplier.supplier_job_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open']" position="after">
+                <field name="os_shown" invisible="1" />
+                <button name="action_os_show" type="object" string="Show offers to the buyer" class="btn-primary" invisible="state != 'open' or os_shown or not quote_count" />
+            </xpath>
+        </field>
+    </record>
+    <record id="sale_form" model="ir.ui.view">
+        <field name="name">sale.order.form.deals</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_os_money_received" type="object" string="Money received" groups="account.group_account_invoice"
+                        invisible="not os_prepaid or state not in ('draft', 'sent')" confirm="Only when the full amount is in our bank account. The order is confirmed and the shops start." />
+            </xpath>
+            <xpath expr="//field[@name='client_order_ref']" position="after">
+                <field name="os_prepaid" readonly="state not in ('draft', 'sent')" />
+                <field name="os_money_on" invisible="not os_money_on" />
+            </xpath>
+        </field>
+    </record>
+    <record id="company_form" model="ir.ui.view">
+        <field name="name">res.company.form.deals</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Offers and payouts" name="os_deals">
+                    <group>
+                        <group string="Buyers"><field name="os_prepaid" /><field name="os_offers_min" /></group>
+                        <group string="Paying shops by milestone">
+                            <field name="os_step_advance" /><field name="os_step_inspected" /><field name="os_accept_days" />
+                            <field name="os_auto_limit" /><field name="os_auto_day" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="step_list" model="ir.ui.view">
+        <field name="name">os.payout.step.list</field>
+        <field name="model">os.payout.step</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="state == 'hold'" decoration-danger="state == 'failed'">
+                <header>
+                    <button name="action_bank_file" type="object" string="Download bank file" groups="account.group_account_manager" />
+                    <button name="action_mark_paid" type="object" string="Mark as paid" groups="account.group_account_manager" />
+                </header>
+                <field name="purchase_id" /><field name="partner_id" /><field name="kind" /><field name="percent" optional="show" /><field name="amount" sum="Total" />
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-info="state in ('ready', 'sending')" />
+                <field name="why" /><field name="utr" optional="show" /><field name="currency_id" column_invisible="1" />
+                <button name="action_approve" type="object" string="Release" invisible="state != 'hold'" groups="account.group_account_manager" />
+                <button name="action_retry" type="object" string="Try again" invisible="state != 'failed'" groups="account.group_account_manager" />
+            </list>
+        </field>
+    </record>
+    <record id="step_search" model="ir.ui.view">
+        <field name="name">os.payout.step.search</field>
+        <field name="model">os.payout.step</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="purchase_id" /><field name="partner_id" />
+                <filter name="person" string="Needs a person" domain="[('state', 'in', ('hold', 'failed'))]" />
+                <filter name="due" string="Due now" domain="[('state', '=', 'ready')]" />
+            </search>
+        </field>
+    </record>
+    <record id="action_steps" model="ir.actions.act_window">
+        <field name="name">Milestone payouts</field>
+        <field name="res_model">os.payout.step</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No milestone payouts yet</p><p>They appear when a job is awarded to a shop.</p></field>
+    </record>
+    <menuitem id="menu_steps" name="Milestone payouts" parent="account.menu_finance_payables" action="action_steps" sequence="31" />
+</odoo>

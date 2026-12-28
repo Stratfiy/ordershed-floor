@@ -1,0 +1,52 @@
+# Agents, offers, prepaid orders and milestone payouts
+
+| Add-on | What it adds |
+|---|---|
+| `ordershed_agents` | buyer stock with QR labels, reorder drafts, read-only Outlook, approval by email, alerts in Slack / Teams / Google Chat |
+| `ordershed_deals` | offers side by side with the best fit, prepaid orders, shops paid at milestones |
+
+Nothing below is on until someone switches it on.
+
+## What agents may do
+
+An agent only drafts. Approving a draft asks OrderShed for a price; it never buys. The quote that follows is still accepted on the portal.
+
+* **Stock:** at or below the minimum, one reorder is drafted. The same item is not drafted again while it waits, is on the way, or was rejected in the last 7 days.
+* **Email:** new Inbox mail is checked every 5 minutes. Mail that is not a parts request is not stored. With the AI on, only mail with a buying word goes to the model, and any quantity or word that is not in the email is thrown away. With the AI off, lines like `20 nos M8 bolt` are read by fixed rules.
+* **Approval link:** opening it changes nothing; a button must be pressed. It lasts 14 days. Chat channels get a link that needs a login, never the personal one.
+* **Shelf label:** records used or received for that one item without a login. It shows no price.
+
+## Switching on Outlook
+
+1. In Microsoft Entra, register an app for accounts in any organisation. Redirect address (Web): `https://<floor address>/my/agents/outlook/back`.
+2. Delegated permissions: `offline_access`, `User.Read`, `Mail.Read`. Nothing else.
+3. In Floor, Settings > Technical > System Parameters: `ordershed_agents.ms_client_id` and `ordershed_agents.ms_client_secret`. Type them there; never send them in chat or email.
+4. Other companies' IT may block apps from an unverified publisher, so complete Microsoft's publisher verification.
+
+Gmail is not built. Reading Gmail for customers needs Google's restricted-scope review and a yearly security assessment. A refresh token gives access to mail: it is readable by the settings group only, so keep database backups private.
+
+## Offers and prepaid
+
+* Company > Offers and payouts: "Buyers pay before work starts", and how many supplier quotes show the offers by themselves (0: the team presses "Show offers to the buyer" on the job).
+* The job needs "For buyer order".
+* Score: price 50, date 25, delivery record 25. An offer in time always comes before a late one. Our markup is not in the score. A record shows after 3 finished orders.
+* A prepaid order is confirmed by an online payment of the full amount, or when accounts press "Money received". Then the chosen shop's order is placed by itself. If the shop changed its quote meanwhile, a person gets a to-do instead.
+* Buyers with approved terms are not prepaid.
+
+## Milestone payouts
+
+| Milestone | Share | Proof |
+|---|---|---|
+| Order placed | 30% | shop order confirmed, buyer's money in |
+| Inspection passed | 40% | every report on the order says pass |
+| Buyer accepted | the rest | buyer said it arrived, or no complaint for 5 days after shipping; shop invoice posted and matching. Also released when the promised or legal pay-by date comes with no dispute |
+
+A person is asked when: an inspection failed or passed with conditions, a problem is open, the bank account is new or changed, the payment is over the one-payment limit (₹2,00,000) or the day's limit (₹10,00,000), or the buyer's order was cancelled.
+
+These orders are left out of the weekly payout batch, so a shop is not paid twice.
+
+**Without RazorpayX:** choose due payments in Accounting > Vendors > Milestone payouts, download the bank file, pay, then "Mark as paid".
+
+**With RazorpayX:** set `ordershed_deals.razorpayx_key_id`, `..._key_secret`, `..._account`. Allow the server's IP address in RazorpayX. Start with test keys and one small payment. Every try for one milestone carries the same idempotency key, so a timeout cannot pay twice.
+
+Ask the CA before going live: TDS on shop payments (it is not deducted from the first two milestones), GST on advances received from buyers, and the wording of the prepaid and refund terms.
