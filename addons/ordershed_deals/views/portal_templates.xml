@@ -2,64 +2,73 @@
 <odoo>
     <template id="offers_list" name="Buyers: offers">
         <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="False"/>
-            <h3>Offers to compare</h3>
-            <p t-if="not orders">No offers are open. We'll email you when they are.</p>
-            <a t-foreach="orders" t-as="o" t-attf-href="/my/offers/#{o.id}" class="d-flex justify-content-between border rounded p-3 mb-2 text-decoration-none">
-                <strong><t t-out="o.name"/><t t-if="o.client_order_ref"> (<t t-out="o.client_order_ref"/>)</t></strong><span>Compare</span>
-            </a>
+            <div class="osa-head"><h1>Offers</h1></div>
+            <div t-if="not orders" class="osa-card osa-blank">
+                <svg class="osa-i" aria-hidden="true"><use href="#osa-tag"/></svg>
+                <h2>No offers to compare right now</h2>
+                <p>Send a requirement and we'll bring you prices from checked suppliers, side by side.</p>
+                <a href="/my/requests?new=1" class="btn btn-primary">Send a requirement</a>
+            </div>
+            <div t-else="" class="osa-card">
+                <div t-foreach="orders" t-as="o" class="osa-row">
+                    <svg class="osa-i" aria-hidden="true"><use href="#osa-tag"/></svg>
+                    <span><strong t-out="', '.join(o.os_job_ids.filtered('os_shown').mapped('title'))"/><small><t t-out="o.name"/><t t-if="o.client_order_ref">, your reference <t t-out="o.client_order_ref"/></t></small></span>
+                    <a t-attf-href="/my/offers/#{o.id}" class="btn btn-secondary">Compare</a>
+                </div>
+            </div>
         </t>
     </template>
 
     <template id="offers_page" name="Buyers: compare offers">
         <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="False"/>
-            <style>
-                .os_offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
-                .os_offer{border:1px solid #c5d0dc;border-radius:8px;padding:1rem;display:flex;flex-direction:column;gap:.35rem;cursor:pointer;background:#fff;color:#1c2b3f}
-                .os_offer:has(input:checked){border-color:#2f6fb0;box-shadow:0 0 0 2px #2f6fb0}
-                .os_offer:has(input:focus-visible){outline:3px solid #9cc3ea}
-                .os_offer .price{font-size:1.4rem;font-weight:700}
-            </style>
             <form method="post" t-attf-action="/my/offers/#{order.id}" id="os_offers">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <h3>Offers for <t t-out="order.name"/></h3>
+                <div class="osa-head"><h1>Choose an offer</h1><div class="muted"><t t-out="order.name"/><t t-if="order.client_order_ref">, your reference <t t-out="order.client_order_ref"/></t></div></div>
                 <div t-if="said" class="alert alert-success" t-out="said"/>
                 <div t-if="error" class="alert alert-warning" t-out="error"/>
-                <t t-foreach="jobs" t-as="row">
-                    <t t-set="job" t-value="row[0]"/>
-                    <h5 class="mt-4 mb-1" t-out="job.title"/>
-                    <p class="text-muted mb-2"><t t-out="'%g' % job.quantity"/> <t t-out="job.uom or ''"/><t t-if="job.material">, <t t-out="job.material"/></t><t t-if="job.needed_by">, needed by <t t-out="job.needed_by" t-options="{'widget': 'date'}"/></t></p>
-                    <div class="os_offers">
-                        <label t-foreach="row[1]" t-as="o" class="os_offer">
-                            <span class="d-flex justify-content-between align-items-center">
-                                <span><input type="radio" class="form-check-input me-2" t-attf-name="job_#{job.id}" t-att-value="o['quote'].id" required="required"
-                                             t-att-checked="'checked' if (job.os_chosen_id == o['quote'] or (not job.os_chosen_id and (o['best'] or len(row[1]) == 1))) else None"/><strong t-out="o['label']"/></span>
-                                <span t-if="o['best']" class="badge text-bg-primary">Best fit</span>
-                            </span>
-                            <span class="price"><t t-out="money(o['total'])"/></span>
-                            <span class="small text-muted"><t t-out="money(o['unit'])"/> each, before GST</span>
-                            <span>Ready in <t t-out="o['days']"/> days<span t-if="not o['in_time']" class="text-danger d-block small">After your date</span></span>
-                            <span class="small" t-if="o['record']['known']"><t t-out="o['record']['on_time']"/>% on time<t t-if="o['record']['passed'] is not None">, <t t-out="o['record']['passed']"/>% passed inspection</t> (<t t-out="o['record']['orders']"/> orders)</span>
-                            <span class="small text-muted" t-else="">New on OrderShed: no delivery record yet</span>
-                            <span t-if="o['best']" class="small"><strong>Why:</strong> <t t-out="o['why']"/></span>
-                        </label>
+                <div class="osa-cols">
+                    <div>
+                        <div t-foreach="jobs" t-as="row" class="osa-card">
+                            <t t-set="job" t-value="row[0]"/>
+                            <div class="osa-card-head"><h2 t-out="job.title"/><span class="muted"><t t-out="'%g' % job.quantity"/> <t t-out="job.uom or ''"/><t t-if="job.material">, <t t-out="job.material"/></t><t t-if="job.needed_by">, by <t t-out="job.needed_by.strftime('%d %b')"/></t></span></div>
+                            <div t-if="len(row[1]) > 1" class="osa-tools" role="group" aria-label="Sort offers">
+                                <button type="button" data-sort="rank" aria-pressed="true">Best fit</button>
+                                <button type="button" data-sort="net" aria-pressed="false">Lowest price</button>
+                                <button type="button" data-sort="days" aria-pressed="false">Fastest</button>
+                            </div>
+                            <div data-offers="1">
+                                <label t-foreach="row[1]" t-as="o" class="osa-offer">
+                                    <input type="radio" class="form-check-input" t-attf-name="job_#{job.id}" t-att-value="o['quote'].id" required="required" t-att-data-net="str(o['total'])" t-att-data-tax="str(o['tax'])" t-att-data-days="str(o['days'])" t-att-data-rank="str(o_index)"
+                                           t-att-checked="'checked' if (job.os_chosen_id == o['quote'] or (not job.os_chosen_id and (o['best'] or len(row[1]) == 1))) else None"/>
+                                    <span><strong t-out="o['label']"/><span t-if="o['best']" class="osa-badge info">Best fit</span>
+                                        <small t-if="o['record']['known']"><t t-out="o['record']['on_time']"/>% on time<t t-if="o['record']['passed'] is not None">, <t t-out="o['record']['passed']"/>% passed inspection</t> over <t t-out="o['record']['orders']"/> orders</small>
+                                        <small t-else="">New on OrderShed: no delivery record yet</small>
+                                        <small t-if="o['best']"><t t-out="o['why']"/></small></span>
+                                    <span class="when"><t t-out="o['days']"/> days<small t-attf-class="#{'' if o['in_time'] else 'bad'}"><t t-if="o['in_time']">Ready by <t t-out="o['ready'].strftime('%d %b')"/></t><t t-else="">Ready <t t-out="o['ready'].strftime('%d %b')"/>, after your date</t></small></span>
+                                    <span class="price"><strong t-out="money(o['total'])"/><small><t t-out="money(o['unit'])"/> each, before GST</small></span>
+                                </label>
+                            </div>
+                        </div>
+                        <p class="muted">Best fit weighs price (half), delivery date and past delivery record (a quarter each). An offer that meets your date always comes before one that doesn't.</p>
                     </div>
-                </t>
-                <p class="small text-muted mt-3">Best fit weighs price (half), delivery date and past delivery record (a quarter each). An offer that meets your date always comes before one that doesn't. OrderShed is your seller for every offer: one invoice, and we inspect the parts.</p>
-                <button class="btn btn-primary"><t t-if="order.os_prepaid">Continue to payment</t><t t-else="">Continue</t></button>
-                <p t-if="order.os_prepaid" class="small text-muted mt-2">Work starts when your payment arrives.</p>
+                    <div class="osa-card osa-sum" data-sum="1" t-att-data-currency="order.currency_id.name">
+                        <div class="osa-card-head"><h2>Summary</h2></div>
+                        <div class="osa-body">
+                            <div><span>Parts</span><strong data-net="1"/></div>
+                            <div><span>GST</span><strong data-tax="1"/></div>
+                            <div><span>Ready in</span><strong data-days="1"/></div>
+                            <div class="total"><span>Total</span><strong data-total="1"/></div>
+                            <button class="btn btn-primary"><t t-if="order.os_prepaid">Continue to payment</t><t t-else="">Continue</t></button>
+                            <ul>
+                                <li><svg class="osa-i" aria-hidden="true"><use href="#osa-check"/></svg>We inspect the parts before they reach you</li>
+                                <li><svg class="osa-i" aria-hidden="true"><use href="#osa-check"/></svg>OrderShed is your seller: one invoice</li>
+                                <li t-if="order.os_prepaid"><svg class="osa-i" aria-hidden="true"><use href="#osa-check"/></svg>Work starts when your payment arrives</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </form>
         </t>
     </template>
 
-    <template id="portal_home_offers" inherit_id="portal.portal_my_home" name="Buyers: offers link">
-        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
-            <a t-if="not request.env.user.partner_id.commercial_partner_id.sudo().os_is_supplier_only()" href="/my/offers"
-               class="d-flex justify-content-between align-items-center border rounded p-3 mt-3 text-decoration-none">
-                <span><strong>Compare offers</strong><br/><span class="small text-muted">Prices and dates side by side, with the best fit marked.</span></span>
-                <span aria-hidden="true">→</span>
-            </a>
-        </xpath>
-    </template>
 </odoo>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="icon"><svg class="osa-i" aria-hidden="true"><use t-attf-href="#osa-#{name}"/></svg></template>
+
+    <template id="sprite">
+        <svg style="display:none" aria-hidden="true">
+            <symbol id="osa-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
+            <symbol id="osa-inbox" viewBox="0 0 20 20"><path d="M3 11l2.5-7h9L17 11v5H3zM3 11h4l1 2h4l1-2h4"/></symbol>
+            <symbol id="osa-tag" viewBox="0 0 20 20"><path d="M3 3h7l7 7-7 7-7-7zM6.8 6.8h.01"/></symbol>
+            <symbol id="osa-check" viewBox="0 0 20 20"><path d="M10 2.5a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM6.8 10.2l2.2 2.2 4.3-4.6"/></symbol>
+            <symbol id="osa-box" viewBox="0 0 20 20"><path d="M10 2.5l7 3.5v8l-7 3.5L3 14V6zM3 6l7 3.5L17 6M10 9.5v8"/></symbol>
+            <symbol id="osa-doc" viewBox="0 0 20 20"><path d="M5 2.5h7l3.5 3.5v11.5H5zM8 9.5h5M8 13h5"/></symbol>
+            <symbol id="osa-cart" viewBox="0 0 20 20"><path d="M2.5 3.5h2l2 9h8.5l2-6.5h-12M8 16.3h.01M14 16.3h.01"/></symbol>
+            <symbol id="osa-apps" viewBox="0 0 20 20"><path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM14.2 11.5v5.5M11.5 14.2H17"/></symbol>
+            <symbol id="osa-gear" viewBox="0 0 20 20"><path d="M10 7a3 3 0 100 6 3 3 0 000-6zM10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></symbol>
+            <symbol id="osa-work" viewBox="0 0 20 20"><path d="M3 7h14v9.5H3zM7 7V4h6v3M3 11h14"/></symbol>
+            <symbol id="osa-card" viewBox="0 0 20 20"><path d="M2.5 5h15v10.5h-15zM2.5 8.5h15M5.5 12.5h3"/></symbol>
+            <symbol id="osa-alert" viewBox="0 0 20 20"><path d="M10 3l7.5 13.5h-15zM10 8.5v3.5M10 14.2h.01"/></symbol>
+            <symbol id="osa-mail" viewBox="0 0 20 20"><path d="M2.5 4.5h15v11h-15zM2.5 5l7.5 6 7.5-6"/></symbol>
+            <symbol id="osa-search" viewBox="0 0 20 20"><path d="M9 3a6 6 0 100 12A6 6 0 009 3zM13.5 13.5L17 17"/></symbol>
+            <symbol id="osa-menu" viewBox="0 0 20 20"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></symbol>
+            <symbol id="osa-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+            <symbol id="osa-up" viewBox="0 0 20 20"><path d="M10 13V3.5M6 7l4-4 4 4M3 13v4h14v-4"/></symbol>
+            <symbol id="osa-truck" viewBox="0 0 20 20"><path d="M2 5h9.5v9H2zM11.5 8.5H15l3 3V14h-6.500M6 16.200h.01M14.500 16.200h.01"/></symbol>
+        </svg>
+    </template>
+
+    <template id="nav_link">
+        <a t-att-href="href" t-att-class="'on' if on else None" t-att-aria-current="'page' if on else None">
+            <t t-call="ordershed_app.icon" name="icon"/><span t-out="label"/><b t-if="count" t-out="count"/>
+        </a>
+    </template>
+
+    <template id="shell" inherit_id="portal.portal_layout" name="Buyer app: menu">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <t t-set="osa" t-value="request.env.user._os_app()"/>
+            <t t-if="osa">
+                <t t-set="here" t-value="request.httprequest.path"/>
+                <t t-call="ordershed_app.sprite"/>
+                <div class="osa-top" id="osa">
+                    <button type="button" class="osa-burger" data-osa-menu="1" aria-label="Menu"><t t-call="ordershed_app.icon" name="'menu'"/></button>
+                    <a href="/my" class="osa-logo"><img src="/ordershed_web_theme/static/img/logo.svg" alt="OrderShed" height="26"/></a>
+                    <form action="/my/requests" class="osa-find" role="search">
+                        <t t-call="ordershed_app.icon" name="'search'"/>
+                        <input name="find" t-att-value="request.params.get('find') or ''" placeholder="Search your requests and orders" aria-label="Search your requests and orders"/>
+                    </form>
+                    <button type="button" class="osa-ask" hidden="hidden" aria-label="Ask Osprey, the OrderShed assistant"><span>Ask Osprey</span></button>
+                    <details class="osa-me">
+                        <summary><span class="osa-company" t-out="osa['company'].name"/><i t-out="osa['initials']"/></summary>
+                        <div><strong t-out="request.env.user.name"/><a href="/my/account">Account details</a><a href="/my/security">Password and security</a><a href="https://ordershed.com/contact/">Contact us</a><a href="/web/session/logout?redirect=/">Sign out</a></div>
+                    </details>
+                </div>
+                <nav class="osa-nav" aria-label="Main">
+                    <t t-foreach="[
+                        ('/my', 'home', 'Home', here in ('/my', '/my/home'), 0),
+                        ('/my/requests', 'inbox', 'Requests and orders', here.startswith(('/my/requests', '/my/orders', '/my/quotes')), 0),
+                        ('/my/offers', 'tag', 'Offers', here.startswith('/my/offers'), osa['offers']),
+                        ('/my/agents', 'check', 'Approvals', here.startswith('/my/agents'), osa['approvals']),
+                        ('/my/stock', 'box', 'Stock', here.startswith('/my/stock'), osa['low']),
+                        ('/my/invoices', 'doc', 'Invoices', here.startswith('/my/invoices'), 0),
+                        ('/shop', 'cart', 'Shop parts', False, 0)]" t-as="n">
+                        <t t-call="ordershed_app.nav_link" href="n[0]" icon="n[1]" label="n[2]" on="n[3]" count="n[4]"/>
+                    </t>
+                    <t t-if="osa['sells'] or osa['catalogue']">
+                        <p>Selling</p>
+                        <t t-if="osa['sells']" t-call="ordershed_app.nav_link" href="'/my/jobs'" icon="'work'" label="'Jobs to quote'" on="here.startswith('/my/jobs')" count="0"/>
+                        <t t-if="osa['catalogue']" t-call="ordershed_app.nav_link" href="'/my/catalogue'" icon="'tag'" label="'Your catalogue'" on="here.startswith('/my/catalogue')" count="0"/>
+                    </t>
+                    <span class="osa-gap"/>
+                    <t t-call="ordershed_app.nav_link" href="'/my/apps'" icon="'apps'" label="'Work apps'" on="here.startswith('/my/apps')" count="0"/>
+                    <t t-call="ordershed_app.nav_link" href="'/my/account'" icon="'gear'" label="'Settings'" on="here.startswith(('/my/account', '/my/security', '/my/addresses'))" count="0"/>
+                </nav>
+                <div class="osa-shade" data-osa-menu="1"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="progress">
+        <t t-set="phases" t-value="order._os_phases()"/>
+        <span class="osa-steps" t-att-aria-label="phases['label']"><i t-foreach="phases['list']" t-as="s" t-att-class="s[1]"/></span>
+        <span t-attf-class="osa-step-label #{'bad' if phases['problem'] else ''}"><t t-out="'Problem reported' if phases['problem'] else phases['label']"/></span>
+    </template>
+
+    <template id="order_tracker" inherit_id="sale.sale_order_portal_template" name="Buyer app: order progress">
+        <xpath expr="//div[hasclass('o_portal_sale_sidebar')]" position="before">
+            <t t-set="track" t-value="sale_order.sudo()._os_phases()"/>
+            <div t-if="not track['cancelled']" class="osa-track">
+                <ol><li t-foreach="track['list']" t-as="s" t-att-class="s[1]"><i/><span t-out="s[0]"/></li></ol>
+                <p t-if="track['problem']" class="bad" t-out="track['problem']"/>
+                <p t-elif="track['next']">Now: <strong t-out="track['label']"/>. Next: <t t-out="track['next']"/>.</p>
+                <p t-else=""><strong t-out="track['label']"/></p>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -112,8 +112,11 @@ class BuyerPortal(http.Controller):
         company = _buyer()
         if not company:
             return request.redirect("/my")
+        orders, find = self._my_requests(company), _clip(kw.get("find"), 60)
+        if find:
+            orders = orders.filtered(lambda o: find.lower() in " ".join(filter(None, [o.name, o.client_order_ref, *o.order_line.mapped("name")])).lower())
         return request.render("ordershed_shop.buyer_requests", {
-            "company": company, "orders": self._my_requests(company), "welcome": kw.get("welcome"),
+            "company": company, "orders": orders, "find": find, "new": kw.get("new"), "welcome": kw.get("welcome"),
             "sent": kw.get("sent"), "error": kw.get("error"), "page_name": "requests"})
 
     @http.route("/my/requests/send", type="http", auth="user", methods=["POST"], website=True)

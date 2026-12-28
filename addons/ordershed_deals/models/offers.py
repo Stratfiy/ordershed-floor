@@ -29,6 +29,8 @@ class SupplierJob(models.Model):
                 raise UserError("Set \"For buyer order\" first, on an order that is not confirmed yet.")
             if job.state != "open" or not job.quote_ids.filtered(lambda q: q.state == "sent"):
                 raise UserError("There is no open quote to show yet.")
+            if not job.sale_id.sudo()._os_gst_set():
+                raise UserError("Set the GST rate on the product \"Part made to drawing\" first (Sales Taxes). The buyer pays the total shown, so it must include GST.")
             if job.os_shown:
                 continue
             job.sudo().os_shown = True
@@ -57,6 +59,10 @@ class SupplierJob(models.Model):
                      + WEIGHT["record"] * record["score"])
             rows.append({"quote": q, "label": "Supplier %s" % (chr(65 + n) if n < 26 else n + 1), "unit": q.buyer_unit_price, "total": q.buyer_total,
                          "days": q.lead_days, "ready": ready, "in_time": in_time, "record": record, "score": score, "best": False, "why": ""})
+        tax = job.sale_id._os_part_and_tax()[1] if job.sale_id else self.env["account.tax"]
+        for r in rows:
+            sums = tax.compute_all(r["unit"], currency=job.currency_id, quantity=job.quantity)
+            r["tax"] = sums["total_included"] - sums["total_excluded"]
         rows.sort(key=lambda r: (not r["in_time"], -r["score"], r["quote"].id))  # an offer in time always comes before a late one
         best = rows[0]
         best["best"] = len(rows) > 1
@@ -84,7 +90,7 @@ class SupplierQuote(models.Model):
         quotes = super().create(vals_list)
         for job in quotes.job_id.sudo():
             wanted = job.company_id.os_offers_min
-            if (wanted and not job.os_shown and not job.is_sample and job.state == "open" and job.sale_id.state in ("draft", "sent")
+            if (wanted and not job.os_shown and not job.is_sample and job.state == "open" and job.sale_id.state in ("draft", "sent") and job.sale_id._os_gst_set()
                     and len(job.quote_ids.filtered(lambda q: q.state == "sent")) >= wanted):
                 job.action_os_show()
         return quotes
@@ -120,16 +126,27 @@ class SaleOrderLine(models.Model):
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
+    def _os_part_and_tax(self):
+        """The buyer pays the total in full, so GST can never be left out or guessed: it comes from the product, and _os_gst_set() checks it."""
+        so = self.sudo()
+        part = self.env.ref("ordershed_supplier.product_made_to_drawing").sudo()
+        return part, so.fiscal_position_id.map_tax(part.taxes_id.filtered(lambda t: t.company_id == so.company_id))
+
+    def _os_gst_set(self):
+        """Has the team set a sales tax on made-to-drawing parts that really adds something? The buyer's tax position may still make it zero."""
+        taxes = self.env.ref("ordershed_supplier.product_made_to_drawing").sudo().taxes_id.filtered(lambda t: t.company_id == self.company_id)
+        return bool(taxes) and taxes.compute_all(100.0)["total_included"] > 100
+
     def _os_choose(self, choices):
         """The buyer's pick for each job, {job id: quote id}. Prices come from our records, never from the page."""
         self.ensure_one()
         so = self.sudo()
         if so.state not in ("draft", "sent"):
             raise UserError("This order is already placed.")
+        if not so._os_gst_set():
+            raise UserError("We need to check the GST on this order first. Please contact us.")
         jobs = so.os_job_ids.filtered(lambda j: j.os_shown and j.state == "open")
-        part = self.env.ref("ordershed_supplier.product_made_to_drawing").sudo()
-        # the buyer pays this total in full, so GST can never be left out: the company's default tax when the part has none
-        tax = so.fiscal_position_id.map_tax(part.taxes_id.filtered(lambda t: t.company_id == so.company_id) or so.company_id.account_sale_tax_id)
+        part, tax = so._os_part_and_tax()
         for job in jobs:
             offer = next((o for o in job._os_offers() if o["quote"].id == choices.get(job.id)), None)
             if not offer:

@@ -43,49 +43,67 @@
         </t>
     </template>
 
-    <template id="buyer_requests" name="Buyers: send a requirement">
+    <template id="buyer_requests" name="Buyers: requests and orders">
         <t t-call="portal.portal_layout">
-            <div class="mt-3" id="os_buyer_requests" style="max-width: 46rem">
-                <div t-if="welcome" class="alert alert-success">Welcome to OrderShed. Send your first requirement below.</div>
+            <div id="os_buyer_requests">
+                <div class="osa-head"><h1>Requests and orders</h1><div><button type="button" class="btn btn-primary" data-open="osa-new">Send a requirement</button></div></div>
+                <div t-if="welcome" class="alert alert-success">Welcome to OrderShed. Send your first requirement to get a price.</div>
                 <div t-if="sent" class="alert alert-success">Requirement sent. We'll reply with a quote here and by email, usually within a working day.</div>
                 <div t-if="error == 'empty'" class="alert alert-warning">Type what you need or attach a file.</div>
                 <div t-if="error == 'type'" class="alert alert-warning">That file type isn't accepted. Send PDF, images, CAD (STEP, DXF, DWG, IGES, STL), Excel, Word or ZIP.</div>
                 <div t-if="error == 'big'" class="alert alert-warning">Each file can be up to 25 MB.</div>
                 <div t-if="error == 'many'" class="alert alert-warning">Up to 10 files at a time.</div>
-                <h3>Send a requirement</h3>
-                <form action="/my/requests/send" method="post" enctype="multipart/form-data" class="border rounded p-3 mb-4">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <label class="form-label">What do you need?</label>
-                    <textarea name="details" rows="5" maxlength="8000" class="form-control"
-                              placeholder="Part numbers, quantities, material, finish, delivery address. Paste your email or list as it is."/>
-                    <div class="row g-2 mt-2">
-                        <div class="col-md-6"><label class="form-label small">Drawings, CAD or your list <span class="text-muted">up to 10 files</span></label>
-                            <input type="file" name="files" multiple="1" class="form-control"/></div>
-                        <div class="col-md-3"><label class="form-label small">Needed by</label>
-                            <input type="date" name="needed_by" class="form-control"/></div>
-                        <div class="col-md-3"><label class="form-label small">Your reference</label>
-                            <input name="ref" maxlength="60" class="form-control" placeholder="RFQ or PO no."/></div>
+
+                <div t-if="not orders and not find" class="osa-card osa-blank">
+                    <svg class="osa-i" aria-hidden="true"><use href="#osa-inbox"/></svg>
+                    <h2>Tell us what you need</h2>
+                    <p>A drawing, a parts list or a pasted email is enough. We find the supplier, check the parts and deliver, with one price.</p>
+                    <button type="button" class="btn btn-primary" data-open="osa-new">Send a requirement</button>
+                </div>
+                <div t-else="" class="osa-card">
+                    <div class="osa-tools">
+                        <button type="button" data-tab="" aria-pressed="true">All</button>
+                        <button type="button" data-tab="draft" aria-pressed="false">Being priced</button>
+                        <button type="button" data-tab="sent" aria-pressed="false">Quote ready</button>
+                        <button type="button" data-tab="sale" aria-pressed="false">Ordered</button>
+                        <input type="search" data-find="1" placeholder="Search" aria-label="Search this list" t-att-value="find or ''"/>
                     </div>
-                    <button class="btn btn-primary mt-3">Send</button>
-                </form>
-                <h5>Your requests</h5>
-                <p t-if="not orders" class="small text-muted">Nothing yet.</p>
-                <table t-else="" class="table table-sm">
-                    <thead><tr><th>Request</th><th>Sent</th><th>Your ref</th><th>Status</th></tr></thead>
-                    <tbody>
-                        <tr t-foreach="orders" t-as="o">
-                            <td><a t-att-href="o.get_portal_url()" t-out="o.name"/></td>
-                            <td t-out="o.create_date.strftime('%d %b %Y')"/>
-                            <td t-out="o.client_order_ref or ''"/>
-                            <td>
-                                <t t-if="o.state == 'draft'">We're preparing your quote</t>
-                                <t t-elif="o.state == 'sent'">Quote ready: open to approve</t>
-                                <t t-elif="o.state == 'sale'">Ordered</t>
-                                <t t-else="">Closed</t>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                    <table class="osa-table">
+                        <thead><tr><th>Number</th><th class="hide-s">Your reference</th><th class="hide-s">Sent</th><th>Status</th><th class="num">Total</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="orders" t-as="o" t-att-data-href="o.get_portal_url()" t-att-data-tags="o.state">
+                                <td><a t-att-href="o.get_portal_url()"><strong t-out="o.name"/></a></td>
+                                <td class="hide-s" t-out="o.client_order_ref or ''"/>
+                                <td class="hide-s text-nowrap" t-out="o.create_date.strftime('%d %b %Y')"/>
+                                <td>
+                                    <span t-if="o.state == 'draft'" class="osa-badge">Being priced</span>
+                                    <span t-elif="o.state == 'sent'" class="osa-badge warn">Quote ready</span>
+                                    <span t-elif="o.state == 'sale'" class="osa-badge info" t-out="o.os_step if 'os_step' in o._fields else 'Ordered'"/>
+                                    <span t-else="" class="osa-badge">Closed</span>
+                                </td>
+                                <td class="num" t-out="o.currency_id.format(o.amount_total) if o.state in ('sent', 'sale') else ''"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p data-none="1" t-att-hidden="'hidden' if orders else None" class="osa-empty pt-3">Nothing matches.</p>
+                </div>
+
+                <dialog class="osa-dialog" id="osa-new" aria-label="Send a requirement" t-att-data-now="'1' if (new or welcome or error) else None">
+                    <form action="/my/requests/send" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <header><h2>Send a requirement</h2><button type="button" data-close="1" aria-label="Close"><svg class="osa-i" aria-hidden="true"><use href="#osa-x"/></svg></button></header>
+                        <div class="osa-body">
+                            <div><label class="form-label" for="n_details">What do you need?</label>
+                                <textarea id="n_details" name="details" rows="5" maxlength="8000" class="form-control" placeholder="Part numbers, quantities, material, finish, delivery address. Paste your email or list as it is."/></div>
+                            <label class="osa-drop"><svg class="osa-i" aria-hidden="true"><use href="#osa-up"/></svg><strong>Add drawings, CAD or your list</strong><small>Up to 10 files, 25 MB each</small><input type="file" name="files" multiple="1"/></label>
+                            <div class="two">
+                                <div><label class="form-label" for="n_by">Needed by</label><input id="n_by" type="date" name="needed_by" class="form-control"/></div>
+                                <div><label class="form-label" for="n_ref">Your reference</label><input id="n_ref" name="ref" maxlength="60" class="form-control" placeholder="RFQ or PO no."/></div>
+                            </div>
+                        </div>
+                        <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Send</button></footer>
+                    </form>
+                </dialog>
             </div>
         </t>
     </template>

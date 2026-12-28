@@ -1,0 +1,144 @@
+// The buyer app. Everything is under body:has(#osa), so visitors, shops and the team see no change.
+$ink: #1c2b3f; $blue: #0b2a5b; $accent: #2f6fb0; $line: #e0e6ee; $canvas: #f3f5f8; $muted: #5b6b80; $side: #e9eef5;
+
+body:has(#osa) {
+    header#top, #bottom, footer#bottom, #wrapwrap > footer, .o_footer { display: none !important; }
+    .o_portal.container { display: none !important; }
+    #wrapwrap { background: $canvas; color: $ink; font-weight: 450; font-size: 14px; line-height: 1.45; }
+    #wrapwrap main { background: $canvas; }
+    #wrap { margin: 52px 0 0 232px; min-height: calc(100vh - 52px); overflow-x: clip; }
+    #wrap > .container { max-width: 1120px; padding: 24px 24px 120px !important; }
+
+    // one scale for text
+    #wrap {
+        h1, .h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin: 0; color: $ink; }
+        h2, .h2, h3, .h3 { font-size: 15px; font-weight: 650; letter-spacing: 0; line-height: 1.35; margin: 0 0 8px; color: $ink; }
+        h4, h5, .h4, .h5 { font-size: 14px; font-weight: 650; letter-spacing: 0; color: $ink; }
+        p { margin: 0 0 8px; }
+        a { color: $accent; font-weight: 550; text-decoration: none; &:hover { text-decoration: underline; } }
+        .muted, .text-muted { color: $muted !important; font-weight: 450; }
+        .bad { color: #b3261e; }
+        small { font-size: 12.5px; }
+    }
+    // buttons, fields
+    #wrap .btn, dialog .btn {
+        border-radius: 8px; font-size: 13.5px; font-weight: 600; padding: 7px 14px; line-height: 1.4; text-decoration: none; min-height: 34px;
+        &:focus-visible { outline: 3px solid rgba(47, 111, 176, .45); outline-offset: 1px; box-shadow: none; }
+    }
+    #wrap .btn-secondary, dialog .btn-secondary { background: #fff !important; border: 1px solid #cbd5e1 !important; color: $ink !important; &:hover { background: #f6f8fb !important; } }
+    #wrap .btn-link { background: none !important; border: 0 !important; color: #b3261e !important; padding-inline: 6px; }
+    #wrap .form-control, #wrap .form-select, dialog .form-control {
+        border: 1px solid #b9c5d3; border-radius: 8px; min-height: 38px; padding: 7px 11px; font-size: 14px; font-weight: 450; color: $ink;
+        &:focus { border-color: $accent; box-shadow: 0 0 0 2px rgba(47, 111, 176, .25); }
+    }
+    #wrap .form-label, dialog .form-label, #wrap label { font-size: 13px; font-weight: 550; color: $ink; margin-bottom: 4px; }
+    #wrap .form-check-input, dialog .form-check-input { border: 1.5px solid #8a99ac; }
+    #wrap .alert { border-radius: 10px; font-weight: 500; font-size: 14px; padding: 11px 14px; border: 1px solid transparent; margin-bottom: 16px; }
+    #wrap .alert-success { background: #dff3e7; border-color: #b9e2ca; color: #0c4a2c; }
+    #wrap .alert-warning { background: #fff2d1; border-color: #f0dba0; color: #5a4200; }
+    #wrap .alert-info { background: #e3eefb; border-color: #c4daf3; color: #123f73; }
+    // Odoo's own pages (orders, invoices, account) in the same card
+    #wrap #sale_order_wrap, #wrap #portal_sale_content > div, #wrap #introduction, #wrap #introduction + *, #wrap .o_portal_sale_sidebar .border { background: #fff !important; }
+    #wrap .card, #wrap .border.rounded { border: 1px solid $line !important; border-radius: 12px !important; box-shadow: none; background: #fff; }
+    #wrap .o_portal_sidebar h2, #wrap .o_portal_sidebar .h2 { font-size: 24px; font-weight: 700; }
+    #wrap .o_portal_sidebar #portal_sale_content, #wrap .o_portal_sidebar #introduction { font-size: 14px; }
+    #wrap .table { font-size: 13.5px; color: $ink; th { font-weight: 600; font-size: 12.5px; color: $muted; } td { font-weight: 450; } }
+}
+// the scan page is opened from a label on a rack: nothing but the item
+body:has(#os_scan) { header#top, #bottom, #wrapwrap > footer, #osprey-chat { display: none !important; } #wrapwrap main { background: #fff; } }
+.osa-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+// top bar and menu
+.osa-top { position: fixed; inset: 0 0 auto 0; height: 52px; z-index: 1030; background: #fff; border-bottom: 1px solid $line; display: flex; align-items: center; gap: 16px; padding: 0 16px; font-size: 14px;
+    .osa-logo { width: 200px; flex: none; display: flex; }
+    .osa-find { flex: 1; max-width: 520px; margin: 0 auto; position: relative; .osa-i { position: absolute; left: 10px; top: 9px; color: $muted; }
+        input { width: 100%; height: 36px; border: 1px solid $line; background: $canvas; border-radius: 9px; padding: 0 12px 0 36px; font-size: 13.5px; color: $ink; &:focus { outline: 2px solid $accent; background: #fff; } } }
+}
+.osa-burger { display: none; border: 0; background: none; padding: 9px; margin-left: -8px; color: $ink; }
+.osa-ask { margin-left: auto; display: flex; align-items: center; gap: 7px; height: 36px; border: 1px solid $line; border-radius: 9px; background: #fff; padding: 0 12px 0 8px; font-size: 13.5px; font-weight: 600; color: $ink; white-space: nowrap; svg { width: 26px; height: 26px; } &:hover { background: $canvas; } &:focus-visible { outline: 2px solid $accent; } &[hidden] { display: none; } + .osa-me { margin-left: 0; } }
+.osa-ask[hidden] + .osa-me { margin-left: auto; }
+.osa-me { position: relative; margin-left: auto;
+    summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px; font-weight: 550; color: $ink; border-radius: 9px; padding: 4px; &::-webkit-details-marker { display: none; } }
+    .osa-company { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    i { font-style: normal; font-size: 12px; font-weight: 700; width: 32px; height: 32px; border-radius: 8px; background: $blue; color: #fff; display: grid; place-items: center; }
+    > div { position: absolute; right: 0; top: 44px; width: 220px; background: #fff; border: 1px solid $line; border-radius: 12px; box-shadow: 0 12px 32px -12px rgba(11, 42, 91, .35); padding: 8px; display: grid;
+        strong { padding: 6px 10px; } a { padding: 7px 10px; border-radius: 7px; color: $ink; font-weight: 500; text-decoration: none; &:hover { background: $canvas; } } }
+}
+.osa-nav { position: fixed; top: 52px; bottom: 0; left: 0; width: 232px; z-index: 1029; background: $side; border-right: 1px solid $line; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; font-size: 14px;
+    a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: #2c3d53; font-weight: 550; text-decoration: none; .osa-i { color: #5b6b80; }
+        &:hover { background: #dfe6ef; } &.on { background: #fff; color: $blue; font-weight: 650; .osa-i { color: $accent; } }
+        &:focus-visible { outline: 2px solid $accent; }
+        b { margin-left: auto; font-size: 12px; font-weight: 650; background: #cfdae8; color: $blue; border-radius: 999px; min-width: 21px; text-align: center; padding: 1px 6px; } }
+    p { font-size: 12px; font-weight: 650; color: $muted; margin: 14px 10px 4px; }
+    .osa-gap { flex: 1; min-height: 16px; }
+}
+.osa-shade { display: none; }
+
+// page parts
+.osa-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; > div { display: flex; gap: 8px; flex-wrap: wrap; } }
+.osa-card { background: #fff; border: 1px solid $line; border-radius: 12px; margin-bottom: 16px; overflow: hidden; color: $ink; }
+.osa-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 10px; h2 { margin: 0 !important; } }
+.osa-body { padding: 4px 16px 16px; }
+.osa-empty { padding: 8px 16px 18px; color: $muted; margin: 0 !important; }
+.osa-blank { text-align: center; padding: 48px 24px; .osa-i { width: 40px; height: 40px; stroke-width: 1.1; color: $accent; margin-bottom: 10px; } h2 { font-size: 16px !important; } p { max-width: 46ch; margin: 0 auto 16px !important; color: $muted; } .btn { margin: 0 4px; } }
+.osa-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;
+    .osa-card { margin: 0; padding: 13px 16px; text-decoration: none !important; color: $ink !important; display: grid; gap: 3px; &[href]:hover { border-color: #b4c6da; }
+        span { font-size: 13px; color: $muted; font-weight: 500; } strong { font-size: 20px; font-weight: 700; } small { font-weight: 500; color: $muted; } } }
+.osa-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #edf1f5; > .osa-i { color: $accent; }
+    > span { flex: 1; min-width: 0; display: grid; gap: 1px; strong { font-weight: 600; } small { color: $muted; font-weight: 450; } } &.done strong { color: $muted; font-weight: 500; } .btn { flex: none; } }
+.osa-tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed #9badc2; display: grid; place-items: center; flex: none; .osa-i { width: 22px; height: 22px; color: #1b7a47; } &:has(svg) { border: 0; } }
+
+.osa-tools { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid $line; flex-wrap: wrap;
+    button { border: 0; background: none; border-radius: 7px; padding: 5px 11px; font-size: 13px; font-weight: 600; color: $muted; &:hover { background: $canvas; } &[aria-pressed="true"] { background: #e3eaf3; color: $blue; } &:focus-visible { outline: 2px solid $accent; } }
+    input { margin-left: auto; height: 32px; width: 220px; max-width: 100%; border: 1px solid $line; border-radius: 8px; padding: 0 10px; font-size: 13px; &:focus { outline: 2px solid $accent; } } }
+.osa-table { width: 100%; border-collapse: collapse; font-size: 13.5px;
+    th { text-align: left; font-size: 12.5px; font-weight: 600; color: $muted; background: #f8fafc; padding: 8px 16px; border-bottom: 1px solid $line; white-space: nowrap; }
+    td { padding: 11px 16px; border-bottom: 1px solid #edf1f5; vertical-align: middle; small { display: block; color: $muted; } a { color: $ink !important; } }
+    tr:last-child td { border-bottom: 0; } tbody tr[data-href], tbody tr[data-edit] { cursor: pointer; &:hover { background: #f8fafc; } }
+    .num { text-align: right; font-variant-numeric: tabular-nums; } tr[hidden] { display: none; } }
+.osa-badge { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 7px; padding: 2px 8px; white-space: nowrap; background: #e6ebf1; color: #3c4c60;
+    &.good { background: #cdeeda; color: #0c4a2c; } &.warn { background: #ffe5a8; color: #553d00; } &.info { background: #d9e8fa; color: #123f73; } &.bad { background: #fbdad7; color: #7a1a14 !important; } }
+.osa-level { display: flex; align-items: center; gap: 10px; i { width: 72px; height: 6px; border-radius: 9px; background: #e3e9f0; overflow: hidden; flex: none; &::after { content: ""; display: block; height: 100%; width: var(--w); background: #3f9d6a; border-radius: 9px; } } &.low i::after { background: #d99a00; } }
+.osa-steps { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; i { width: 16px; height: 6px; border-radius: 9px; background: #dde4ec; &.done { background: $blue; } &.now { background: $accent; } } }
+.osa-step-label { font-size: 13px; }
+.osa-track { background: #fff; border: 1px solid $line; border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    ol { list-style: none; margin: 0 0 12px; padding: 0; display: flex; li { flex: 1; text-align: center; position: relative; font-size: 12.5px; color: $muted; font-weight: 500;
+        i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #c3cfdc; margin: 0 auto 6px; position: relative; z-index: 1; }
+        &::before { content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: #dde4ec; } &:first-child::before { display: none; }
+        &.done, &.now { color: $ink; &::before { background: $blue; } } &.done i { background: $blue; border-color: $blue; } &.now { font-weight: 650; i { border-color: $accent; box-shadow: 0 0 0 4px rgba(47, 111, 176, .18); background: $accent; } } } }
+    p { margin: 0 !important; } }
+
+// two columns with a summary that stays in view
+.osa-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.osa-sum { position: sticky; top: 68px; .osa-body > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; span { color: $muted; } strong { font-variant-numeric: tabular-nums; } &.total { border-top: 1px solid $line; margin-top: 6px; padding-top: 11px; font-size: 16px; span { color: $ink; font-weight: 650; } } } .btn { width: 100%; margin-top: 12px; }
+    ul { list-style: none; padding: 12px 0 0; margin: 12px 0 0; border-top: 1px solid $line; display: grid; gap: 7px; font-size: 13px; color: $muted; li { display: flex; gap: 8px; } .osa-i { width: 16px; height: 16px; color: #1b7a47; margin-top: 1px; } } }
+.osa-offer { display: grid !important; grid-template-columns: 20px minmax(0, 1.5fr) 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; border-top: 1px solid #edf1f5; cursor: pointer; margin: 0 !important; font-weight: 450 !important; font-size: 14px !important;
+    &:hover { background: #f8fafc; } &:has(input:checked) { background: #f0f6fd; box-shadow: inset 3px 0 0 $accent; }
+    input { margin: 0 !important; } small { display: block; color: $muted; font-weight: 450; } .price { text-align: right; font-variant-numeric: tabular-nums; strong { font-size: 17px; } } strong { font-weight: 650; } .osa-badge { margin-left: 6px; } }
+
+// pop-ups
+.osa-dialog { border: 0; border-radius: 14px; padding: 0; width: 560px; max-width: calc(100vw - 24px); max-height: calc(100vh - 40px); color: $ink; font-size: 14px; box-shadow: 0 24px 64px -16px rgba(11, 42, 91, .5); &::backdrop { background: rgba(20, 33, 52, .45); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid $line; background: #f8fafc; h2 { font-size: 15px !important; font-weight: 650; margin: 0 !important; color: $ink; letter-spacing: 0; line-height: 1.4; } button { border: 0; background: none; padding: 4px; color: $muted; } }
+    .osa-body { padding: 16px; display: grid; gap: 14px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid $line; .btn-link { margin-right: auto; background: none !important; border: 0 !important; color: #b3261e !important; } }
+    .check { display: flex; gap: 9px; align-items: center; margin: 0; } }
+.osa-drop { display: grid; justify-items: center; gap: 6px; border: 1.5px dashed #a9bad0; border-radius: 10px; padding: 22px 16px; background: #f8fafc; cursor: pointer; text-align: center; position: relative; .osa-i { color: $accent; width: 24px; height: 24px; } input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } &:hover, &.over { border-color: $accent; background: #f0f6fd; } &:focus-within { outline: 2px solid $accent; } small { color: $muted; font-weight: 450; } }
+.osa-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; ul { padding-left: 18px; margin: 0 0 14px; font-size: 13px; color: $muted; } }
+
+@media (max-width: 991px) {
+    .osa-burger { display: block; } .osa-top .osa-logo { width: auto; } .osa-top { gap: 8px; } .osa-company { display: none; }
+    .osa-find { display: none; }
+    .osa-nav { transform: translateX(-100%); visibility: hidden; transition: transform .18s ease, visibility .18s; box-shadow: 0 12px 40px rgba(11, 42, 91, .25); a { padding: 10px; } }
+    .osa-open .osa-nav { transform: none; visibility: visible; } .osa-open .osa-shade { display: block; position: fixed; inset: 52px 0 0; background: rgba(20, 33, 52, .4); z-index: 1028; }
+    body:has(#osa) #wrap { margin-left: 0; > .container { padding: 16px 12px 120px !important; } }
+    .osa-cols { grid-template-columns: 1fr; } .osa-sum { position: static; } .osa-apps { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .osa-kpis { grid-template-columns: 1fr 1fr; gap: 8px; } .hide-s { display: none; } .osa-table th, .osa-table td { padding-inline: 12px; } .osa-steps i { width: 9px; } .osa-steps { display: flex; margin: 0 0 4px; }
+    .osa-level i { display: none; } .osa-tools input { width: 100%; margin: 0; } .osa-dialog .three { grid-template-columns: 1fr 1fr; }
+    .osa-offer { grid-template-columns: 20px 1fr auto; .when { grid-column: 2 / -1; grid-row: 2; } }
+    .osa-track ol li { font-size: 0; i { margin-bottom: 0; } &.now { font-size: 12px; i { margin-bottom: 6px; } } }
+    .osa-head > div { width: 100%; &.muted { width: auto; } } .osa-head .btn { flex: 1; white-space: nowrap; } .osa-ask { padding: 0 6px; span { display: none; } }
+}
+@media print { .osa-top, .osa-nav { display: none !important; } body:has(#osa) #wrap { margin: 0; } }
+@media (prefers-reduced-motion: reduce) { .osa-nav { transition: none; } }

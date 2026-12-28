@@ -7,101 +7,121 @@
 
     <template id="stock_page" name="Buyers: my stock">
         <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-set="low" t-value="items.filtered('low')"/>
             <div id="os_stock">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <h3 class="mb-0">My stock</h3>
-                    <div class="d-flex gap-2">
+                <div class="osa-head">
+                    <h1>Stock</h1>
+                    <div>
                         <a t-if="items" href="/my/stock/labels" class="btn btn-secondary">Print QR labels</a>
-                        <a href="/my/agents" class="btn btn-secondary">Approvals and apps</a>
+                        <button type="button" class="btn btn-secondary" data-open="osa-import">Import</button>
+                        <button type="button" class="btn btn-primary" data-open="osa-add">Add item</button>
                     </div>
                 </div>
                 <t t-call="ordershed_agents.said"/>
-                <p t-if="not items">Upload the items you buy again and again. When one reaches its minimum, a reorder is drafted for you to approve.</p>
 
-                <table t-if="coming" class="table table-sm align-middle">
-                    <thead><tr><th>On the way</th><th class="text-end">Quantity</th><th>Request</th><th/></tr></thead>
-                    <tbody>
-                        <tr t-foreach="coming" t-as="l">
-                            <td t-out="l.name"/>
-                            <td class="text-end"><t t-out="show(l.qty)"/> <t t-out="l.unit or ''"/></td>
-                            <td><a t-att-href="l.task_id.order_id.get_portal_url()" t-out="l.task_id.order_id.name"/></td>
-                            <td class="text-end">
-                                <form t-attf-action="/my/stock/arrived/#{l.id}" method="post">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <button class="btn btn-sm btn-secondary">It arrived</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div t-if="not items" class="osa-card osa-blank">
+                    <svg class="osa-i" aria-hidden="true"><use href="#osa-box"/></svg>
+                    <h2>Add the items you buy again and again</h2>
+                    <p>When one reaches its minimum, we draft a reorder for you to approve.</p>
+                    <button type="button" class="btn btn-secondary" data-open="osa-add">Add item</button>
+                    <button type="button" class="btn btn-primary" data-open="osa-import">Import a list</button>
+                </div>
 
-                <div t-if="items" class="table-responsive">
-                    <table class="table table-sm align-middle">
-                        <thead><tr><th>Item</th><th>Where</th><th>In stock</th><th>Minimum</th><th>Order quantity</th><th>Draft reorders</th><th/></tr></thead>
+                <div t-if="coming" class="osa-card">
+                    <div class="osa-card-head"><h2>On the way</h2></div>
+                    <form t-foreach="coming" t-as="l" t-attf-action="/my/stock/arrived/#{l.id}" method="post" class="osa-row">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><svg class="osa-i" aria-hidden="true"><use href="#osa-truck"/></svg>
+                        <span><strong><t t-out="show(l.qty)"/> <t t-out="l.unit or ''"/> <t t-out="l.name"/></strong><small>Request <a t-att-href="l.task_id.order_id.get_portal_url()" t-out="l.task_id.order_id.name"/></small></span>
+                        <button class="btn btn-secondary">It arrived</button>
+                    </form>
+                </div>
+
+                <div t-if="items" class="osa-card">
+                    <div class="osa-tools">
+                        <button type="button" data-tab="" aria-pressed="true">All <t t-out="len(items)"/></button>
+                        <button type="button" data-tab="low" aria-pressed="false">Low <t t-out="len(low)"/></button>
+                        <button type="button" data-tab="way" aria-pressed="false">On the way <t t-out="len(coming.item_id)"/></button>
+                        <input type="search" data-find="1" placeholder="Search items" aria-label="Search items"/>
+                    </div>
+                    <table class="osa-table">
+                        <thead><tr><th>Item</th><th class="hide-s">Location</th><th>In stock</th><th class="num hide-s">Minimum</th><th class="num hide-s">Reorder</th><th>Status</th></tr></thead>
                         <tbody>
-                            <tr t-foreach="items" t-as="i" t-att-class="'table-warning' if i.low else None">
-                                <td><t t-out="i.name"/><div class="small text-muted"><t t-out="i.code or ''"/><t t-if="i.low"> Low</t></div></td>
-                                <td t-out="i.place or ''"/>
+                            <tr t-foreach="items" t-as="i" tabindex="0" t-att-data-edit="edit(i)" t-attf-data-tags="#{'low' if i.low else ''} #{'way' if i in coming.item_id else ''}">
+                                <td><strong t-out="i.name"/><small t-out="i.code or ''"/></td>
+                                <td class="hide-s" t-out="i.place or ''"/>
+                                <td><span t-attf-class="osa-level #{'low' if i.low else ''}"><i t-attf-style="--w:#{int(min(100, 100 * i.qty / (i.min_qty * 3))) if i.min_qty else (100 if i.qty else 0)}%"/><span class="text-nowrap"><t t-out="show(i.qty)"/> <t t-out="i.unit or ''"/></span></span></td>
+                                <td class="num hide-s" t-out="show(i.min_qty) if i.min_qty else 'Not set'"/>
+                                <td class="num hide-s" t-out="show(i.order_qty) if i.order_qty else 'Auto'"/>
                                 <td>
-                                    <form t-attf-id="f#{i.id}" t-attf-action="/my/stock/#{i.id}" method="post">
-                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    </form>
-                                    <div class="d-flex align-items-center gap-1">
-                                        <input t-attf-form="f#{i.id}" name="qty" inputmode="decimal" class="form-control form-control-sm" style="width:5.5rem" t-att-value="show(i.qty)" t-attf-aria-label="In stock: #{i.name}"/>
-                                        <span class="small" t-out="i.unit or ''"/>
-                                    </div>
-                                </td>
-                                <td><input t-attf-form="f#{i.id}" name="min_qty" inputmode="decimal" class="form-control form-control-sm" style="width:5.5rem" t-att-value="show(i.min_qty)" t-attf-aria-label="Minimum: #{i.name}"/></td>
-                                <td><input t-attf-form="f#{i.id}" name="order_qty" inputmode="decimal" class="form-control form-control-sm" style="width:5.5rem" t-att-value="show(i.order_qty)" t-attf-aria-label="Order quantity: #{i.name}"/></td>
-                                <td><input t-attf-form="f#{i.id}" type="checkbox" name="auto" value="1" class="form-check-input" t-att-checked="'checked' if i.auto else None" t-attf-aria-label="Draft reorders: #{i.name}"/></td>
-                                <td class="text-end text-nowrap">
-                                    <button t-attf-form="f#{i.id}" class="btn btn-sm btn-primary">Save</button>
-                                    <button t-attf-form="f#{i.id}" name="what" value="remove" class="btn btn-sm btn-link">Remove</button>
+                                    <span t-if="i in coming.item_id" class="osa-badge info">On the way</span>
+                                    <span t-elif="i.low" class="osa-badge warn">Low</span>
+                                    <span t-else="" class="osa-badge good">In stock</span>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
+                    <p data-none="1" hidden="hidden" class="osa-empty pt-3">No items match.</p>
                 </div>
 
-                <div class="row g-3 mt-2">
-                    <div class="col-lg-6">
-                        <form action="/my/stock/upload" method="post" enctype="multipart/form-data" class="border rounded p-3 h-100">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <h5>Upload a list</h5>
-                            <p class="small text-muted">Excel or CSV with a heading row: Item and Quantity, and if you have them Code, Unit, Location, Minimum and Order quantity. A Tally stock summary saved as Excel has the first two. Uploading again corrects the counts.</p>
-                            <input type="file" name="file" accept=".xlsx,.xlsm,.csv,.txt" class="form-control" required="required" aria-label="Stock list"/>
-                            <button class="btn btn-primary mt-3">Upload</button>
-                        </form>
-                    </div>
-                    <div class="col-lg-6">
-                        <form action="/my/stock/add" method="post" class="border rounded p-3 h-100">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <h5>Add one item</h5>
-                            <div class="row g-2">
-                                <div class="col-8"><label class="form-label small">Item</label><input name="name" class="form-control" required="required" maxlength="200"/></div>
-                                <div class="col-4"><label class="form-label small">Code</label><input name="code" class="form-control" maxlength="64"/></div>
-                                <div class="col-3"><label class="form-label small">In stock</label><input name="qty" inputmode="decimal" class="form-control"/></div>
-                                <div class="col-3"><label class="form-label small">Unit</label><input name="unit" class="form-control" placeholder="nos" maxlength="16"/></div>
-                                <div class="col-3"><label class="form-label small">Minimum</label><input name="min_qty" inputmode="decimal" class="form-control"/></div>
-                                <div class="col-3"><label class="form-label small">Order qty</label><input name="order_qty" inputmode="decimal" class="form-control"/></div>
+                <dialog class="osa-dialog" id="osa-edit" aria-label="Edit item">
+                    <form method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <header><h2 data-name="1">Item</h2><button type="button" data-close="1" aria-label="Close"><svg class="osa-i" aria-hidden="true"><use href="#osa-x"/></svg></button></header>
+                        <div class="osa-body">
+                            <div class="three">
+                                <div><label class="form-label" for="e_qty">In stock</label><input id="e_qty" name="qty" inputmode="decimal" class="form-control"/></div>
+                                <div><label class="form-label" for="e_min">Minimum</label><input id="e_min" name="min_qty" inputmode="decimal" class="form-control"/></div>
+                                <div><label class="form-label" for="e_ord">Reorder quantity</label><input id="e_ord" name="order_qty" inputmode="decimal" class="form-control"/></div>
                             </div>
-                            <button class="btn btn-primary mt-3">Add</button>
-                        </form>
-                    </div>
-                </div>
+                            <label class="check"><input type="checkbox" name="auto" value="1" class="form-check-input"/> Draft a reorder when it reaches the minimum</label>
+                        </div>
+                        <footer><button name="what" value="remove" class="btn btn-link">Remove item</button><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button name="what" value="save" class="btn btn-primary">Save</button></footer>
+                    </form>
+                </dialog>
+
+                <dialog class="osa-dialog" id="osa-add" aria-label="Add item">
+                    <form action="/my/stock/add" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <header><h2>Add item</h2><button type="button" data-close="1" aria-label="Close"><svg class="osa-i" aria-hidden="true"><use href="#osa-x"/></svg></button></header>
+                        <div class="osa-body">
+                            <div><label class="form-label" for="a_name">Item</label><input id="a_name" name="name" class="form-control" required="required" maxlength="200" placeholder="M3 x 8 socket head screw"/></div>
+                            <div class="two">
+                                <div><label class="form-label" for="a_code">Code <span class="muted">(optional)</span></label><input id="a_code" name="code" class="form-control" maxlength="64"/></div>
+                                <div><label class="form-label" for="a_place">Location <span class="muted">(optional)</span></label><input id="a_place" name="place" class="form-control" maxlength="64"/></div>
+                            </div>
+                            <div class="two">
+                                <div><label class="form-label" for="a_qty">In stock</label><input id="a_qty" name="qty" inputmode="decimal" class="form-control"/></div>
+                                <div><label class="form-label" for="a_unit">Unit</label><input id="a_unit" name="unit" class="form-control" placeholder="nos" maxlength="16"/></div>
+                                <div><label class="form-label" for="a_min">Minimum</label><input id="a_min" name="min_qty" inputmode="decimal" class="form-control"/></div>
+                                <div><label class="form-label" for="a_ord">Reorder quantity</label><input id="a_ord" name="order_qty" inputmode="decimal" class="form-control"/></div>
+                            </div>
+                        </div>
+                        <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Add item</button></footer>
+                    </form>
+                </dialog>
+
+                <dialog class="osa-dialog" id="osa-import" aria-label="Import a list">
+                    <form action="/my/stock/upload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <header><h2>Import a list</h2><button type="button" data-close="1" aria-label="Close"><svg class="osa-i" aria-hidden="true"><use href="#osa-x"/></svg></button></header>
+                        <div class="osa-body">
+                            <label class="osa-drop"><svg class="osa-i" aria-hidden="true"><use href="#osa-up"/></svg><strong>Choose an Excel or CSV file</strong><small>or drop it here</small><input type="file" name="file" accept=".xlsx,.xlsm,.csv,.txt" required="required"/></label>
+                            <p class="muted m-0">It needs a heading row with Item and Quantity. Code, Unit, Location, Minimum and Order quantity are read too. A Tally stock summary saved as Excel has the first two. Importing again corrects the counts.</p>
+                        </div>
+                        <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Import</button></footer>
+                    </form>
+                </dialog>
             </div>
         </t>
     </template>
 
     <template id="labels_page" name="Buyers: QR labels">
         <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <style>
                 .os_labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.75rem}
                 .os_label{display:flex;gap:.75rem;align-items:center;border:1px solid #9aa8b8;border-radius:6px;padding:.5rem;break-inside:avoid;background:#fff;color:#111}
                 .os_label img{width:88px;height:88px}
-                @media print{header,footer,.d-print-none,#osprey-chat{display:none!important}}
+                @media print{header,footer,.osa-top,.osa-nav,.d-print-none,#osprey-chat{display:none!important}}
             </style>
             <div class="d-print-none mb-3">
                 <h3>QR labels</h3>
@@ -141,123 +161,127 @@
         </t>
     </template>
 
-    <template id="task_page" name="Approve agent work">
-        <t t-call="website.layout">
-            <div class="container py-5" style="max-width:40rem" id="os_task">
-                <h3 t-out="task.title"/>
-                <p t-out="task.detail"/>
-                <t t-set="said" t-value="False"/>
-                <t t-call="ordershed_agents.said"/>
-                <t t-if="open">
-                    <form method="post" t-att-action="request.httprequest.path">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <table t-if="task.line_ids" class="table align-middle">
-                            <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
-                            <tbody>
-                                <tr t-foreach="task.line_ids" t-as="l">
-                                    <td><t t-out="l.name"/><div class="small text-muted" t-out="l.code or ''"/></td>
-                                    <td><div class="d-flex align-items-center gap-1">
-                                        <input t-attf-name="qty_#{l.id}" inputmode="decimal" class="form-control" style="width:7rem" t-att-value="show(l.qty)" t-attf-aria-label="Quantity: #{l.name}"/>
-                                        <span t-out="l.unit or ''"/></div></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p t-if="files">Files: <t t-out="', '.join(files.mapped('name'))"/></p>
-                        <p t-if="task.needed_by">Needed by <t t-out="task.needed_by" t-options="{'widget': 'date'}"/></p>
-                        <p class="small text-muted">Approving asks OrderShed for a price. It does not place an order. Set a quantity to 0 to leave an item out.</p>
-                        <button name="answer" value="yes" class="btn btn-primary">Approve</button>
-                        <button name="answer" value="no" class="btn btn-secondary">Reject</button>
-                    </form>
-                </t>
-                <div t-elif="task.state == 'done'" class="alert alert-success">Approved<t t-if="task.order_id">. Your request number is <strong t-out="task.order_id.name"/></t>. We'll send you a quote to accept.</div>
-                <div t-elif="task.state == 'rejected'" class="alert alert-info">Rejected. Nothing was sent.</div>
-                <div t-else="" class="alert alert-info">This is no longer open.</div>
-                <p><a href="/my/agents">All approvals</a></p>
-            </div>
-        </t>
-    </template>
-
-    <template id="agents_page" name="Buyers: approvals and apps">
-        <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="False"/>
-            <div id="os_agents">
-                <h3>Approvals</h3>
-                <t t-call="ordershed_agents.said"/>
-                <p t-if="not waiting">Nothing is waiting for you.</p>
-                <a t-foreach="waiting" t-as="t" t-attf-href="/my/agents/#{t.id}" class="d-flex justify-content-between align-items-center border rounded p-3 mb-2 text-decoration-none">
-                    <span><strong t-out="t.title"/><br/><span class="small text-muted" t-out="t.detail"/></span><span class="text-nowrap ms-3">Check</span>
-                </a>
-
-                <h4 class="mt-4">Work apps</h4>
-                <div class="row g-3">
-                    <div class="col-lg-6">
-                        <div class="border rounded p-3 h-100">
-                            <h5>Outlook</h5>
-                            <t t-if="box and box.state == 'on'">
-                                <p>Connected: <strong t-out="box.address"/><br/><span class="small text-muted"><t t-out="box.found"/> request<t t-if="box.found != 1">s</t> found so far</span></p>
-                            </t>
-                            <p t-elif="box">The connection to <t t-out="box.address"/> has ended. Please connect again.</p>
-                            <t t-else="">
-                                <p>We watch your Inbox for new parts requests and draft them for you to approve. You don't forward anything.</p>
-                                <ul class="small">
-                                    <li>We can read mail only. We can't send, change or delete it.</li>
-                                    <li>Only mail that arrives after you connect is checked.</li>
-                                    <li>Mail that isn't a parts request is not kept.</li>
-                                    <li t-if="ai">Mail that mentions buying is read by an AI model on Amazon Web Services.</li>
-                                </ul>
-                            </t>
-                            <form action="/my/agents/outlook" method="post">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <button t-if="box" name="what" value="off" class="btn btn-secondary">Disconnect</button>
-                                <button t-if="outlook and not (box and box.state == 'on')" name="what" value="on" class="btn btn-primary">Connect Outlook</button>
-                                <span t-if="not outlook and not box" class="text-muted">Outlook is not switched on yet.</span>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="border rounded p-3 h-100">
-                            <h5>Slack, Microsoft Teams or Google Chat</h5>
-                            <p>Get a message in your channel when something waits for approval. Make an incoming webhook in that app and paste its link here.</p>
-                            <form t-foreach="hooks" t-as="h" action="/my/agents/chat" method="post" class="d-flex justify-content-between align-items-center mb-2">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <span><t t-out="dict(h._fields['app'].selection)[h.app]"/> connected<span t-if="h.error" class="d-block small text-danger" t-out="h.error"/></span>
-                                <button name="remove" t-att-value="h.id" class="btn btn-sm btn-secondary">Remove</button>
-                            </form>
-                            <form action="/my/agents/chat" method="post" class="d-flex gap-2">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <input name="url" type="url" class="form-control" placeholder="https://" required="required" autocomplete="off" aria-label="Webhook link"/>
-                                <button class="btn btn-primary">Connect</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-                <t t-if="past">
-                    <h4 class="mt-4">What the agents did</h4>
-                    <table class="table table-sm">
-                        <thead><tr><th>Date</th><th>Agent</th><th>Work</th><th>Answer</th><th>Request</th></tr></thead>
+    <template id="task_body">
+        <div id="os_task" class="osa-card">
+            <div class="osa-card-head"><h2 t-out="task.title"/><span class="osa-badge info" t-out="dict(task._fields['agent'].selection)[task.agent]"/></div>
+            <div class="osa-body">
+                <p class="muted" t-out="task.detail"/>
+                <div t-if="error" class="alert alert-warning" t-out="error"/>
+                <form t-if="open" method="post" t-att-action="request.httprequest.path">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <table t-if="task.line_ids" class="osa-table mb-3">
+                        <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
                         <tbody>
-                            <tr t-foreach="past" t-as="t">
-                                <td class="text-nowrap" t-out="t.create_date.strftime('%d %b %Y')"/>
-                                <td t-out="dict(t._fields['agent'].selection)[t.agent]"/>
-                                <td t-out="t.title"/>
-                                <td><t t-out="dict(t._fields['state'].selection)[t.state] if t.state != 'waiting' else 'Not answered'"/><div class="small text-muted" t-out="t.decided_by or ''"/></td>
-                                <td><a t-if="t.order_id" t-att-href="t.order_id.get_portal_url()" t-out="t.order_id.name"/></td>
+                            <tr t-foreach="task.line_ids" t-as="l">
+                                <td><strong t-out="l.name"/><small t-out="l.code or ''"/></td>
+                                <td><div class="d-flex align-items-center gap-2"><input t-attf-name="qty_#{l.id}" inputmode="decimal" class="form-control" style="width:6.5rem" t-att-value="show(l.qty)" t-attf-aria-label="Quantity: #{l.name}"/><span t-out="l.unit or ''"/></div></td>
                             </tr>
                         </tbody>
                     </table>
-                </t>
+                    <p t-if="files">Files: <t t-out="', '.join(files.mapped('name'))"/></p>
+                    <p t-if="task.needed_by">Needed by <t t-out="task.needed_by.strftime('%d %b %Y')"/></p>
+                    <p class="muted">Approving asks OrderShed for a price. It does not place an order. Set a quantity to 0 to leave an item out.</p>
+                    <button name="answer" value="yes" class="btn btn-primary">Approve</button>
+                    <button name="answer" value="no" class="btn btn-secondary">Reject</button>
+                </form>
+                <div t-elif="task.state == 'done'" class="alert alert-success m-0">Approved<t t-if="task.order_id">. Your request number is <strong t-out="task.order_id.name"/></t>. We'll send you a quote to accept.</div>
+                <div t-elif="task.state == 'rejected'" class="alert alert-info m-0">Rejected. Nothing was sent.</div>
+                <div t-else="" class="alert alert-info m-0">This is no longer open.</div>
+            </div>
+        </div>
+    </template>
+
+    <template id="task_page" name="Approve agent work: email link">
+        <t t-call="website.layout"><div class="container py-5" style="max-width:44rem"><t t-call="ordershed_agents.task_body"/><p><a href="/my/agents">All approvals</a></p></div></t>
+    </template>
+
+    <template id="task_portal" name="Approve agent work">
+        <t t-call="portal.portal_layout"><div style="max-width:44rem"><div class="osa-head"><h1>Approval</h1><div><a href="/my/agents">All approvals</a></div></div><t t-call="ordershed_agents.task_body"/></div></t>
+    </template>
+
+    <template id="agents_page" name="Buyers: approvals">
+        <t t-call="portal.portal_layout">
+            <div id="os_agents">
+                <div class="osa-head"><h1>Approvals</h1><div><a href="/my/apps" class="btn btn-secondary">Work apps</a></div></div>
+                <t t-call="ordershed_agents.said"/>
+                <div t-if="not waiting and not past" class="osa-card osa-blank">
+                    <svg class="osa-i" aria-hidden="true"><use href="#osa-check"/></svg>
+                    <h2>Nothing to approve yet</h2>
+                    <p>Drafts show up here when stock runs low or a parts request reaches your inbox. Nothing is ordered without you.</p>
+                    <a href="/my/stock" class="btn btn-secondary">Add stock</a><a href="/my/apps" class="btn btn-primary">Connect your inbox</a>
+                </div>
+                <div t-else="" class="osa-card">
+                    <div class="osa-card-head"><h2>Waiting for you</h2></div>
+                    <p t-if="not waiting" class="osa-empty">You're all caught up.</p>
+                    <div t-foreach="waiting" t-as="t" class="osa-row">
+                        <svg class="osa-i" aria-hidden="true"><use t-attf-href="#osa-#{'mail' if t.agent == 'mail' else 'box'}"/></svg>
+                        <span><strong t-out="t.title"/><small t-out="t.detail"/></span>
+                        <a t-attf-href="/my/agents/#{t.id}" class="btn btn-secondary">Review</a>
+                    </div>
+                </div>
+                <div t-if="past" class="osa-card">
+                    <div class="osa-card-head"><h2>What the agents did</h2></div>
+                    <table class="osa-table">
+                        <thead><tr><th>Work</th><th class="hide-s">Date</th><th>Answer</th><th class="hide-s">Request</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="past" t-as="t">
+                                <td><strong t-out="t.title"/><small t-out="dict(t._fields['agent'].selection)[t.agent]"/></td>
+                                <td class="text-nowrap hide-s" t-out="t.create_date.strftime('%d %b %Y')"/>
+                                <td><span t-attf-class="osa-badge #{'good' if t.state == 'done' else ''}" t-out="dict(t._fields['state'].selection)[t.state] if t.state != 'waiting' else 'Not answered'"/><small class="hide-s" t-out="t.decided_by or ''"/></td>
+                                <td class="hide-s"><a t-if="t.order_id" t-att-href="t.order_id.get_portal_url()" t-out="t.order_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </t>
     </template>
 
-    <template id="portal_home_stock" inherit_id="portal.portal_my_home" name="Buyers: stock link">
-        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
-            <a t-if="not request.env.user.partner_id.commercial_partner_id.sudo().os_is_supplier_only()" href="/my/stock"
-               id="os_stock_link" class="d-flex justify-content-between align-items-center border rounded p-3 mt-3 text-decoration-none">
-                <span><strong>My stock and approvals</strong><br/><span class="small text-muted">Track what you hold. Reorders are drafted when something runs low.</span></span>
-                <span aria-hidden="true">→</span>
-            </a>
-        </xpath>
+    <template id="apps_page" name="Buyers: work apps">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>Work apps</h1></div>
+            <t t-call="ordershed_agents.said"/>
+            <div class="osa-apps">
+                <div class="osa-card">
+                    <div class="osa-card-head"><h2>Outlook</h2><span t-if="box and box.state == 'on'" class="osa-badge good">Connected</span><span t-elif="box" class="osa-badge warn">Connect again</span></div>
+                    <div class="osa-body">
+                        <p t-if="box and box.state == 'on'"><strong t-out="box.address"/><br/><span class="muted"><t t-out="box.found"/> request<t t-if="box.found != 1">s</t> found so far</span></p>
+                        <p t-elif="box">The connection to <t t-out="box.address"/> has ended.</p>
+                        <t t-else="">
+                            <p>We watch your Inbox for new parts requests and draft them for you to approve.</p>
+                            <ul>
+                                <li>We can read mail only. We can't send, change or delete it.</li>
+                                <li>Only mail that arrives after you connect is checked.</li>
+                                <li>Mail that isn't a parts request is not kept.</li>
+                                <li t-if="ai">Mail that mentions buying is read by an AI model on Amazon Web Services.</li>
+                            </ul>
+                        </t>
+                        <form action="/my/agents/outlook" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button t-if="outlook and not (box and box.state == 'on')" name="what" value="on" class="btn btn-primary">Connect Outlook</button>
+                            <button t-if="box" name="what" value="off" class="btn btn-secondary">Disconnect</button>
+                            <span t-if="not outlook and not box" class="osa-badge">Coming soon</span>
+                        </form>
+                    </div>
+                </div>
+                <div class="osa-card">
+                    <div class="osa-card-head"><h2>Slack, Teams or Google Chat</h2></div>
+                    <div class="osa-body">
+                        <form t-foreach="hooks" t-as="h" action="/my/agents/chat" method="post" class="d-flex justify-content-between align-items-center mb-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <span><strong t-out="dict(h._fields['app'].selection)[h.app]"/> <span t-if="not h.error" class="osa-badge good">Connected</span><small t-if="h.error" class="d-block bad" t-out="h.error"/></span>
+                            <button name="remove" t-att-value="h.id" class="btn btn-secondary">Remove</button>
+                        </form>
+                        <p>Get a message in your channel when something waits for approval.</p>
+                        <form action="/my/agents/chat" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label class="form-label" for="hook">Incoming webhook link</label>
+                            <div class="d-flex gap-2"><input id="hook" name="url" type="url" class="form-control" placeholder="https://" required="required" autocomplete="off"/><button class="btn btn-primary">Connect</button></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
     </template>
+
 </odoo>

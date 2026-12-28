@@ -17,10 +17,17 @@ class TestDeals(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        inr = cls.env.ref("base.INR")
+        if cls.company.currency_id != inr:  # a blank database starts in dollars, and only rupee payments are automatic
+            inr.active = True
+            cls.company.currency_id = inr
         cls.company.write({"os_prepaid": True, "os_auto_limit": 200000, "os_auto_day": 1000000, "os_offers_min": 0})
         cls.env.user.group_ids |= cls.env.ref("account.group_account_manager") | cls.env.ref("account.group_validate_bank_account")
         if not cls.env["account.journal"].search([("type", "=", "bank"), ("company_id", "=", cls.company.id)], limit=1):
             cls.env["account.journal"].create({"name": "Bank", "type": "bank", "code": "TBNK"})
+        cls.gst = cls.env["account.tax"].create({"name": "GST test 18", "amount": 18, "type_tax_use": "sale", "company_id": cls.company.id})
+        cls.part = cls.env.ref("ordershed_supplier.product_made_to_drawing")
+        cls.part.taxes_id = cls.gst
         Partner = cls.env["res.partner"]
         cls.vega, other = Partner.create([{"name": n, "is_company": True, "customer_rank": 1} for n in ("Vega Drones", "Other Buyer")])
         cls.asha, olga = [new_test_user(cls.env, login, groups="base.group_portal", password="portal-pass-1", email=login) for login in ("asha@vega.test", "o@other.test")]
@@ -80,7 +87,7 @@ class TestDeals(HttpCase):
         self.assertIn("Best fit", page)
         self.assertIn("no delivery record yet", page)
         self.assertNotIn("Secret Shop", page)
-        self.assertNotIn("100.00 each", page, "the shop's own price is not shown")
+        self.assertNotIn("100.00\xa0each", page, "the shop's own price is not shown")
 
         foreign = self.setup_job()[1].quote_ids[0]
         res = self.url_open("/my/offers/%d" % so.id, data={"job_%d" % job.id: foreign.id, "csrf_token": self.csrf_token()})
@@ -96,15 +103,22 @@ class TestDeals(HttpCase):
         self.assertNotIn("Motor mount", self.url_open("/my/offers/%d" % so.id).text)
 
     def test_gst_is_in_the_total(self):
-        gst = self.env["account.tax"].create({"name": "GST test 18", "amount": 18, "type_tax_use": "sale", "company_id": self.company.id})
-        self.company.account_sale_tax_id = gst
-        self.env.ref("ordershed_supplier.product_made_to_drawing").taxes_id = False
         so, job = self.setup_job()
         job.action_os_show()
         quote = job.quote_ids[0]
         so._os_choose({job.id: quote.id})
-        self.assertEqual(so.order_line.tax_ids, gst)
+        self.assertEqual(so.order_line.tax_ids, self.gst)
         self.assertAlmostEqual(so.amount_total, quote.buyer_total * 1.18, 2)
+
+    def test_no_offers_without_a_gst_rate(self):
+        self.company.os_offers_min = 3
+        empty = self.env["account.tax"].create({"name": "Empty", "amount": 0, "type_tax_use": "sale", "company_id": self.company.id})
+        for tax in (self.env["account.tax"], empty):
+            self.part.taxes_id = tax
+            _so, job = self.setup_job()
+            self.assertFalse(job.os_shown)
+            with self.assertRaises(UserError):
+                job.action_os_show()
 
     def test_offers_by_themselves(self):
         self.company.os_offers_min = 3

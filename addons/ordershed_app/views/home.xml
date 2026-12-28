@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="home" name="Buyer home">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>Home</h1><div><a href="/my/requests?new=1" class="btn btn-primary">Send a requirement</a></div></div>
+
+            <div class="osa-kpis">
+                <a href="/my/requests" class="osa-card"><span>Orders in progress</span><strong t-out="home['busy']"/></a>
+                <a href="#todo" class="osa-card"><span>Waiting for you</span><strong t-out="len(home['todo']) + home['more']"/></a>
+                <a href="/my/stock" class="osa-card"><span>Low stock</span><strong><t t-out="home['low']"/><small t-if="home['items']"> of <t t-out="home['items']"/> items</small></strong></a>
+                <a href="/my/invoices" class="osa-card"><span>To pay</span><strong><t t-out="home['to_pay']"/><small t-if="home['overdue']" class="bad"> overdue</small></strong></a>
+            </div>
+
+            <div t-if="home['setup']" class="osa-card osa-setup">
+                <div class="osa-card-head"><h2>Get set up</h2><span class="muted"><t t-out="sum(home['setup'].values())"/> of 3 done</span></div>
+                <t t-foreach="[('request', 'Send your first requirement', 'A drawing, a parts list or a pasted email is enough.', '/my/requests?new=1', 'Send'),
+                               ('stock', 'Add the items you buy again and again', 'We draft a reorder when one runs low.', '/my/stock', 'Add stock'),
+                               ('apps', 'Connect Outlook or your team chat' if home['outlook'] else 'Connect your team chat', 'Requests are found in your mail, and approvals reach your channel.' if home['outlook'] else 'Approvals reach you in Slack, Teams or Google Chat.', '/my/apps', 'Connect')]" t-as="s">
+                    <div t-attf-class="osa-row #{'done' if home['setup'][s[0]] else ''}">
+                        <i class="osa-tick"><t t-if="home['setup'][s[0]]" t-call="ordershed_app.icon" name="'check'"/></i>
+                        <span><strong t-out="s[1]"/><small t-out="s[2]"/></span>
+                        <a t-if="not home['setup'][s[0]]" t-att-href="s[3]" class="btn btn-secondary" t-out="s[4]"/>
+                    </div>
+                </t>
+            </div>
+
+            <div class="osa-card" id="todo">
+                <div class="osa-card-head"><h2>Waiting for you</h2></div>
+                <p t-if="not home['todo']" class="osa-empty">You're all caught up.</p>
+                <div t-foreach="home['todo']" t-as="t" class="osa-row">
+                    <t t-call="ordershed_app.icon" name="t[0]"/>
+                    <span><strong t-out="t[1]"/><small t-out="t[2]"/></span>
+                    <a t-att-href="t[3]" class="btn btn-secondary" t-out="t[4]"/>
+                </div>
+            </div>
+
+            <div class="osa-card" t-if="home['orders']">
+                <div class="osa-card-head"><h2>Recent requests and orders</h2><a href="/my/requests">View all</a></div>
+                <table class="osa-table">
+                    <thead><tr><th>Number</th><th class="hide-s">Your reference</th><th>Progress</th><th class="num">Total</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="home['orders']" t-as="o" t-att-data-href="o.get_portal_url()">
+                            <td><a t-att-href="o.get_portal_url()"><strong t-out="o.name"/></a></td>
+                            <td class="hide-s" t-out="o.client_order_ref or ''"/>
+                            <td><t t-call="ordershed_app.progress" order="o"/></td>
+                            <td class="num" t-out="o.currency_id.format(o.amount_total) if o.state in ('sent', 'sale') else 'Being priced'"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

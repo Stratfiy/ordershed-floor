@@ -152,8 +152,8 @@ class TestAgents(AkbarCase):
         self.login()
         self.assertIn("M8 bolt", self.url_open("/my/stock").text)
         self.assertIn("data:image/png;base64", self.url_open("/my/stock/labels").text)
-        self.assertIn("Connect Outlook", self.url_open("/my/agents").text)
-        self.assertIn("My stock and approvals", self.url_open("/my").text)
+        self.assertIn("Connect Outlook", self.url_open("/my/apps").text)
+        self.assertNotIn("planted", self.url_open("/my/stock?said=planted").text)
         self.send("/my/stock/add", name="Washer", qty="5", min_qty="10")
         self.assertTrue(self.Item.search([("name", "=", "Washer")]).low)
 

@@ -49,4 +49,8 @@ These orders are left out of the weekly payout batch, so a shop is not paid twic
 
 **With RazorpayX:** set `ordershed_deals.razorpayx_key_id`, `..._key_secret`, `..._account`. Allow the server's IP address in RazorpayX. Start with test keys and one small payment. Every try for one milestone carries the same idempotency key, so a timeout cannot pay twice.
 
+Before showing offers, set the GST rate on the product "Part made to drawing" (Sales Taxes). Offers cannot be shown to a buyer without it, because the buyer pays the total in full.
+
+The buyer's screens (menu, home, one style on every page) are the add-on `ordershed_app`. It installs by itself once `ordershed_agents` and `ordershed_deals` are both installed. Visitors, shops that only sell and the team see no change.
+
 Ask the CA before going live: TDS on shop payments (it is not deducted from the first two milestones), GST on advances received from buyers, and the wording of the prepaid and refund terms.
