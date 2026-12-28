@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""How Osprey answers.
+"""How Axel answers.
 
 The AI (a model on Amazon Bedrock) may do two things only: call a look-up tool, or prepare a form.
 Everything that matters is fixed code:
@@ -74,7 +74,7 @@ class Turn:
 
 class AkbarBrain(models.AbstractModel):
     _name = "akbar.brain"
-    _description = "Osprey"
+    _description = "Axel"
 
     # ------------------------------------------------------------ settings
     @api.model
@@ -113,7 +113,7 @@ class AkbarBrain(models.AbstractModel):
                 }).send()
             return True
         except Exception:
-            _logger.exception("Osprey could not send an email")
+            _logger.exception("Axel could not send an email")
             return False
 
     @api.model
@@ -124,12 +124,12 @@ class AkbarBrain(models.AbstractModel):
     @api.model
     def _about(self, chat):
         """Lines for the AI about this place and this person."""
-        return ["You are Osprey, the assistant inside %s's Floor (factory and order software)." % self.env.company.sudo().name]
+        return ["You are Axel, the assistant inside %s's Floor (factory and order software)." % self.env.company.sudo().name]
 
     @api.model
     def _hello(self, chat):
         """(greeting, cards) for a new chat."""
-        return "Hello. I'm Osprey. What do you need?", []
+        return "Hello. I'm Axel. What do you need?", []
 
     @api.model
     def _menu(self, chat):
@@ -288,7 +288,7 @@ class AkbarBrain(models.AbstractModel):
             action.write({"state": "failed", "result": str(exc)})
             return chat._add("akbar", str(exc))
         except Exception:
-            _logger.exception("Osprey action %s (%s) failed", action.id, action.kind)
+            _logger.exception("Axel action %s (%s) failed", action.id, action.kind)
             action.write({"state": "failed", "result": "error"})
             chat._flag("Confirmed action failed: %s" % action.kind)
             return chat._add("akbar", "That did not go through, and nothing was saved. The team has been told. "
@@ -301,7 +301,7 @@ class AkbarBrain(models.AbstractModel):
         chat._flag("Asked for a person")
         base = self.env["ir.config_parameter"].sudo().get_str("web.base.url")
         sent = self._mail(
-            self._team_email(), "Osprey chat: %s wants a person" % who,
+            self._team_email(), "Axel chat: %s wants a person" % who,
             "<p><b>%s</b> %s %s</p><p>%s</p><p><b>The chat so far</b><br/>%s</p><p><a href=\"%s/odoo/akbar.chat/%s\">Open the chat in Floor</a></p>" % (
                 escape(who), escape(contact), escape(v.get("phone") or ""), escape(v["message"]).replace("\n", "<br/>"),
                 escape(chat._transcript()).replace("\n", "<br/>"), base, chat.id), reply_to=contact or None) if self._team_email() else False
@@ -327,7 +327,7 @@ class AkbarBrain(models.AbstractModel):
                     with self.env.cr.savepoint():
                         body = self._guard(turn, self._think(turn))
                 except Exception as exc:
-                    _logger.exception("Osprey: the AI did not answer")
+                    _logger.exception("Axel: the AI did not answer")
                     error, turn.cards = str(exc)[:1000], []
                     turn.flags.append("AI error")
             else:
@@ -357,10 +357,10 @@ class AkbarBrain(models.AbstractModel):
         now = fields.Datetime.now()
         calls, tokens = self._used(fields.Datetime.subtract(now, days=1), now.replace(day=1, hour=0, minute=0, second=0, microsecond=0))
         if calls >= self._number("floor_akbar.ai_calls_per_day", 1000):
-            _logger.warning("Osprey: today's AI limit is reached")
+            _logger.warning("Axel: today's AI limit is reached")
             return False
         if tokens >= self._number("floor_akbar.ai_tokens_per_month", 5000000):
-            _logger.warning("Osprey: this month's AI limit is reached")
+            _logger.warning("Axel: this month's AI limit is reached")
             return False
         for n in range(max(self._number("floor_akbar.ai_at_once", 2), 1)):
             self.env.cr.execute("SELECT pg_try_advisory_xact_lock(%s, %s)", [LOCK, n])

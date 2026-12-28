@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""Osprey's doors.
+"""Axel's doors.
 
     POST /site/v1/akbar   ordershed.com, through the website's /api/floor/ rewrite. Always a visitor.
     POST /akbar/v1        Floor's own pages. The person is whoever is signed in.
@@ -78,7 +78,7 @@ class Akbar(http.Controller):
         """What to look at today. No names and no chat text leave Floor: only counts, reasons and links."""
         Chat = request.env["akbar.chat"]
         if not Chat.has_access("read"):
-            return _fail("This key's user is not an Osprey reviewer.", 403)
+            return _fail("This key's user is not an Axel reviewer.", 403)
         since = fields.Datetime.subtract(fields.Datetime.now(), days=1)
         waiting = Chat.search([("review", "=", "check")], limit=50)
         Message = request.env["akbar.message"]
@@ -136,7 +136,7 @@ class Akbar(http.Controller):
         if chat:
             messages = chat.message_ids.filtered(lambda m: m.author != "note")[-40:]
             return _reply({"ok": True, "token": chat.token, "messages": [_shape(m) for m in messages]})
-        if not data.get("start"):  # the page only asks whether Osprey is on; nothing is stored yet
+        if not data.get("start"):  # the page only asks whether Axel is on; nothing is stored yet
             return _reply({"ok": True, "token": None, "messages": []})
         if _too_many("open", OPENS_PER_HOUR):
             return _fail("Too many new chats. Please try again in a while.", 429)

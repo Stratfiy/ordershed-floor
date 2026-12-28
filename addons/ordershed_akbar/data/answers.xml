@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Taken from the pages of ordershed.com on 24 Dec 2026. noupdate: edits made in Floor (Osprey, Answers) are kept on upgrade. -->
+<!-- Taken from the pages of ordershed.com on 24 Dec 2026. noupdate: edits made in Floor (Axel, Answers) are kept on upgrade. -->
 <odoo noupdate="1">
     <record id="answer_order" model="akbar.answer">
         <field name="name">What can I order?</field>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="privilege_akbar" model="res.groups.privilege">
-        <field name="name">Osprey</field>
+        <field name="name">Axel</field>
         <field name="category_id" ref="base.module_category_productivity" />
     </record>
     <record id="group_reviewer" model="res.groups">

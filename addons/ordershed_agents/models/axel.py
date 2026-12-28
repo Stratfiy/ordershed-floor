@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""Osprey can show a signed-in buyer their own stock and what waits for them."""
+"""Axel can show a signed-in buyer their own stock and what waits for them."""
 from odoo import api, models
 
 from .agent_task import show

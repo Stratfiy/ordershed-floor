@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""What Osprey can do in buying. Each action is a form, a check against Floor, a Confirm button, then fixed code.
+"""What Axel can do in buying. Each action is a form, a check against Floor, a Confirm button, then fixed code.
 
 * It runs as the person, so Floor's rights, approval rules and accounting locks hold.
 * `_check_<kind>` turns names into records and shows what will happen. `_run_<kind>` does exactly that, and stops
@@ -145,7 +145,7 @@ class AkbarBrain(models.AbstractModel):
         self.env.ref(xmlid).sudo().send_mail(po.id, force_send=False)
         if po.state == "draft":
             po.state = "sent"
-        po.message_post(body="Emailed to %s through Osprey by %s." % (po.partner_id.email or po.partner_id.commercial_partner_id.email, self.env.user.name))
+        po.message_post(body="Emailed to %s through Axel by %s." % (po.partner_id.email or po.partner_id.commercial_partner_id.email, self.env.user.name))
 
     @api.model
     def _lines(self, po):
@@ -382,7 +382,7 @@ class AkbarBrain(models.AbstractModel):
         po = self._one("purchase.order", v["order"])
         self._unchanged(po, v["mark"])
         po.button_cancel()
-        po.message_post(body="Cancelled through Osprey: %s" % v["reason"])
+        po.message_post(body="Cancelled through Axel: %s" % v["reason"])
         return "%s is cancelled." % po.name, [self._open(po)]
 
     def _check_chase(self, chat, v):

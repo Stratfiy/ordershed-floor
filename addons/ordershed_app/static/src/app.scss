@@ -45,7 +45,7 @@ body:has(#osa) {
     #wrap .table { font-size: 13.5px; color: $ink; th { font-weight: 600; font-size: 12.5px; color: $muted; } td { font-weight: 450; } }
 }
 // the scan page is opened from a label on a rack: nothing but the item
-body:has(#os_scan) { header#top, #bottom, #wrapwrap > footer, #osprey-chat { display: none !important; } #wrapwrap main { background: #fff; } }
+body:has(#os_scan) { header#top, #bottom, #wrapwrap > footer, #axel-chat { display: none !important; } #wrapwrap main { background: #fff; } }
 .osa-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 // top bar and menu
