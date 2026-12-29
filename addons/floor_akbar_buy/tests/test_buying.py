@@ -17,6 +17,8 @@ class TestBuying(AkbarCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if "tier.definition" in cls.env:  # a company's own approval rules would stop the orders these tests confirm
+            cls.env["tier.definition"].search([]).active = False
         cls.buyer = new_test_user(cls.env, "akbar_buyer", groups=BUYER, email="buyer@factory.test")
         cls.tax = cls.env["account.tax"].create({"name": "18% test", "amount": 18, "type_tax_use": "purchase"})
         Product = cls.env["product.product"].with_context(default_supplier_taxes_id=[Command.set(cls.tax.ids)])

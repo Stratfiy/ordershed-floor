@@ -16,6 +16,8 @@ class TestOrders(AkbarCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if "tier.definition" in cls.env:  # a company's own approval rules would stop the orders these tests confirm
+            cls.env["tier.definition"].search([]).active = False
         Partner = cls.env["res.partner"]
         cls.buyer = Partner.create({"name": "Vega Drones Pvt Ltd", "is_company": True, "customer_rank": 1, "country_id": cls.env.ref("base.in").id})
         cls.asha = Partner.create({"name": "Asha Rao", "parent_id": cls.buyer.id, "email": "asha@vega.test", "customer_rank": 1})

@@ -13,6 +13,8 @@ class TestPayouts(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if "tier.definition" in cls.env:  # a company's own approval rules would stop the orders these tests confirm
+            cls.env["tier.definition"].search([]).active = False
         cls.company = cls.env.company
         cls.journal = cls.env["account.journal"].search([("type", "=", "bank"), ("company_id", "=", cls.company.id)], limit=1) \
             or cls.env["account.journal"].create({"name": "Bank", "type": "bank", "code": "TBNK"})

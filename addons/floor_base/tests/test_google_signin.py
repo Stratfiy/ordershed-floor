@@ -1,9 +1,11 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import json
+from unittest.mock import patch
+from urllib.parse import urlencode
 
 from odoo.exceptions import AccessDenied
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import HttpCase, TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -18,7 +20,10 @@ class TestGoogleSignin(TransactionCase):
         cls.params = {"access_token": "tok", "state": json.dumps({})}
 
     def _signin(self, provider=None, **validation):
-        return self.env["res.users"]._auth_oauth_signin(
+        users = self.env["res.users"]
+        if "website" in self.env:  # a web request always carries its website; a direct call has to say it
+            users = users.with_context(host_id=self.env["website"].search([], limit=1).id)
+        return users._auth_oauth_signin(
             provider or self.google.id, validation, self.params
         )
 
@@ -65,3 +70,18 @@ class TestGoogleSignin(TransactionCase):
     def test_wildcards_in_email_do_not_match_other_logins(self):
         self._signin(user_id="g-4", email="%@example-shop.in", email_verified=True)
         self.assertFalse(self.user.oauth_uid)
+
+
+@tagged("post_install", "-at_install")
+class TestGoogleSigninOnTheWeb(HttpCase):
+    def test_stranger_signs_up_from_the_browser(self):
+        """The whole way in: Google sends the person back to Floor and a portal login is made."""
+        google = self.env.ref("auth_oauth.provider_google")
+        google.enabled = True
+        said = {"user_id": "g-web-1", "email": "web@elsewhere.com", "email_verified": True, "name": "Web Stranger"}
+        state = json.dumps({"d": self.env.cr.dbname, "p": google.id, "r": "/my"})
+        with patch.object(type(self.env["res.users"]), "_auth_oauth_validate", lambda *a: dict(said)):
+            res = self.url_open("/auth_oauth/signin?" + urlencode({"state": state, "access_token": "tok"}), allow_redirects=False)
+        new = self.env["res.users"].search([("login", "=", "web@elsewhere.com")])
+        self.assertEqual(len(new), 1, res.headers.get("Location"))
+        self.assertTrue(new.share and new.company_id)

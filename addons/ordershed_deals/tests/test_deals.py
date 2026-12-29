@@ -16,6 +16,8 @@ class TestDeals(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if "tier.definition" in cls.env:  # a company's own approval rules are tested on their own below
+            cls.env["tier.definition"].search([]).active = False
         cls.company = cls.env.company
         inr = cls.env.ref("base.INR")
         if cls.company.currency_id != inr:  # a blank database starts in dollars, and only rupee payments are automatic
@@ -152,6 +154,23 @@ class TestDeals(HttpCase):
         self.assertEqual((so.state, job.state, job.purchase_id.state), ("sale", "awarded", "purchase"))
         self.vega.os_terms_approved = True
         self.assertFalse(self.setup_job()[0].os_prepaid, "a buyer with approved terms keeps them")
+
+    def test_our_approval_rule_still_applies(self):
+        """The buyer pays, the shop order is made, and it waits for the person who approves purchase orders."""
+        if "tier.definition" not in self.env or not hasattr(self.env["purchase.order"], "request_validation"):
+            self.skipTest("the approvals app is not installed")
+        self.env["tier.definition"].search([]).active = False
+        self.env["tier.definition"].create({"name": "Founder", "model_id": self.env["ir.model"]._get_id("purchase.order"), "review_type": "individual",
+                                            "reviewer_id": self.env.ref("base.user_admin").id})
+        so, job = self.setup_job()
+        job.action_os_show()
+        so._os_choose({job.id: job.quote_ids[0].id})
+        so.action_os_money_received()
+        po = job.purchase_id
+        self.assertEqual((so.state, job.state, po.state), ("sale", "awarded", "draft"))
+        self.assertTrue(po.review_ids, "it is in the approver's list")
+        self.assertFalse(po.os_step_ids.filtered(lambda s: s.state in ("ready", "sending", "paid")), "no payout before approval")
+        self.assertTrue(so.activity_ids.filtered(lambda a: "Approve and confirm" in (a.summary or "")))
 
     def test_shop_changed_its_quote(self):
         so, job = self.setup_job()

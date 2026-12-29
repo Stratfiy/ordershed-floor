@@ -66,6 +66,15 @@ class SaleOrder(models.Model):
         self.filtered(lambda o: o.state == "sale")._os_start_work()
         return res
 
+    def _os_ask_approval(self, po):
+        """True when our own approval rules cover this shop order: it waits for the approver, who then confirms it."""
+        if not (hasattr(po, "request_validation") and po.need_validation):
+            return False
+        po.request_validation()
+        self.activity_schedule("mail.mail_activity_data_todo", user_id=(self.user_id or self.env.ref("base.user_admin")).id,
+                               summary="Approve and confirm %s" % po.name, note="The buyer has paid. The shop starts when this order is approved and confirmed.")
+        return True
+
     def _os_start_work(self):
         """Give the work to the shops the buyer chose, and place their orders."""
         for so in self.sudo():
@@ -75,7 +84,8 @@ class SaleOrder(models.Model):
                         if job.os_chosen_id.unit_price != job.os_chosen_cost or job.os_chosen_id.lead_days != job.os_chosen_days:
                             raise UserError("The shop changed its quote after the buyer chose it.")
                         job.os_chosen_id.action_award()
-                        job.purchase_id.button_confirm()
+                        if not so._os_ask_approval(job.purchase_id):
+                            job.purchase_id.button_confirm()
                 except Exception as exc:
                     if not isinstance(exc, UserError):
                         _logger.exception("Could not place %s", job.name)
