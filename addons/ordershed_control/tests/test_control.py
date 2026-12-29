@@ -13,7 +13,7 @@ class TestControl(TransactionCase):
         self.env["sale.order"].create({"partner_id": self.env["res.partner"].create({"name": "Buyer"}).id, "os_from_portal": True})
         page.invalidate_recordset()
         self.assertEqual(page.to_price, before + 1)
-        for key in ("to_price", "quoted", "running", "buyer_problem", "new_shops", "jobs_open", "shop_quotes", "questions", "shop_problem", "unanswered", "certificates", "on_the_way", "payouts",
+        for key in ("to_price", "quoted", "running", "buyer_problem", "new_shops", "jobs_open", "shop_quotes", "questions", "shop_problem", "unanswered", "certificates", "on_the_way", "payouts", "agent_work",
                     "enquiries", "approvals", "chats", "late_todos"):
             if page[key] < 0:
                 self.assertEqual(key, "approvals")  # the only list whose app is optional

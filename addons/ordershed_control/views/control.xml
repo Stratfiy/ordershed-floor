@@ -52,6 +52,9 @@
                             </button>
                         </div>
                         <div class="col-lg-4"><h2 class="mb-0">Our team</h2><p class="text-muted">What is waiting for us</p>
+                            <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'agent_work'}" invisible="agent_work &lt; 0">
+                                <span>Agent work to approve</span><field name="agent_work" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
+                            </button>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'enquiries'}" invisible="enquiries &lt; 0">
                                 <span>Open enquiries</span><field name="enquiries" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
                             </button>
@@ -78,6 +81,11 @@
                             <field name="supplier_app" widget="boolean_toggle" options="{'autosave': False}" />
                             <field name="prepaid" widget="boolean_toggle" options="{'autosave': False}" />
                         </group>
+                        <group string="Agents that prepare work">
+                            <field name="crew_request" widget="boolean_toggle" options="{'autosave': False}" /><field name="crew_price" widget="boolean_toggle" options="{'autosave': False}" />
+                            <field name="crew_chase" widget="boolean_toggle" options="{'autosave': False}" /><field name="crew_buyer" widget="boolean_toggle" options="{'autosave': False}" />
+                        </group>
+                        <group string="May act alone"><field name="crew_alone" widget="boolean_toggle" options="{'autosave': False}" /><span class="text-muted" colspan="2">Monday to Saturday, 9 to 18. Everything else always waits for a person.</span></group>
                         <button name="save_switches" type="object" string="Save switches" class="btn-primary" colspan="2" />
                         <group string="Connections">
                             <field name="outlook" string="Outlook" /><field name="razorpay" /><field name="rates" />

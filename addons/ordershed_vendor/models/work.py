@@ -70,7 +70,7 @@ class SupplierJob(models.Model):
     def action_open(self):
         drafts = self.filtered(lambda j: j.state == "draft")
         res = super().action_open()
-        if self.env["res.users"]._os_vendor_on():
+        if self.env["res.users"]._os_vendor_on() and not self.env.context.get("os_crew"):  # the price agent writes to the shops a person chose
             for job in drafts.filtered(lambda j: not j.is_sample and j.process_id):
                 shops = job._fits()
                 for shop in shops:

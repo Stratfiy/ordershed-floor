@@ -62,3 +62,20 @@ Ask the CA before going live: TDS on shop payments (it is not deducted from the 
 Floor > Control (add-on `ordershed_control`). Three columns, Buyers, Suppliers and Our team, show what is waiting; a click opens the list.
 Administrators also see the switches: Decibyl for the team, Decibyl for everyone else, the AI model, the new buyer screens (first for chosen logins), and prepaid orders.
 "Save switches" applies them at once. Keys are never shown or typed there.
+
+## Agents that prepare our team's work (`ordershed_crew`)
+
+Decibyl > Work to approve. Every half hour the agents compare Floor's records with fixed rules (`models/rules.py`) and draft what is due. Switches: Control > Agents that prepare work. All off after installing.
+
+| Agent | Prepares |
+|---|---|
+| Request | part lines from the buyer's text, Excel or CSV (PDF and photos with the AI on), and one question about what is missing |
+| Price | a price request to matching verified shops, up to 2 reminders, then "show the offers" or "call them" |
+| Chasing | accept the order (after 1 day), certificates (3 days before the date), an update (after 2 to 5 quiet days), late orders; after 2 emails without an answer, a call |
+| Buyer | a new date later than asked, quotes without an answer (3 days), chosen but not paid (1 day); at most 2 each |
+
+- A person can change the words and the shops before approving. Skip counts as handled.
+- The rule is checked again at the moment of approval. If the shop answered meanwhile, nothing is sent.
+- "Reminders to shops go out without asking us" covers only reminders to shops, Monday to Saturday, 9 to 18. Price requests, offers and every message to a buyer always wait for a person.
+- No draft names the buyer to a shop or the shop to a buyer. Check what you type yourself.
+- The AI only reads requests. A quantity or part that is not in the buyer's text is dropped; what it reads from a file is marked for checking. For the AI, the server's AWS role needs the Bedrock permission in docs/DECIBYL.md.

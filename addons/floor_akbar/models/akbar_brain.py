@@ -514,7 +514,7 @@ class AkbarBrain(models.AbstractModel):
     def _model(self, system, messages, tools):
         """One call to the model. Separate so tests can replace it."""
         kwargs = {"modelId": self._setting("floor_akbar.model"), "system": [{"text": system}], "messages": messages,
-                  "inferenceConfig": {"maxTokens": 700, "temperature": 0}}
+                  "inferenceConfig": {"maxTokens": self.env.context.get("akbar_max_tokens", 700), "temperature": 0}}
         if tools:
             kwargs["toolConfig"] = {"tools": tools}
         out = self._client().converse(**kwargs)

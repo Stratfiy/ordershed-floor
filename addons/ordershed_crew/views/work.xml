@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="work_list" model="ir.ui.view"><field name="name">os.work.list</field><field name="model">os.work</field><field name="arch" type="xml">
+        <list create="0" delete="0" decoration-danger="urgent and state == 'waiting'" decoration-muted="state in ('gone', 'skipped')">
+            <header><button name="action_approve" type="object" string="Approve" class="btn-primary" confirm="Approve all selected? Each message goes out as it is written." /><button name="action_skip" type="object" string="Skip" /></header>
+            <field name="urgent" column_invisible="1" /><field name="agent" optional="hide" /><field name="kind" width="240px" /><field name="title" /><field name="partner_id" optional="hide" /><field name="create_date" string="Prepared" widget="remaining_days" optional="hide" />
+            <field name="state" widget="badge" width="150px" decoration-warning="state == 'waiting'" decoration-success="state == 'done'" decoration-danger="state == 'failed'" /><field name="result" optional="hide" /><field name="decided_by" optional="hide" />
+            <button name="action_approve" type="object" string="Approve" class="btn-link" invisible="state != 'waiting' or kind == 'lines'" /><button name="action_skip" type="object" string="Skip" class="btn-link" invisible="state != 'waiting'" />
+        </list></field></record>
+    <record id="work_form" model="ir.ui.view"><field name="name">os.work.form</field><field name="model">os.work</field><field name="arch" type="xml">
+        <form create="0" delete="0" string="Agent work">
+            <header>
+                <button name="action_approve" type="object" string="Add these lines" class="btn-primary" invisible="state != 'waiting' or kind != 'lines'" />
+                <button name="action_approve" type="object" string="Show the offers" class="btn-primary" invisible="state != 'waiting' or kind != 'show_offers'" />
+                <button name="action_approve" type="object" string="Called, done" class="btn-primary" invisible="state != 'waiting' or kind != 'call_shop'" />
+                <button name="action_approve" type="object" string="Approve and send" class="btn-primary" invisible="state != 'waiting' or kind in ('lines', 'show_offers', 'call_shop')" />
+                <button name="action_skip" type="object" string="Skip" invisible="state != 'waiting'" />
+                <field name="state" widget="statusbar" statusbar_visible="waiting,done" />
+            </header>
+            <sheet>
+                <h1><field name="title" readonly="1" /></h1><p class="text-muted"><field name="agent" readonly="1" class="w-auto" /> · <field name="kind" readonly="1" class="w-auto" /></p>
+                <group><field name="why" /><field name="phone" widget="phone" invisible="kind != 'call_shop' or not phone" /></group>
+                <group invisible="kind not in ('ask_prices', 'remind_price') and not (kind == 'call_shop' and job_id)"><field name="shop_ids" widget="many2many_tags" options="{'no_create': True}" readonly="state != 'waiting' or kind == 'call_shop'" /></group>
+                <group invisible="kind in ('lines', 'show_offers', 'call_shop')">
+                    <field name="partner_id" invisible="kind in ('ask_prices', 'remind_price')" /><field name="subject" readonly="state != 'waiting'" /><field name="body" readonly="state != 'waiting'" />
+                    <field name="link_text" string="Button" invisible="not path" /></group>
+                <field name="line_ids" invisible="kind != 'lines'" readonly="state != 'waiting'"><list editable="bottom"><field name="parent_files" column_invisible="1" /><field name="name" /><field name="part_number" optional="show" /><field name="qty" /><field name="unit" /><field name="kind" /><field name="process_id" options="{'no_create': True}" /><field name="material" /><field name="finish" optional="show" /><field name="file_id" options="{'no_create': True, 'no_open': True}" optional="show" /><field name="question" /></list></field>
+                <group><group><field name="sale_id" invisible="not sale_id" /><field name="job_id" invisible="not job_id" /><field name="purchase_id" invisible="not purchase_id" /></group>
+                    <group invisible="state == 'waiting'"><field name="decided_on" /><field name="decided_by" /><field name="result" /></group></group>
+                <field name="path" invisible="1" />
+            </sheet>
+        </form></field></record>
+    <record id="work_search" model="ir.ui.view"><field name="name">os.work.search</field><field name="model">os.work</field><field name="arch" type="xml">
+        <search><field name="title" /><field name="partner_id" /><filter name="waiting" string="Waiting for you" domain="[('state', '=', 'waiting')]" /><filter name="done" string="Done" domain="[('state', '=', 'done')]" /><filter name="failed" string="Not sent" domain="[('state', '=', 'failed')]" />
+            <separator /><filter name="request" string="Requests" domain="[('agent', '=', 'request')]" /><filter name="price" string="Prices" domain="[('agent', '=', 'price')]" /><filter name="chase" string="Orders at shops" domain="[('agent', '=', 'chase')]" /><filter name="buyer" string="Buyers" domain="[('agent', '=', 'buyer')]" /></search></field></record>
+    <record id="action_work" model="ir.actions.act_window"><field name="name">Work to approve</field><field name="res_model">os.work</field><field name="view_mode">list,form</field><field name="context">{'search_default_waiting': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing waits for you</p><p>The agents look every half hour. Switch them on in Control.</p></field></record>
+    <record id="floor_akbar.menu_root" model="ir.ui.menu"><field name="group_ids" eval="[(4, ref('purchase.group_purchase_user')), (4, ref('sales_team.group_sale_salesman'))]" /></record>
+    <menuitem id="menu_work" name="Work to approve" parent="floor_akbar.menu_root" action="action_work" sequence="0" groups="purchase.group_purchase_user,sales_team.group_sale_salesman" />
+    <record id="floor_akbar.menu_check" model="ir.ui.menu"><field name="group_ids" eval="[(4, ref('floor_akbar.group_reviewer'))]" /></record>
+    <record id="floor_akbar.menu_chats" model="ir.ui.menu"><field name="group_ids" eval="[(4, ref('floor_akbar.group_reviewer'))]" /></record>
+    <record id="floor_akbar.menu_answers" model="ir.ui.menu"><field name="group_ids" eval="[(4, ref('floor_akbar.group_reviewer'))]" /></record>
+</odoo>

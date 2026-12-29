@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_work_purchase,Agent work: purchase,os.work,purchase.group_purchase_user,ru,
+access_work_sale,Agent work: sales,os.work,sales_team.group_sale_salesman,ru,
+access_line_purchase,Agent work lines: purchase,os.work.line,purchase.group_purchase_user,crud,
+access_line_sale,Agent work lines: sales,os.work.line,sales_team.group_sale_salesman,crud,

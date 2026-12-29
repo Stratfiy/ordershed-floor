@@ -5,7 +5,8 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
-SWITCHES = {"bot_team": "floor_akbar.on", "bot_public": "floor_akbar.public", "bot_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on", "supplier_app": "ordershed_vendor.on"}
+SWITCHES = {"bot_team": "floor_akbar.on", "bot_public": "floor_akbar.public", "bot_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on", "supplier_app": "ordershed_vendor.on",
+            "crew_request": "ordershed_crew.request", "crew_price": "ordershed_crew.price", "crew_chase": "ordershed_crew.chase", "crew_buyer": "ordershed_crew.buyer", "crew_alone": "ordershed_crew.alone"}
 
 
 def _running(env):
@@ -32,6 +33,7 @@ def _lists(env):
         "on_the_way": ("Shipments on the way", "os.vendor.shipment", [("state", "=", "sent")]),
         "shop_problem": ("Problems reported by shops", "os.order.update", [("step", "=", "problem"), ("create_date", ">", now - timedelta(days=30))]),
         "payouts": ("Payouts that need a person", "os.payout.step", [("state", "in", ("hold", "failed"))]),
+        "agent_work": ("Work to approve", "os.work", [("state", "=", "waiting")]),
         "enquiries": ("Open enquiries", "crm.lead", [("probability", "<", 100)]),
         "approvals": ("Approvals waiting", "tier.review", [("status", "=", "pending")]),
         "chats": ("Decibyl chats to check", "akbar.chat", [("review", "=", "check")]),
@@ -50,6 +52,11 @@ class Control(models.TransientModel):
     bot_ai = fields.Boolean("Decibyl uses the AI model")
     buyer_app = fields.Boolean("New buyer screens for every buyer")
     supplier_app = fields.Boolean("Supplier app: sign-up, verification, orders, shipments")
+    crew_request = fields.Boolean("Request agent: reads what buyers send")
+    crew_price = fields.Boolean("Price agent: asks and reminds shops")
+    crew_chase = fields.Boolean("Chasing agent: follows orders at shops")
+    crew_buyer = fields.Boolean("Buyer agent: follows up quotes and delays")
+    crew_alone = fields.Boolean("Reminders to shops go out without asking us")
     pilots = fields.Char("Buyers who see them first")
     prepaid = fields.Boolean("Buyers pay before work starts")
     outlook = fields.Char(compute="_compute_ready")
@@ -69,6 +76,7 @@ class Control(models.TransientModel):
     on_the_way = fields.Integer(compute="_compute_counts")
     shop_problem = fields.Integer(compute="_compute_counts")
     payouts = fields.Integer(compute="_compute_counts")
+    agent_work = fields.Integer(compute="_compute_counts")
     enquiries = fields.Integer(compute="_compute_counts")
     approvals = fields.Integer(compute="_compute_counts")
     chats = fields.Integer(compute="_compute_counts")

@@ -8,7 +8,7 @@
     "author": "NAutomation Labs Private Limited",
     "website": "https://ordershed.com",
     "license": "AGPL-3",
-    "depends": ["ordershed_vendor"],
+    "depends": ["ordershed_vendor", "ordershed_crew"],
     "data": ["security/ir.access.csv", "views/control.xml"],
     "assets": {"web.assets_backend": ["ordershed_control/static/src/control.scss"]},
     "installable": True,
