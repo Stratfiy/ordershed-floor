@@ -1,3 +1,4 @@
 id,name,model_id,group_id/id,operation,domain
 access_step_purchase,Milestone payouts: purchase,os.payout.step,purchase.group_purchase_user,r,
 access_step_account,Milestone payouts: accounting,os.payout.step,account.group_account_invoice,r,
+access_payout_paid,Payout made at the bank,os.payout.paid,account.group_account_manager,crud,

@@ -56,6 +56,7 @@
                 <field name="purchase_id" /><field name="partner_id" /><field name="kind" /><field name="percent" optional="show" /><field name="amount" sum="Total" />
                 <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-info="state in ('ready', 'sending')" />
                 <field name="why" /><field name="utr" optional="show" /><field name="currency_id" column_invisible="1" />
+                <button name="action_paid_by_hand" type="object" string="Paid" invisible="state != 'ready'" groups="account.group_account_manager" />
                 <button name="action_approve" type="object" string="Release" invisible="state != 'hold'" groups="account.group_account_manager" />
                 <button name="action_retry" type="object" string="Try again" invisible="state != 'failed'" groups="account.group_account_manager" />
             </list>
@@ -79,4 +80,8 @@
         <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No milestone payouts yet</p><p>They appear when a job is awarded to a shop.</p></field>
     </record>
     <menuitem id="menu_steps" name="Milestone payouts" parent="account.menu_finance_payables" action="action_steps" sequence="31" />
+    <record id="payout_paid_form" model="ir.ui.view"><field name="name">os.payout.paid.form</field><field name="model">os.payout.paid</field><field name="arch" type="xml">
+        <form><group><field name="step_id" invisible="1" /><field name="partner_id" string="Supplier" /><field name="amount" /><field name="currency_id" invisible="1" /><field name="utr" /></group>
+            <footer><button name="action_save" type="object" string="Mark as paid" class="btn-primary" /><button string="Cancel" special="cancel" class="btn-secondary" /></footer></form>
+    </field></record>
 </odoo>

@@ -94,6 +94,22 @@ class PurchaseOrder(models.Model):
         self._os_todo("Shop declined: find another shop", why[:300])
         self._os_return_stock()
 
+    def action_os_next_shop(self):
+        """After a decline: close this order and open the job again, with the other shops' prices still there."""
+        self.ensure_one()
+        if self.os_answer != "declined":
+            raise UserError("Only a declined order can go to another shop.")
+        job = self.env["os.supplier.job"].search([("purchase_id", "=", self.id)], limit=1)
+        if not job:
+            raise UserError("This order did not come from a job. Create a new order for another shop.")
+        if self.state != "cancel":
+            self.button_cancel()
+        job.awarded_quote_id.state = "lost"
+        (job.quote_ids - job.awarded_quote_id).filtered(lambda q: q.state == "lost").state = "sent"
+        job.write({"state": "open", "awarded_quote_id": False, "purchase_id": False})
+        job.message_post(body="%s declined %s. The job is open again." % (self.partner_id.name, self.name))
+        return {"type": "ir.actions.act_window", "res_model": "os.supplier.job", "res_id": job.id, "view_mode": "form"}
+
     def _os_return_stock(self):
         """A declined catalogue order gives its pieces back to the shop's stock."""
         Listing = self.env["os.seller.listing"].sudo()
@@ -153,6 +169,10 @@ class PurchaseOrder(models.Model):
                    ("got", "Received", received), ("paid", "Paid", bool(paid))]
         last = max([n for n, r in enumerate(reached) if r[2]], default=-1)
         return [(k, lab, "done" if n <= last else "now" if n == last + 1 else "next") for n, (k, lab, _r) in enumerate(reached)]
+
+    def _os_one_at_a_time(self):
+        """Two clicks at the same moment: the second one waits, then starts again and sees what the first one did."""
+        self.env.cr.execute("UPDATE purchase_order SET write_date = write_date WHERE id IN %s", [tuple(self.ids)])
 
     def _os_stage_word(self):
         """Where the order is now, in two words, for lists."""

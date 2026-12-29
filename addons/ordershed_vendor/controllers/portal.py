@@ -16,7 +16,7 @@ from odoo.addons.ordershed_docs.controllers.portal import OrderDocumentsPortal
 from odoo.addons.ordershed_seller.controllers.portal import SellerCatalogue
 from odoo.addons.ordershed_supplier.controllers.main import SupplierPortal, _clip
 
-from ..models.check import DOCS, SECTIONS, TERMS_VERSION, TYPES, gstin_ok
+from ..models.check import ABROAD, DOCS, SECTIONS, TERMS_VERSION, TYPES, gstin_ok
 from ..models.order import FILES, STAGES
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -52,6 +52,17 @@ def _num(value):
     except (TypeError, ValueError):
         n = -1
     return n if 0 <= n < 1e8 else 0.0
+
+
+def _count(value):
+    """A stock number the person typed. Junk is refused: read as zero it would wipe the stock."""
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        n = -1
+    if not 0 <= n < 1e8:
+        raise UserError("Please type the number of pieces.")
+    return n
 
 
 def _give(record, name):
@@ -126,7 +137,7 @@ class VendorPortal(SupplierPortal):
                 return self._say("/my/supplier/verify/%s" % left if left else "/my/supplier/verify/%s" % key, "Saved.")
         states = request.env["res.country.state"].sudo().search([("country_id", "=", (company.country_id or request.env.ref("base.in")).id)], order="name")
         return self._page("ordershed_vendor.verify", {
-            "company": company, "check": check, "key": key, "sections": [(check._section(k), l, h) for k, l, h in SECTIONS], "error": error, "values": post,
+            "company": company, "check": check, "key": key, "sections": [(check._section(k), l, h if check.in_india else ABROAD.get(k, h)) for k, l, h in SECTIONS], "error": error, "values": post,
             "types": TYPES, "states": states, "doc_kinds": DOCS, "need": self._docs_needed(check), "left": check._missing(), "page_name": "verify",
             "groups": self._processes(), "bank": check.bank_id, "terms": TERMS_VERSION,
             "categories": request.env["product.category"].sudo().search([("parent_id.name", "in", ("Made", "Sourced", "Spares"))], order="name")})
@@ -322,6 +333,7 @@ class VendorPortal(SupplierPortal):
         url = "/my/supply/%d%s" % (po.id, anchor)
         try:
             with request.env.cr.savepoint():
+                po._os_one_at_a_time()
                 work(po)
         except (UserError, ValidationError) as exc:
             return self._say(url, exc, "bad")
@@ -386,6 +398,8 @@ class VendorPortal(SupplierPortal):
         def work(po):
             if not po._os_open_for_shop():
                 raise UserError("Accept the order first.")
+            if not _clip(number, 40) or not _date(date) or _num(total) <= 0:
+                raise UserError("Please give the invoice number, date and total.")
             name, data = _file(invoice_file)
             po._os_bill_from_upload(_clip(number, 40), _date(date), _num(total), name, data.content)
         return self._do(order_id, work, "Invoice sent. Our accounts team checks it against what we received.", "#invoice")
@@ -404,6 +418,7 @@ class VendorPortal(SupplierPortal):
                 *(form.getlist("b_" + k) for k in ("contents", "qty", "weight", "l", "w", "h")))]
             try:
                 with request.env.cr.savepoint():
+                    po._os_one_at_a_time()
                     shipment = request.env["os.vendor.shipment"].sudo()._make(po, quantities, boxes)
                 return self._say("/my/supply/shipment/%d" % shipment.id, "Shipment %s is ready. Print the labels, then enter the transporter." % shipment.name)
             except (UserError, ValidationError) as exc:
@@ -487,7 +502,7 @@ class VendorCatalogue(SellerCatalogue):
             if kind not in ("added", "removed", "counted"):
                 raise UserError("Please choose what happened.")
             with request.env.cr.savepoint():
-                item._stock_change(kind, _num(qty), request.env.user.name, _clip(note, 200))
+                item._stock_change(kind, _count(qty), request.env.user.name, _clip(note, 200))
         except UserError as exc:
             said = ["bad", str(exc)]
         request.session["os_vendor_said"] = said

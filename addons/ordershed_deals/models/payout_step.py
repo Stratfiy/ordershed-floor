@@ -134,8 +134,18 @@ class PayoutStep(models.Model):
         self._accounts_only()
         if self._keys():
             raise UserError("RazorpayX is connected and pays these. Marking them by hand could pay a shop twice.")
-        for step in self.sudo().filtered(lambda s: s.state == "ready"):
+        ready = self.sudo().filtered(lambda s: s.state == "ready")
+        unsafe = ready.filtered(lambda s: not s._bank().allow_out_payment)
+        if unsafe:
+            raise UserError("The bank account of %s was changed or never confirmed. Confirm it by phone first." % ", ".join(unsafe.partner_id.mapped("name")))
+        for step in ready:
             step._paid()
+
+    def action_paid_by_hand(self):
+        """One transfer made at the bank: ask for its reference, so the shop can find the money."""
+        self.ensure_one()
+        self._accounts_only()
+        return {"type": "ir.actions.act_window", "name": "Paid", "res_model": "os.payout.paid", "view_mode": "form", "target": "new", "context": {"default_step_id": self.id}}
 
     # ------------------------------------------------------------ money
     def _bank(self):
@@ -240,6 +250,26 @@ class PayoutStep(models.Model):
                     ". Bank reference %s" % escape(self.utr) if self.utr else ""))
 
 
+class PayoutPaid(models.TransientModel):
+    _name = "os.payout.paid"
+    _description = "Payout made at the bank"
+
+    step_id = fields.Many2one("os.payout.step", required=True, ondelete="cascade")
+    amount = fields.Monetary(related="step_id.amount")
+    currency_id = fields.Many2one(related="step_id.currency_id")
+    partner_id = fields.Many2one(related="step_id.partner_id")
+    utr = fields.Char("Bank reference (UTR)", required=True)
+
+    def action_save(self):
+        self.ensure_one()
+        self.step_id._accounts_only()
+        if self.step_id.state != "ready":
+            raise UserError("This payout is not waiting to be paid.")
+        self.step_id.sudo().utr = self.utr.strip()
+        self.step_id.action_mark_paid()
+        return {"type": "ir.actions.client", "tag": "soft_reload"}
+
+
 class PartnerBank(models.Model):
     _inherit = "res.partner.bank"
 
@@ -251,7 +281,12 @@ class PartnerBank(models.Model):
         for bank in self if details else ():
             if any((bank[f].id if f in ("bank_id", "partner_id") else bank[f] or False) != (vals[f] or False) for f in details if f in bank._fields):
                 super(PartnerBank, bank).write({"allow_out_payment": False, "os_fund_ref": False})
-        return super().write(vals)
+        res = super().write(vals)
+        if details or vals.get("allow_out_payment") is False:  # at once, not at the next scheduled check
+            steps = self.env["os.payout.step"].sudo().search([("state", "=", "ready"), ("partner_id", "child_of", self.partner_id.commercial_partner_id.ids)])
+            for order in steps.purchase_id:
+                order._os_check_steps()
+        return res
 
 
 class PurchaseOrder(models.Model):
@@ -308,7 +343,12 @@ class PurchaseOrder(models.Model):
         if not step.approved_by:
             if step.kind != "advance" and "fail" in reports.mapped("result"):
                 return "hold", "An inspection failed"
-            if told[:1].step in ("problem", "problem_buyer"):
+            complaint = told.filtered(lambda u: u.step == "problem_buyer")[:1]
+            closed = complaint and told.filtered(lambda u: u.id > complaint.id and u.step not in ("problem", "problem_buyer")
+                                                 and u.by_id.commercial_partner_id != po.partner_id.commercial_partner_id)
+            if complaint and not closed:  # the shop can't close a buyer's complaint by sending an update
+                return "hold", "The buyer reported a problem that is still open"
+            if told[:1].step == "problem":
                 return "hold", "A problem was reported and is still open"
         if step.kind == "advance":
             return "ready", None

@@ -51,3 +51,4 @@ $ink: #1c2b3f; $accent: #2f6fb0; $line: #e0e6ee; $muted: #5b6b80;
     .osv-head { display: none !important; } .osv-row { grid-template-columns: minmax(0, 1fr) 70px 34px; border: 1px solid $line; border-radius: 10px; padding: 8px; input[name=m_name] { grid-column: 1; } input[name=m_size], input[name=m_tol] { grid-row: 2; } input[name=m_tol] { grid-column: 2 / 4; } .osv-x { grid-column: 3; grid-row: 1; }
         &.osv-box { grid-template-columns: repeat(6, minmax(0, 1fr)); input[name=b_contents] { grid-column: 1 / 6; } .osv-x { grid-column: 6; } input[name=b_qty], input[name=b_weight] { grid-column: span 3; } input[name=b_l], input[name=b_w], input[name=b_h] { grid-column: span 2; } } }
 }
+body:has(#osa) #os_portal_job form .row { align-items: flex-end; }

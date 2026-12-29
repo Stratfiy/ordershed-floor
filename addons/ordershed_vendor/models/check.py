@@ -17,6 +17,7 @@ SECTIONS = [
     ("documents", "Documents", "GST certificate, PAN card and cancelled cheque"),
     ("agreement", "Agreement", "Confidentiality and supply terms"),
 ]
+ABROAD = {"business": "Registration and address", "documents": "Company registration and bank proof"}
 STATES = [("todo", "To fill"), ("sent", "Filled"), ("ok", "Verified"), ("fix", "Needs a change")]
 TYPES = [("proprietor", "Sole proprietor"), ("partnership", "Partnership"), ("llp", "LLP"), ("private", "Private limited company"),
          ("public", "Public limited company"), ("other", "Trust, society or other")]
