@@ -162,6 +162,8 @@ class TestPayouts(TransactionCase):
 class TestShopInvoiceUpload(HttpCase):
 
     def test_shop_uploads_invoice_on_portal(self):
+        if "tier.definition" in self.env:
+            self.env["tier.definition"].search([]).active = False
         shop_user = new_test_user(self.env, "shopa", groups="base.group_portal", name="Shop A accounts")
         shop = shop_user.partner_id
         product = self.env["product.product"].create({"name": "Drive shaft", "type": "consu", "is_storable": True})
