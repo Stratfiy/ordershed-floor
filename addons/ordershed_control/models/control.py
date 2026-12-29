@@ -1,0 +1,111 @@
+# Copyright 2026 NAutomation Labs Private Limited
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+from datetime import timedelta
+
+from odoo import api, fields, models
+from odoo.exceptions import AccessError
+
+SWITCHES = {"axel_team": "floor_akbar.on", "axel_public": "floor_akbar.public", "axel_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on"}
+
+
+def _running(env):
+    """Confirmed orders that are not paid and closed yet. The step is worked out from the records, so it is read, not searched."""
+    Sale = env["sale.order"]
+    return Sale.search([("state", "=", "sale")], limit=1000).filtered(lambda o: o.sudo().os_path()["key"] != "closed").ids if Sale.has_access("read") else []
+
+
+def _lists(env):
+    """key: (title, model, domain). Every number on the page is one of these lists, opened by a click."""
+    now = fields.Datetime.now()
+    portal, live = ("os_from_portal", "=", True), ("is_sample", "=", False)
+    return {
+        "to_price": ("Requests to price", "sale.order", [("state", "=", "draft"), portal]),
+        "quoted": ("Quotes waiting for the buyer", "sale.order", [("state", "=", "sent")]),
+        "running": ("Orders running", "sale.order", [("id", "in", _running(env))]),
+        "buyer_problem": ("Problems reported by buyers", "os.order.update", [("step", "=", "problem_buyer"), ("create_date", ">", now - timedelta(days=30))]),
+        "new_shops": ("New suppliers to verify", "res.partner", [("os_supplier_type", "!=", False), ("os_trust", "in", (False, "new")), ("parent_id", "=", False)]),
+        "jobs_open": ("Jobs open for quotes", "os.supplier.job", [("state", "=", "open"), live]),
+        "shop_quotes": ("Shop quotes to choose from", "os.supplier.quote", [("state", "=", "sent"), ("job_id.state", "=", "open"), live]),
+        "questions": ("Shop questions to answer", "os.supplier.query", [("state", "=", "open")]),
+        "shop_problem": ("Problems reported by shops", "os.order.update", [("step", "=", "problem"), ("create_date", ">", now - timedelta(days=30))]),
+        "payouts": ("Payouts that need a person", "os.payout.step", [("state", "in", ("hold", "failed"))]),
+        "enquiries": ("Open enquiries", "crm.lead", [("probability", "<", 100)]),
+        "approvals": ("Approvals waiting", "tier.review", [("status", "=", "pending")]),
+        "chats": ("Axel chats to check", "akbar.chat", [("review", "=", "check")]),
+        "late_todos": ("To-dos that are late", "mail.activity", [("date_deadline", "<", now.date())]),
+    }
+
+
+class Control(models.TransientModel):
+    _name = "os.control"
+    _description = "OrderShed control page"
+
+    name = fields.Char(default="Control", readonly=True)
+    is_admin = fields.Boolean(compute="_compute_ready")
+    axel_team = fields.Boolean("Axel for our team")
+    axel_public = fields.Boolean("Axel for website visitors, buyers and suppliers")
+    axel_ai = fields.Boolean("Axel uses the AI model")
+    buyer_app = fields.Boolean("New buyer screens for every buyer")
+    pilots = fields.Char("Buyers who see them first")
+    prepaid = fields.Boolean("Buyers pay before work starts")
+    outlook = fields.Char(compute="_compute_ready")
+    razorpay = fields.Char("Automatic payouts", compute="_compute_ready")
+    rates = fields.Char("Rate card", compute="_compute_ready")
+
+    to_price = fields.Integer(compute="_compute_counts")
+    quoted = fields.Integer(compute="_compute_counts")
+    running = fields.Integer(compute="_compute_counts")
+    buyer_problem = fields.Integer(compute="_compute_counts")
+    new_shops = fields.Integer(compute="_compute_counts")
+    jobs_open = fields.Integer(compute="_compute_counts")
+    shop_quotes = fields.Integer(compute="_compute_counts")
+    questions = fields.Integer(compute="_compute_counts")
+    shop_problem = fields.Integer(compute="_compute_counts")
+    payouts = fields.Integer(compute="_compute_counts")
+    enquiries = fields.Integer(compute="_compute_counts")
+    approvals = fields.Integer(compute="_compute_counts")
+    chats = fields.Integer(compute="_compute_counts")
+    late_todos = fields.Integer(compute="_compute_counts")
+
+    @api.model
+    def default_get(self, fields_list):
+        vals, get = super().default_get(fields_list), self.env["ir.config_parameter"].sudo().get_str
+        for name, key in SWITCHES.items():
+            vals[name] = (get(key) or ("1" if name == "axel_team" else "0")).strip().lower() in ("1", "true", "yes", "on")
+        vals["pilots"] = get("ordershed_app.pilots") or ""
+        vals["prepaid"] = self.env.company.sudo().os_prepaid
+        return vals
+
+    def _compute_counts(self):
+        """Counted with the person's own rights; -1 hides a line they may not open."""
+        counts = {}
+        for key, (_title, model, domain) in _lists(self.env).items():
+            open_to_me = model in self.env and self.env[model].has_access("read")  # an app may not be installed
+            counts[key] = self.env[model].search_count(domain) if open_to_me else -1
+        for page in self:
+            page.update(counts)
+
+    def _compute_ready(self):
+        get = self.env["ir.config_parameter"].sudo().get_str
+        rates = self.env["akbar.rate"].sudo().search_count([])
+        for page in self:
+            page.is_admin = self.env.user.has_group("base.group_system")
+            page.outlook = "Ready to connect" if self.env["os.mailbox"].sudo()._app() else "Not set up: needs a Microsoft app registration"
+            page.razorpay = "Ready" if all(get("ordershed_deals.razorpayx_" + k) for k in ("key_id", "key_secret", "account")) else "Not set up: a person pays, Floor keeps the list"
+            page.rates = "%d rates" % rates if rates else "Empty: Axel gives no rough estimates"
+
+    def open_list(self):
+        title, model, domain = _lists(self.env)[self.env.context["what"]]
+        return {"type": "ir.actions.act_window", "name": title, "res_model": model, "view_mode": "list,form", "domain": domain, "context": {"create": False}}
+
+    def save_switches(self):
+        self.ensure_one()
+        if not self.env.user.has_group("base.group_system"):
+            raise AccessError("Only an administrator can change these switches.")
+        put = self.env["ir.config_parameter"].sudo().set_str
+        for name, key in SWITCHES.items():
+            put(key, "1" if self[name] else "0")
+        put("ordershed_app.pilots", ",".join(p.strip().lower() for p in (self.pilots or "").split(",") if p.strip()))
+        self.env.company.sudo().os_prepaid = self.prepaid
+        return {"type": "ir.actions.client", "tag": "display_notification",
+                "params": {"message": "Saved. The change is live now.", "type": "success"}}

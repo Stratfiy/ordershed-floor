@@ -11,6 +11,7 @@ from odoo import api, models
 # xmlid of the top-level menu -> (position, name or None to keep the app's own name)
 APPS = {
     "floor_base.menu_floor_today": (0, None),
+    "ordershed_control.menu_control": (0.2, None),
     "floor_approvals.menu_root": (0.5, None),
     "ordershed_connector.menu_root": (1, "OrderShed jobs"),
     "floor_akbar.menu_root": (0.7, None),

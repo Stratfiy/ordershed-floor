@@ -1,0 +1,3 @@
+// the page has its own save button; the form's small save icon would not change the switches
+.o_action_manager:has(.o_os_control) .o_form_status_indicator { display: none !important; }
+.o_os_control .o_form_sheet { padding-bottom: 6rem; } // room for Axel's button

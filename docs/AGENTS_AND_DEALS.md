@@ -56,3 +56,9 @@ The buyer's screens (menu, home, one style on every page) are the add-on `orders
 It starts switched off. System Parameters: `ordershed_app.pilots` = logins that see it, comma-separated (try it yourself first); `ordershed_app.on` = `1` shows it to every buyer.
 
 Ask the CA before going live: TDS on shop payments (it is not deducted from the first two milestones), GST on advances received from buyers, and the wording of the prepaid and refund terms.
+
+## Control: one page to run OrderShed
+
+Floor > Control (add-on `ordershed_control`). Three columns, Buyers, Suppliers and Our team, show what is waiting; a click opens the list.
+Administrators also see the switches: Axel for the team, Axel for everyone else, the AI model, the new buyer screens (first for chosen logins), and prepaid orders.
+"Save switches" applies them at once. Keys are never shown or typed there.
