@@ -22,9 +22,9 @@
                     <td><span class="k">Boxes</span><span t-out="len(s.box_ids)" /></td>
                     <td><span class="k">Total weight</span><span t-out="'%g kg' % s.weight if s.weight else '-'" /></td>
                 </tr></table>
-                <table class="osd-t"><thead><tr><th>Part</th><th class="r">Ordered</th><th class="r">In this shipment</th></tr></thead>
+                <table class="osd-t"><thead><tr><th>Part</th><th class="r" style="text-align:right">Ordered</th><th class="r" style="text-align:right">In this shipment</th></tr></thead>
                     <tbody><tr t-foreach="s.line_ids" t-as="l"><td t-out="l.line_id.name" /><td class="r" t-out="'%g' % l.line_id.product_qty" /><td class="r" t-out="'%g' % l.qty" /></tr></tbody></table>
-                <table class="osd-t" style="margin-top:14px"><thead><tr><th>Box</th><th>What is inside</th><th class="r">Pieces</th><th class="r">Kg</th><th class="r">L x W x H cm</th></tr></thead>
+                <table class="osd-t" style="margin-top:14px"><thead><tr><th>Box</th><th>What is inside</th><th class="r" style="text-align:right">Pieces</th><th class="r" style="text-align:right">Kg</th><th class="r" style="text-align:right">L x W x H cm</th></tr></thead>
                     <tbody><tr t-foreach="s.box_ids" t-as="b"><td t-out="b.number" /><td t-out="b.contents" /><td class="r" t-out="'%g' % b.qty if b.qty else ''" /><td class="r" t-out="'%g' % b.weight if b.weight else ''" />
                         <td class="r" t-out="'%g x %g x %g' % (b.length, b.width, b.height) if b.length else ''" /></tr></tbody></table>
             </div>

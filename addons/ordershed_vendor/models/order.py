@@ -147,17 +147,42 @@ class PurchaseOrder(models.Model):
         steps = po.os_step_ids
         bills = po.invoice_ids.filtered(lambda m: m.move_type == "in_invoice" and m.state == "posted")
         paid = (steps and all(s.state == "paid" for s in steps)) or (not steps and bills and all(b.payment_state in ("paid", "in_payment") for b in bills))
-        reached = [("accept", "Accepted", po.os_answer == "accepted"), ("make", "Making", bool(told & {"material", "started", "made", "testing"})),
-                   ("files", "Tested", bool(told & {"testing"}) or (bool(po.os_file_ids) and not po._os_missing_files())),
+        reached = [("accept", "Accepted", po.os_answer == "accepted"), ("make", "Making", bool(told & {"made", "testing"})),
+                   ("files", "Tested", not po._os_missing_files() and bool(po.os_file_ids.filtered(lambda f: f.kind != "photo") or told & {"made", "testing"})),
                    ("ship", "Shipped", bool(ships.filtered(lambda s: s.state != "packed")) or "sent" in told or received),
                    ("got", "Received", received), ("paid", "Paid", bool(paid))]
         last = max([n for n, r in enumerate(reached) if r[2]], default=-1)
         return [(k, lab, "done" if n <= last else "now" if n == last + 1 else "next") for n, (k, lab, _r) in enumerate(reached)]
 
+    def _os_stage_word(self):
+        """Where the order is now, in two words, for lists."""
+        now = next((k for k, _l, state in self._os_stage() if state == "now"), None)
+        return {"accept": "New", "make": "Making", "files": "Testing", "ship": "Ready to ship", "got": "On the way", "paid": "Being paid"}.get(now, "Paid")
+
+    @api.depends("os_answer")
+    def _compute_os_advance(self):
+        """No advance before the shop has said yes."""
+        super()._compute_os_advance()
+        for po in self:
+            if po.os_advance_state == "due" and po.os_answer in ("waiting", "declined"):
+                po.os_advance_state = "none"
+
     def _os_proof(self, step):
         if self.os_answer and self.os_answer != "accepted" and not step.approved_by:
             return "waiting", "The shop has not accepted the order" if self.os_answer == "waiting" else "The shop declined the order"
         return super()._os_proof(step)
+
+
+class PayoutBatch(models.Model):
+    _inherit = "os.payout.batch"
+
+    def action_approve(self):
+        """Money goes only to accounts a person confirmed by phone."""
+        if self.env["res.users"]._os_vendor_on():
+            open_accounts = self.line_ids.filtered(lambda l: l.partner_id.sudo().os_check_ids and l.bank_account_id and not l.bank_account_id.sudo().allow_out_payment)
+            if open_accounts:
+                raise UserError("Confirm the bank account by phone first for: %s." % ", ".join(open_accounts.partner_id.mapped("name")))
+        return super().action_approve()
 
 
 class SaleOrder(models.Model):

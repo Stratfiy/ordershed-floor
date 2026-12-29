@@ -43,7 +43,7 @@
 
     <template id="home" name="Supplier home">
         <t t-call="portal.portal_layout">
-            <t t-set="check" t-value="home['check']" />
+            <t t-set="check" t-value="home['check']" /><t t-set="osv" t-value="request.env.user._os_vendor_app()" />
             <div class="osa-head"><h1 t-out="company.name" />
                 <form action="/my/supplier/pause" method="post" class="osv-pause" t-if="osv and osv['makes'] and check.state == 'verified'"><t t-call="ordershed_vendor.csrf" />
                     <button class="btn btn-secondary" t-out="'Take new jobs again' if company.os_paused else 'Pause new jobs'" /></form></div>
@@ -85,7 +85,7 @@
                 <td class="hide-s" t-out="po.order_line.filtered(lambda l: not l.display_type)[:1].name" />
                 <td><span t-if="po.state == 'cancel'" class="osa-badge">Cancelled</span><span t-elif="po.os_answer == 'declined'" class="osa-badge">Declined</span>
                     <span t-elif="po.os_answer == 'waiting'" class="osa-badge warn">Accept or decline</span>
-                    <t t-else=""><span class="osa-steps"><i t-foreach="bar" t-as="b" t-att-class="b[2]" /></span><span class="osa-step-label" t-out="([b[1] for b in bar if b[2] == 'done'] or ['New'])[-1]" /></t></td>
+                    <t t-else=""><span class="osa-steps"><i t-foreach="bar" t-as="b" t-att-class="b[2]" /></span><span class="osa-step-label" t-out="po._os_stage_word()" /></t></td>
                 <td class="hide-s text-nowrap" t-out="(po.os_promised or po.date_planned and po.date_planned.date()).strftime('%d %b') if po.os_promised or po.date_planned else ''" />
                 <td class="num" t-out="po.currency_id.format(po.amount_total)" />
             </tr></tbody></table>

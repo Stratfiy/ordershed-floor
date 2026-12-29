@@ -402,6 +402,35 @@ class TestRules(Shop):
         receipt.with_context(skip_backorder=True)._action_done()
         self.assertEqual(one.state, "received")
 
+    def test_old_advance_waits_too(self):
+        """Orders without milestones are paid through the weekly batch. The same two rules hold there."""
+        self.company.os_prepaid = False
+        shop = self.join()
+        self.fill()
+        self.post("/my/supplier/submit")
+        self.approve(shop)
+        po = self.env["purchase.order"].create({"partner_id": shop.id, "os_advance_percent": 30, "order_line": [Command.create({"product_id": self.part.id, "product_qty": 10, "price_unit": 100})]})
+        po.button_confirm()
+        self.assertEqual(po.os_advance_state, "none")
+        po._os_accept(fields.Date.today(), shop)
+        self.assertEqual(po.os_advance_state, "due")
+        batch = self.env["os.payout.batch"].create({"date": fields.Date.today(), "journal_id": self.env["account.journal"].search([("type", "=", "bank"), ("company_id", "=", self.company.id)], limit=1).id})
+        batch.action_fill()
+        self.assertIn(po, batch.line_ids.purchase_id)
+        shop.bank_ids.allow_out_payment = False
+        with self.assertRaises(UserError):
+            batch.action_approve()
+
+    def test_home_shows_jobs_and_pause(self):
+        shop = self.join()
+        self.fill()
+        self.post("/my/supplier/submit")
+        self.approve(shop)
+        text = self.page("/my/supplier")
+        self.assertIn("Jobs open for you", text)
+        self.assertIn("Take new jobs again", self.post("/my/supplier/pause").text)
+        self.assertTrue(shop.os_paused)
+
     def test_switched_off_nothing_changes(self):
         self.env["ir.config_parameter"].set_str("ordershed_vendor.on", "0")
         self.authenticate(None, None)

@@ -40,6 +40,8 @@ $ink: #1c2b3f; $accent: #2f6fb0; $line: #e0e6ee; $muted: #5b6b80;
 .osv-answer { border-color: $accent !important; details { margin-top: 12px; summary { color: $muted; font-weight: 550; cursor: pointer; } form { margin-top: 10px; } } }
 .osv-says { form { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } details { margin-top: 10px; summary { cursor: pointer; color: $muted; } form { margin-top: 8px; } } }
 .osv-radio { display: grid; gap: 6px; label { display: flex; gap: 10px; align-items: center; border: 1px solid $line; border-radius: 9px; padding: 9px 12px; margin: 0; cursor: pointer; font-weight: 500; &:has(:checked) { border-color: $accent; background: #f0f6fd; } input { accent-color: $accent; } } }
+.osa-row > .osa-badge { flex: none !important; }
+.osv-form > .btn-primary, .osv-form form > .btn-primary { vertical-align: top; }
 .osv-qty { display: flex; gap: 14px; align-items: center; > span { flex: 1; small { display: block; color: $muted; } } input { width: 130px; } }
 .osa-sum .osv-pay { justify-content: space-between; color: $ink; small { display: block; color: $muted; } strong { font-weight: 600; white-space: nowrap; &.paid { color: #1b7a47; } &.later { color: $muted; font-weight: 500; } } }
 
