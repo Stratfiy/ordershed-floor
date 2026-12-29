@@ -12,6 +12,25 @@ class TestApp(HttpCase):
         cls.vega = cls.env["res.partner"].create({"name": "Vega Drones", "is_company": True, "customer_rank": 1})
         cls.asha = new_test_user(cls.env, "asha@vega.test", groups="base.group_portal", password="portal-pass-1", name="Asha Rao")
         cls.asha.partner_id.parent_id = cls.vega
+        cls.env["ir.config_parameter"].set_str("ordershed_app.on", "1")
+
+    def test_off_until_switched_on(self):
+        param = self.env["ir.config_parameter"].set_str
+        param("ordershed_app.on", "0")
+        order = self.env["sale.order"].create({"partner_id": self.asha.partner_id.id, "client_order_ref": "RFQ-1"})
+        order.action_quotation_sent()
+        self.authenticate("asha@vega.test", "portal-pass-1")
+        for url in ("/my", "/my/requests", order.get_portal_url()):
+            page = self.url_open(url)
+            self.assertEqual(page.status_code, 200, url)
+            self.assertNotIn('id="osa"', page.text, url)
+            self.assertNotIn('class="osa-track"', page.text, url)
+        page = self.url_open("/my/requests").text  # the plain page sends without any script
+        self.assertIn('action="/my/requests/send"', page)
+        self.assertNotIn("<dialog", page)
+        param("ordershed_app.pilots", "x@y.test, Asha@Vega.test")
+        self.assertIn('id="osa"', self.url_open("/my").text)
+        self.assertIn("<dialog", self.url_open("/my/requests").text)
 
     def test_every_page_has_the_menu(self):
         order = self.env["sale.order"].create({"partner_id": self.asha.partner_id.id, "os_from_portal": True, "os_requirement": "x", "client_order_ref": "RFQ-9"})

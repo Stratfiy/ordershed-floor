@@ -53,4 +53,6 @@ Before showing offers, set the GST rate on the product "Part made to drawing" (S
 
 The buyer's screens (menu, home, one style on every page) are the add-on `ordershed_app`. It installs by itself once `ordershed_agents` and `ordershed_deals` are both installed. Visitors, shops that only sell and the team see no change.
 
+It starts switched off. System Parameters: `ordershed_app.pilots` = logins that see it, comma-separated (try it yourself first); `ordershed_app.on` = `1` shows it to every buyer.
+
 Ask the CA before going live: TDS on shop payments (it is not deducted from the first two milestones), GST on advances received from buyers, and the wording of the prepaid and refund terms.

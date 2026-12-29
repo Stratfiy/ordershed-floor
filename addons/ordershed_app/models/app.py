@@ -10,9 +10,17 @@ PHASES = [("Request", ("received", "pricing")), ("Quote", ("quoted",)), ("Ordere
 class ResUsers(models.Model):
     _inherit = "res.users"
 
+    def _os_app_on(self):
+        """The new buyer screens: ordershed_app.on is 1 for every buyer; until then only the logins
+        listed in ordershed_app.pilots (comma-separated) see them."""
+        get = self.env["ir.config_parameter"].sudo().get_str
+        if str(get("ordershed_app.on") or "0").strip() == "1":
+            return True
+        return (self.sudo().login or "").strip().lower() in {p.strip().lower() for p in (get("ordershed_app.pilots") or "").split(",") if p.strip()}
+
     def _os_app(self):
         """What the buyer's menu shows, or None for the public, our team and shops that never bought."""
-        if not self or self._is_public() or not self._is_portal():
+        if not self or self._is_public() or not self._is_portal() or not self._os_app_on():
             return None
         company = self.sudo().partner_id.commercial_partner_id
         catalogue = "os_is_seller" in company._fields and company.os_is_seller

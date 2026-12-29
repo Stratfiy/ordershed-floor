@@ -115,7 +115,9 @@ class BuyerPortal(http.Controller):
         orders, find = self._my_requests(company), _clip(kw.get("find"), 60)
         if find:
             orders = orders.filtered(lambda o: find.lower() in " ".join(filter(None, [o.name, o.client_order_ref, *o.order_line.mapped("name")])).lower())
-        return request.render("ordershed_shop.buyer_requests", {
+        # the new look is in the ordershed_app add-on and has its own switch; without it this page works on its own
+        app = hasattr(request.env.user, "_os_app") and request.env.user._os_app()
+        return request.render("ordershed_shop.buyer_requests_app" if app else "ordershed_shop.buyer_requests", {
             "company": company, "orders": orders, "find": find, "new": kw.get("new"), "welcome": kw.get("welcome"),
             "sent": kw.get("sent"), "error": kw.get("error"), "page_name": "requests"})
 

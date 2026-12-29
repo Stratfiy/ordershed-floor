@@ -83,8 +83,8 @@
 
     <template id="order_tracker" inherit_id="sale.sale_order_portal_template" name="Buyer app: order progress">
         <xpath expr="//div[hasclass('o_portal_sale_sidebar')]" position="before">
-            <t t-set="track" t-value="sale_order.sudo()._os_phases()"/>
-            <div t-if="not track['cancelled']" class="osa-track">
+            <t t-set="track" t-value="sale_order.sudo()._os_phases() if request.env.user._os_app_on() else None"/>
+            <div t-if="track and not track['cancelled']" class="osa-track">
                 <ol><li t-foreach="track['list']" t-as="s" t-att-class="s[1]"><i/><span t-out="s[0]"/></li></ol>
                 <p t-if="track['problem']" class="bad" t-out="track['problem']"/>
                 <p t-elif="track['next']">Now: <strong t-out="track['label']"/>. Next: <t t-out="track['next']"/>.</p>
