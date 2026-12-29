@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""Axel for people who work in Floor. Every look-up runs as that person, with that person's rights."""
+"""Decibyl for people who work in Floor. Every look-up runs as that person, with that person's rights."""
 import logging
 
 from odoo import api, fields, models
@@ -125,7 +125,7 @@ class AkbarBrain(models.AbstractModel):
         except AccessError:
             return []
         except Exception:
-            _logger.exception("Axel: the summary failed")
+            _logger.exception("Decibyl: the summary failed")
             return []
         return [{"what": label, "how_many": count, "which": str(detail)} for label, count, detail in rows]
 

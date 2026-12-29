@@ -43,7 +43,7 @@ const ICONS = {
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
     megaphone: '<path d="M4 10v4a1.5 1.5 0 0 0 1.5 1.5H8l8 4.5V4L8 8.5H5.5A1.5 1.5 0 0 0 4 10Z"/><path d="M19 9.5a3.5 3.5 0 0 1 0 5M8 15.5l1 5h2.5"/>',
     gauge: '<path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 13.5 4-4.5"/><circle cx="12" cy="13.5" r="1.4"/>',
-    axel: '<path d="M13.6 5.2a7 7 0 1 1-3.2 0"/><circle cx="12" cy="12" r="2.2"/>',
+    decibyl: '<path d="M13.6 5.2a7 7 0 1 1-3.2 0"/><circle cx="12" cy="12" r="2.2"/>',
     flask: '<path d="M9.5 3h5M10.5 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9V3"/><path d="M7.8 15h8.4"/>',
 };
 const SVG =
@@ -53,7 +53,7 @@ const RULES = [
     [/floor_today|\btoday\b/, "sun", "amber"],
     [/ordershed_control/, "gauge", "blue"],
     [/approval/, "check", "green"],
-    [/akbar/, "axel", "blue"],
+    [/akbar/, "decibyl", "blue"],
     [/ordershed/, "cube", "blue"],
     [/floor_social|social/, "megaphone", "rose"],
     [/floor_blog|\bblog\b/, "pen", "violet"],

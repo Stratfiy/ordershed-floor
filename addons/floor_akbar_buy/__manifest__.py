@@ -1,8 +1,8 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
-    "name": "Axel for buying",
-    "summary": "Axel does the purchase work in Floor, from request to paid bill: request, ask vendors, compare, order, "
+    "name": "Decibyl for buying",
+    "summary": "Decibyl does the purchase work in Floor, from request to paid bill: request, ask vendors, compare, order, "
                "approve, receive, bill with three-way match, payment record. A person confirms each step",
     "version": "20.0.1.0.0",
     "category": "Purchases",

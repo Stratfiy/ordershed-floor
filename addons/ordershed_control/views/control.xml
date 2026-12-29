@@ -50,7 +50,7 @@
                                 <span>Approvals waiting</span><field name="approvals" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
                             </button>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'chats'}" invisible="chats &lt; 0">
-                                <span>Axel chats to check</span><field name="chats" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
+                                <span>Decibyl chats to check</span><field name="chats" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
                             </button>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'late_todos'}" invisible="late_todos &lt; 0">
                                 <span>To-dos that are late</span><field name="late_todos" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
@@ -59,9 +59,9 @@
                     </div>
                     <group string="Switches" invisible="not is_admin">
                         <group>
-                            <field name="axel_team" widget="boolean_toggle" options="{'autosave': False}" />
-                            <field name="axel_public" widget="boolean_toggle" options="{'autosave': False}" />
-                            <field name="axel_ai" widget="boolean_toggle" options="{'autosave': False}" />
+                            <field name="bot_team" widget="boolean_toggle" options="{'autosave': False}" />
+                            <field name="bot_public" widget="boolean_toggle" options="{'autosave': False}" />
+                            <field name="bot_ai" widget="boolean_toggle" options="{'autosave': False}" />
                         </group>
                         <group>
                             <field name="buyer_app" widget="boolean_toggle" options="{'autosave': False}" />

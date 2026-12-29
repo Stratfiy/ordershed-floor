@@ -60,5 +60,5 @@ Ask the CA before going live: TDS on shop payments (it is not deducted from the 
 ## Control: one page to run OrderShed
 
 Floor > Control (add-on `ordershed_control`). Three columns, Buyers, Suppliers and Our team, show what is waiting; a click opens the list.
-Administrators also see the switches: Axel for the team, Axel for everyone else, the AI model, the new buyer screens (first for chosen logins), and prepaid orders.
+Administrators also see the switches: Decibyl for the team, Decibyl for everyone else, the AI model, the new buyer screens (first for chosen logins), and prepaid orders.
 "Save switches" applies them at once. Keys are never shown or typed there.

@@ -1,12 +1,12 @@
 /** @odoo-module ignore **/
-/* Axel, the OrderShed assistant. One file for every place it appears:
+/* Decibyl, the OrderShed assistant. One file for every place it appears:
      - ordershed.com:  <script src="/akbar.js" data-endpoint="/api/floor/akbar/" defer></script>
      - Floor (portal and back office): loaded by the add-on floor_akbar, endpoint /akbar/v1
    This file lives in ordershed-floor/addons/floor_akbar/static/src/akbar.js. The website keeps an exact copy.
    Everything shown comes from the server as data and is written as text, never as HTML. */
 (function () {
   "use strict";
-  if (window.top !== window.self || document.getElementById("axel-chat")) return;
+  if (window.top !== window.self || document.getElementById("decibyl-chat")) return;
   var tag = document.currentScript, set = (tag && tag.dataset) || {};
   var URL_ = set.endpoint || "/akbar/v1";
   var inFloor = !set.endpoint && /^\/(odoo|web)(\/|$|\?)/.test(location.pathname) && !/^\/web\/(login|signup|reset)/.test(location.pathname);
@@ -25,7 +25,7 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, off: r.status === 404 }; }); });
   }
 
-  // ---- the mark: an axle seen from the end. The slot is the keyway, so you can see it turn while Axel works ----
+  // ---- the mark: an axle seen from the end. The slot is the keyway, so you can see it turn while Decibyl works ----
   var MARK = '<svg class="axm" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#1447D4"/><g class="spin"><circle cx="60" cy="60" r="33" fill="none" stroke="#fff" stroke-width="11" pathLength="100" stroke-dasharray="86 14" transform="rotate(-64.8 60 60)"/><circle cx="60" cy="60" r="12.5" fill="#fff"/></g></svg>';
 
   var CSS = ":host{all:initial}*{box-sizing:border-box}" +
@@ -64,7 +64,7 @@
     "@media (max-width:640px){.root.right{right:10px;bottom:76px}.root.open{inset:0;bottom:0;right:0;left:0}.open .panel{width:100%;max-width:none;height:100%;border-radius:0}}" +
     "@media (prefers-reduced-motion:reduce){.spin{animation:none!important;transition:none!important}}@media print{.root{display:none}}";
 
-  var host = el("div"); host.id = "axel-chat";
+  var host = el("div"); host.id = "decibyl-chat";
   var shadow = host.attachShadow({ mode: "open" });
   var style = el("style", null, CSS); shadow.appendChild(style);
   var root = el("div", "root " + (inFloor ? "left" : "right")); shadow.appendChild(root);
@@ -72,21 +72,21 @@
   function mark() { var s = el("span"); s.innerHTML = MARK; return s.firstChild; }
   function icon(d) { var s = el("span"); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; return s.firstChild; }
 
-  var launch = el("button", "launch"); launch.type = "button"; launch.setAttribute("aria-label", "Ask Axel, the OrderShed assistant");
-  launch.appendChild(mark()); launch.appendChild(el("span", "pad", "Ask Axel"));
-  var panel = el("section", "panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Axel assistant");
+  var launch = el("button", "launch"); launch.type = "button"; launch.setAttribute("aria-label", "Ask Decibyl, the OrderShed assistant");
+  launch.appendChild(mark()); launch.appendChild(el("span", "pad", "Ask Decibyl"));
+  var panel = el("section", "panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Decibyl assistant");
   var top = el("div", "top"), who = el("div", "who"), again = el("button", null, "New chat"), shut = el("button", null, "Close");
-  top.appendChild(mark()); who.appendChild(el("b", null, "Axel")); who.appendChild(el("small", null, inFloor ? "Your Floor assistant" : "Your order assistant"));
+  top.appendChild(mark()); who.appendChild(el("b", null, "Decibyl")); who.appendChild(el("small", null, inFloor ? "Your Floor assistant" : "Your order assistant"));
   top.appendChild(who); top.appendChild(again); top.appendChild(shut); again.type = shut.type = "button";
   var log = el("div", "log"); log.setAttribute("role", "log"); log.setAttribute("aria-live", "polite"); log.tabIndex = 0;
   var tray = el("div", "files"); tray.hidden = true;
   var bar = el("form", "bar"), clip = el("button", "ico"), pick = el("input"), box = el("textarea"), send = el("button", "ico send");
   clip.type = "button"; clip.setAttribute("aria-label", "Attach a drawing or list"); clip.appendChild(icon("M20 11.5 12 19.4a5 5 0 0 1-7.1-7.1l8.5-8.4a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.5"));
   pick.type = "file"; pick.multiple = true; pick.accept = ACCEPT; pick.hidden = true;
-  box.rows = 1; box.placeholder = "Write to Axel"; box.setAttribute("aria-label", "Write to Axel"); box.maxLength = 4000;
+  box.rows = 1; box.placeholder = "Write to Decibyl"; box.setAttribute("aria-label", "Write to Decibyl"); box.maxLength = 4000;
   send.type = "submit"; send.setAttribute("aria-label", "Send"); send.appendChild(icon("M5 12h14M13 6l6 6-6 6"));
   [clip, pick, box, send].forEach(function (n) { bar.appendChild(n); });
-  var foot = el("p", "foot", inFloor ? "Axel can be wrong. Check before you act. Chats are saved."
+  var foot = el("p", "foot", inFloor ? "Decibyl can be wrong. Check before you act. Chats are saved."
     : "AI can be wrong; our team confirms prices and dates. Chats are saved. ");
   if (!inFloor) { var pv = el("a", null, "Privacy"); pv.href = "https://www.ordershed.com/privacy/"; pv.target = "_blank"; pv.rel = "noopener"; foot.appendChild(pv); }
   [top, log, tray, bar, foot].forEach(function (n) { panel.appendChild(n); });
@@ -285,7 +285,7 @@
   panel.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer) add(e.dataTransfer.files); });
   panel.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") close(); });  // Floor's own shortcuts stay quiet while typing here
 
-  // ---- a first word from Axel, once per visit --------------------------------------------------
+  // ---- a first word from Decibyl, once per visit --------------------------------------------------
   var hint = null;
   function hideHint() { if (hint) { hint.remove(); hint = null; } keep(SEEN, "1"); }
   function firstWord() {
@@ -309,11 +309,11 @@
     if (keep(KEY)) {  // the same chat goes on from page to page in this tab
       call({ op: "open" }).then(function (res) { if (res.ok && res.token) { started = true; res.messages.forEach(show); } else keep(KEY, null); }).catch(function () {});
     } else if (!calm) setTimeout(firstWord, 7000);
-    window.Axel = { open: function () { open(); }, say: function (t) { open(true); setTimeout(function () { say(String(t)); }, 900); } };
+    window.Decibyl = { open: function () { open(); }, say: function (t) { open(true); setTimeout(function () { say(String(t)); }, 900); } };
   }
   function boot() {
     if (keep(ON) === "1") return appear();
-    // asked once per visit: is Axel switched on here? If not, nothing is shown.
+    // asked once per visit: is Decibyl switched on here? If not, nothing is shown.
     call({ op: "open" }).then(function (res) { if (res.ok) { keep(ON, "1"); appear(); } }).catch(function () {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

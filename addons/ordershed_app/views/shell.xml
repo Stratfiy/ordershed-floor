@@ -44,7 +44,7 @@
                         <t t-call="ordershed_app.icon" name="'search'"/>
                         <input name="find" t-att-value="request.params.get('find') or ''" placeholder="Search your requests and orders" aria-label="Search your requests and orders"/>
                     </form>
-                    <button type="button" class="osa-ask" hidden="hidden" aria-label="Ask Axel, the OrderShed assistant"><span>Ask Axel</span></button>
+                    <button type="button" class="osa-ask" hidden="hidden" aria-label="Ask Decibyl, the OrderShed assistant"><span>Ask Decibyl</span></button>
                     <details class="osa-me">
                         <summary><span class="osa-company" t-out="osa['company'].name"/><i t-out="osa['initials']"/></summary>
                         <div><strong t-out="request.env.user.name"/><a href="/my/account">Account details</a><a href="/my/security">Password and security</a><a href="https://ordershed.com/contact/">Contact us</a><a href="/web/session/logout?redirect=/">Sign out</a></div>

@@ -57,15 +57,15 @@
     if (drop) $("strong", drop).textContent = Array.from(e.target.files).map(function (f) { return f.name; }).join(", ") || "Choose a file";
   });
   ["dragover", "dragleave", "drop"].forEach(function (n) { document.addEventListener(n, function (e) { var d = e.target.closest && e.target.closest(".osa-drop"); if (d) d.classList.toggle("over", n === "dragover"); }); });
-  // Axel sits in the top bar here, so it never covers a button. It shows only when the chat itself has loaded.
-  function axel(tries) {
-    var host = $("#axel-chat"), spot = $("#osa .osa-ask"), launch = host && host.shadowRoot && $(".launch", host.shadowRoot);
+  // Decibyl sits in the top bar here, so it never covers a button. It shows only when the chat itself has loaded.
+  function decibyl(tries) {
+    var host = $("#decibyl-chat"), spot = $("#osa .osa-ask"), launch = host && host.shadowRoot && $(".launch", host.shadowRoot);
     if (!spot) return;
-    if (!launch) { if (tries) setTimeout(axel, 250, tries - 1); return; }
+    if (!launch) { if (tries) setTimeout(decibyl, 250, tries - 1); return; }
     var hide = document.createElement("style"); hide.textContent = ".launch,.hint{display:none!important}"; host.shadowRoot.appendChild(hide);
     spot.prepend($("svg", launch).cloneNode(true)); spot.hidden = false;
     spot.addEventListener("click", function () { launch.click(); });
   }
-  function start() { axel(40); total(); var d = $("dialog[data-now]"); if (d) show(d); }
+  function start() { decibyl(40); total(); var d = $("dialog[data-now]"); if (d) show(d); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

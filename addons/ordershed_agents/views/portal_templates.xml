@@ -121,7 +121,7 @@
                 .os_labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.75rem}
                 .os_label{display:flex;gap:.75rem;align-items:center;border:1px solid #9aa8b8;border-radius:6px;padding:.5rem;break-inside:avoid;background:#fff;color:#111}
                 .os_label img{width:88px;height:88px}
-                @media print{header,footer,.osa-top,.osa-nav,.d-print-none,#axel-chat{display:none!important}}
+                @media print{header,footer,.osa-top,.osa-nav,.d-print-none,#decibyl-chat{display:none!important}}
             </style>
             <div class="d-print-none mb-3">
                 <h3>QR labels</h3>

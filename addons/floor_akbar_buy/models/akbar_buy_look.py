@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""What Axel can look up about buying. Everything runs with the person's own rights."""
+"""What Decibyl can look up about buying. Everything runs with the person's own rights."""
 import json
 import re
 

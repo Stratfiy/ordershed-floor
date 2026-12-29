@@ -1,6 +1,6 @@
 # Copyright 2026 NAutomation Labs Private Limited
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""Axel for visitors, buyers and suppliers.
+"""Decibyl for visitors, buyers and suppliers.
 
 A person sees records only after signing in, or after typing the code we emailed them. Records are then
 found by who they are, here in code; the AI cannot widen that. Suppliers never see buyers, buyers never
@@ -101,7 +101,7 @@ class AkbarBrain(models.AbstractModel):
             return super()._about(chat) + [
                 "Every buyer order follows 12 fixed steps: %s." % ", ".join(s[1] for s in STEPS)]
         lines = [
-            "You are Axel, OrderShed's assistant on its website and portal. OrderShed is an Indian company that gives buyers one "
+            "You are Decibyl, OrderShed's assistant on its website and portal. OrderShed is an Indian company that gives buyers one "
             "point of contact for custom parts made to drawing and for standard parts, using a network of suppliers.",
             "Every order follows 12 fixed steps: %s." % ", ".join(s[1] for s in STEPS),
             "Do not name partner shops or say where they are. Never tell a supplier who the buyer is, or a buyer who makes the part. "
@@ -126,10 +126,10 @@ class AkbarBrain(models.AbstractModel):
         if not chat.partner_id and not chat.email:
             page = chat.page or ""
             if self._from_supplier_page(chat):
-                return "Hello, I'm Axel. I can help you join as a supplier, find open jobs and send your price.", []
+                return "Hello, I'm Decibyl. I can help you join as a supplier, find open jobs and send your price.", []
             if "/quote" in page or "/upload" in page:
-                return "Hello, I'm Axel. Tell me about the part, or attach the drawing, and I'll check what we need to price it.", []
-            return "Hello, I'm Axel. I can take your requirement, check a drawing, or show where your order is.", []
+                return "Hello, I'm Decibyl. Tell me about the part, or attach the drawing, and I'll check what we need to price it.", []
+            return "Hello, I'm Decibyl. I can take your requirement, check a drawing, or show where your order is.", []
         name = (chat.partner_id.name or "").split(" ")[0]
         news = self._news(chat)
         hello = "Hello%s. " % (" " + name if name and not chat.partner_id.is_company else "")
@@ -469,18 +469,18 @@ class AkbarBrain(models.AbstractModel):
             record = self.env["sale.order"].sudo().create({
                 "partner_id": chat.partner_id.id, "client_order_ref": v.get("reference") or False,
                 "commitment_date": v.get("needed_by") or False, "os_from_portal": True, "os_requirement": text})
-            record.message_post(body="New requirement through Axel, chat %s." % chat.id, subtype_xmlid="mail.mt_note")
+            record.message_post(body="New requirement through Decibyl, chat %s." % chat.id, subtype_xmlid="mail.mt_note")
             self._todo(record, "Quote this requirement", "Read it (AI can help), price it, send the quote.", record.user_id)
             number = record.name
         else:
             Tag = self.env["crm.tag"].sudo()
-            tag = Tag.search([("name", "=", "Axel chat")], limit=1) or Tag.create({"name": "Axel chat"})
+            tag = Tag.search([("name", "=", "Decibyl chat")], limit=1) or Tag.create({"name": "Decibyl chat"})
             company = v.get("company") or chat.partner_id.commercial_partner_id.name
             person = v.get("name") or chat.partner_id.name
             record = self.env["crm.lead"].sudo().create({
                 "name": "Quote request: %s" % (company or person), "type": "opportunity", "contact_name": person,
                 "partner_name": company or False, "email_from": chat.email or v.get("email"), "phone": v.get("phone") or False,
-                "description": Markup("<p>%s</p><p>Sent through Axel, chat %s, started on %s</p>") % (_html(text), chat.id, chat.page or "-"),
+                "description": Markup("<p>%s</p><p>Sent through Decibyl, chat %s, started on %s</p>") % (_html(text), chat.id, chat.page or "-"),
                 "tag_ids": [(6, 0, tag.ids)], "user_id": False})
             number = "R%05d" % record.id
         for f in files:  # a copy goes with the request; the chat keeps its own until it is deleted
@@ -547,7 +547,7 @@ class AkbarBrain(models.AbstractModel):
         else:
             self.env["os.supplier.quote"].sudo().create(dict(vals, job_id=job.id, supplier_id=supplier.id))
         if not job.is_sample:
-            job.sudo().message_post(body="%s from %s through Axel: %s per unit, %s days." % (
+            job.sudo().message_post(body="%s from %s through Decibyl: %s per unit, %s days." % (
                 "Changed quote" if quote else "New quote", supplier.name, v["unit_price"], days))
         if job.is_sample:
             return "Saved. This is a practice job, so it will not become an order. Real jobs work the same way.", []

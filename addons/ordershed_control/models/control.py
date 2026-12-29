@@ -5,7 +5,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
-SWITCHES = {"axel_team": "floor_akbar.on", "axel_public": "floor_akbar.public", "axel_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on"}
+SWITCHES = {"bot_team": "floor_akbar.on", "bot_public": "floor_akbar.public", "bot_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on"}
 
 
 def _running(env):
@@ -31,7 +31,7 @@ def _lists(env):
         "payouts": ("Payouts that need a person", "os.payout.step", [("state", "in", ("hold", "failed"))]),
         "enquiries": ("Open enquiries", "crm.lead", [("probability", "<", 100)]),
         "approvals": ("Approvals waiting", "tier.review", [("status", "=", "pending")]),
-        "chats": ("Axel chats to check", "akbar.chat", [("review", "=", "check")]),
+        "chats": ("Decibyl chats to check", "akbar.chat", [("review", "=", "check")]),
         "late_todos": ("To-dos that are late", "mail.activity", [("date_deadline", "<", now.date())]),
     }
 
@@ -42,9 +42,9 @@ class Control(models.TransientModel):
 
     name = fields.Char(default="Control", readonly=True)
     is_admin = fields.Boolean(compute="_compute_ready")
-    axel_team = fields.Boolean("Axel for our team")
-    axel_public = fields.Boolean("Axel for website visitors, buyers and suppliers")
-    axel_ai = fields.Boolean("Axel uses the AI model")
+    bot_team = fields.Boolean("Decibyl for our team")
+    bot_public = fields.Boolean("Decibyl for website visitors, buyers and suppliers")
+    bot_ai = fields.Boolean("Decibyl uses the AI model")
     buyer_app = fields.Boolean("New buyer screens for every buyer")
     pilots = fields.Char("Buyers who see them first")
     prepaid = fields.Boolean("Buyers pay before work starts")
@@ -71,7 +71,7 @@ class Control(models.TransientModel):
     def default_get(self, fields_list):
         vals, get = super().default_get(fields_list), self.env["ir.config_parameter"].sudo().get_str
         for name, key in SWITCHES.items():
-            vals[name] = (get(key) or ("1" if name == "axel_team" else "0")).strip().lower() in ("1", "true", "yes", "on")
+            vals[name] = (get(key) or ("1" if name == "bot_team" else "0")).strip().lower() in ("1", "true", "yes", "on")
         vals["pilots"] = get("ordershed_app.pilots") or ""
         vals["prepaid"] = self.env.company.sudo().os_prepaid
         return vals
@@ -92,7 +92,7 @@ class Control(models.TransientModel):
             page.is_admin = self.env.user.has_group("base.group_system")
             page.outlook = "Ready to connect" if self.env["os.mailbox"].sudo()._app() else "Not set up: needs a Microsoft app registration"
             page.razorpay = "Ready" if all(get("ordershed_deals.razorpayx_" + k) for k in ("key_id", "key_secret", "account")) else "Not set up: a person pays, Floor keeps the list"
-            page.rates = "%d rates" % rates if rates else "Empty: Axel gives no rough estimates"
+            page.rates = "%d rates" % rates if rates else "Empty: Decibyl gives no rough estimates"
 
     def open_list(self):
         title, model, domain = _lists(self.env)[self.env.context["what"]]

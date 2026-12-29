@@ -262,8 +262,8 @@ class TestAgents(AkbarCase):
         self.assertIn("&lt;b&gt;", text)
         self.assertNotIn("/a/", text, "a shared channel never gets the personal approval link")
 
-    # ------------------------------------------------------------ Axel
-    def test_axel_needs_a_login(self):
+    # ------------------------------------------------------------ Decibyl
+    def test_bot_needs_a_login(self):
         self.item(qty=5)
         guest = self.chat()
         self.check_email(guest, "asha@vega.test")

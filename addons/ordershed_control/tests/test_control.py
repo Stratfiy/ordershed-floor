@@ -23,16 +23,16 @@ class TestControl(TransactionCase):
 
     def test_switches(self):
         get = self.env["ir.config_parameter"].get_str
-        page = self.env["os.control"].create({"buyer_app": False, "pilots": "Asha@Vega.test, ", "axel_team": True, "axel_public": True, "prepaid": True})
+        page = self.env["os.control"].create({"buyer_app": False, "pilots": "Asha@Vega.test, ", "bot_team": True, "bot_public": True, "prepaid": True})
         page.save_switches()
         self.assertEqual([get(k) for k in ("ordershed_app.on", "ordershed_app.pilots", "floor_akbar.public")], ["0", "asha@vega.test", "1"])
         again = self.env["os.control"].create({})
-        self.assertTrue(again.axel_public and again.prepaid and again.axel_team and not again.buyer_app)
+        self.assertTrue(again.bot_public and again.prepaid and again.bot_team and not again.buyer_app)
         self.assertTrue(self.env.company.os_prepaid)
 
     def test_sales_person_sees_but_cannot_switch(self):
         user = new_test_user(self.env, "sam@ordershed.test", groups="sales_team.group_sale_salesman")
-        page = self.env["os.control"].with_user(user).create({"axel_public": True})
+        page = self.env["os.control"].with_user(user).create({"bot_public": True})
         self.assertGreaterEqual(page.to_price, 0)
         self.assertFalse(page.is_admin)
         with self.assertRaises(AccessError):
