@@ -73,13 +73,16 @@
                         <group>
                             <field name="bot_team" widget="boolean_toggle" options="{'autosave': False}" />
                             <field name="bot_public" widget="boolean_toggle" options="{'autosave': False}" />
-                            <field name="bot_ai" widget="boolean_toggle" options="{'autosave': False}" />
                         </group>
                         <group>
                             <field name="buyer_app" widget="boolean_toggle" options="{'autosave': False}" />
                             <field name="pilots" placeholder="buyer@company.com, second@company.com" invisible="buyer_app" />
                             <field name="supplier_app" widget="boolean_toggle" options="{'autosave': False}" />
                             <field name="prepaid" widget="boolean_toggle" options="{'autosave': False}" />
+                        </group>
+                        <group string="AI">
+                            <field name="bot_ai" widget="boolean_toggle" options="{'autosave': False}" /><field name="ai_first" /><field name="ai_second" />
+                            <button name="test_ai" type="object" string="Test the AI" class="btn-secondary" colspan="2" /><field name="ai_result" nolabel="1" colspan="2" invisible="not ai_result" />
                         </group>
                         <group string="Agents that prepare work">
                             <field name="crew_request" widget="boolean_toggle" options="{'autosave': False}" /><field name="crew_price" widget="boolean_toggle" options="{'autosave': False}" />

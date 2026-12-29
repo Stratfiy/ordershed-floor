@@ -63,7 +63,7 @@ class Turn:
 
     def __init__(self, chat):
         self.chat, self.cards, self.log, self.known, self.tokens, self.flags = chat, [], [], set(), 0, []
-        self.promises = ""
+        self.promises, self.model = "", None
 
     def learn(self, data):
         text = data if isinstance(data, str) else json.dumps(data, default=str, ensure_ascii=False)
@@ -336,7 +336,7 @@ class AkbarBrain(models.AbstractModel):
             body = self._without_ai(turn, text)
         for flag in turn.flags:
             chat._flag(flag)
-        return chat._add("akbar", body, cards=turn.cards, tool_log=turn.log, model=model, tokens=turn.tokens,
+        return chat._add("akbar", body, cards=turn.cards, tool_log=turn.log, model=model and (turn.model or model), tokens=turn.tokens,
                          ms=int((time.time() - started) * 1000), error=error)
 
     def _too_much(self, chat):
@@ -435,6 +435,7 @@ class AkbarBrain(models.AbstractModel):
         for _round in range(ROUNDS):
             out = self._model(system, messages, specs)
             turn.tokens += out["tokens"]
+            turn.model = out.get("model")
             if not out["calls"]:
                 return out["text"]
             messages.append(out["message"])

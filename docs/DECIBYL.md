@@ -100,3 +100,16 @@ A chat gets there when Decibyl had no answer, hit an error, was marked not helpf
 `odoo -d <db> -u floor_akbar,ordershed_akbar --test-tags /floor_akbar,/floor_akbar_buy,/ordershed_akbar --stop-after-init`
 
 `akbar.js` is copied to the website repo (`orsdershed-site/akbar.js`). Change it here first.
+
+## One AI for all of Floor
+
+Control > AI. One switch, a first choice and a backup, used by Decibyl, the agents and "Read requirement with AI" (`ordershed_crew/models/one_ai.py`).
+If the first choice does not answer, the backup does, in the same request. "Test the AI" asks each one a tiny question and shows the result.
+
+| Choice | Needs | Where data goes |
+|---|---|---|
+| Amazon Nova Pro, on Bedrock (first) | the server's AWS role: `bedrock:InvokeModel` for `apac.amazon.nova-pro-v1:0` | Asia-Pacific |
+| Claude, with our Anthropic key (backup) | `ordershed.ai_api_key` in System Parameters | to Anthropic, may leave India |
+| Claude Sonnet 4.6, on Bedrock | the same AWS right for `global.anthropic.claude-sonnet-4-6`, and Anthropic's use case form filled in by the account owner | may leave India |
+
+The daily, monthly and "at once" limits count for all of them. With the switch off, "Read requirement with AI" works as before, with its own key.

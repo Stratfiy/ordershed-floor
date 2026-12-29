@@ -5,6 +5,8 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
+from odoo.addons.ordershed_crew.models.one_ai import ROUTES
+
 SWITCHES = {"bot_team": "floor_akbar.on", "bot_public": "floor_akbar.public", "bot_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on", "supplier_app": "ordershed_vendor.on",
             "crew_request": "ordershed_crew.request", "crew_price": "ordershed_crew.price", "crew_chase": "ordershed_crew.chase", "crew_buyer": "ordershed_crew.buyer", "crew_alone": "ordershed_crew.alone"}
 
@@ -49,7 +51,10 @@ class Control(models.TransientModel):
     is_admin = fields.Boolean(compute="_compute_ready")
     bot_team = fields.Boolean("Decibyl for our team")
     bot_public = fields.Boolean("Decibyl for website visitors, buyers and suppliers")
-    bot_ai = fields.Boolean("Decibyl uses the AI model")
+    bot_ai = fields.Boolean("Use AI: Decibyl, the agents and reading files")
+    ai_first = fields.Selection(ROUTES, "First choice", required=True, default="nova")
+    ai_second = fields.Selection(ROUTES + [("none", "No backup")], "Backup", required=True, default="claude_key")
+    ai_result = fields.Text(readonly=True)
     buyer_app = fields.Boolean("New buyer screens for every buyer")
     supplier_app = fields.Boolean("Supplier app: sign-up, verification, orders, shipments")
     crew_request = fields.Boolean("Request agent: reads what buyers send")
@@ -87,6 +92,9 @@ class Control(models.TransientModel):
         vals, get = super().default_get(fields_list), self.env["ir.config_parameter"].sudo().get_str
         for name, key in SWITCHES.items():
             vals[name] = (get(key) or ("1" if name == "bot_team" else "0")).strip().lower() in ("1", "true", "yes", "on")
+        first, second = get("floor_akbar.ai_first"), get("floor_akbar.ai_second")
+        vals["ai_first"] = first if first in dict(ROUTES) else "nova"
+        vals["ai_second"] = second if second in dict(ROUTES) or second == "none" else "claude_key"
         vals["pilots"] = get("ordershed_app.pilots") or ""
         vals["prepaid"] = self.env.company.sudo().os_prepaid
         return vals
@@ -120,7 +128,17 @@ class Control(models.TransientModel):
         put = self.env["ir.config_parameter"].sudo().set_str
         for name, key in SWITCHES.items():
             put(key, "1" if self[name] else "0")
+        put("floor_akbar.ai_first", self.ai_first)
+        put("floor_akbar.ai_second", self.ai_second)
         put("ordershed_app.pilots", ",".join(p.strip().lower() for p in (self.pilots or "").split(",") if p.strip()))
         self.env.company.sudo().os_prepaid = self.prepaid
         return {"type": "ir.actions.client", "tag": "display_notification",
                 "params": {"message": "Saved. The change is live now.", "type": "success"}}
+
+    def test_ai(self):
+        """One tiny question to each AI, so the admin sees which ones really work."""
+        self.ensure_one()
+        if not self.env.user.has_group("base.group_system"):
+            raise AccessError("Only an administrator can test the AI.")
+        self.ai_result = "\n".join("%s %s: %s" % ("✓" if worked else "✗", name, words) for name, worked, words in self.env["akbar.brain"]._test_routes())
+        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id, "view_mode": "form", "target": "current"}
