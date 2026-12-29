@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="check_list" model="ir.ui.view"><field name="name">os.vendor.check.list</field><field name="model">os.vendor.check</field><field name="arch" type="xml">
+        <list create="0" decoration-bf="state == 'submitted'"><field name="shop_id" /><field name="kind" optional="show" /><field name="gstin" optional="show" /><field name="submitted_on" /><field name="state" widget="badge" decoration-warning="state == 'submitted'" decoration-success="state == 'verified'" decoration-danger="state == 'changes'" /></list>
+    </field></record>
+    <record id="check_search" model="ir.ui.view"><field name="name">os.vendor.check.search</field><field name="model">os.vendor.check</field><field name="arch" type="xml">
+        <search><field name="shop_id" /><field name="gstin" /><field name="pan" /><filter name="todo" string="To check" domain="[('state', '=', 'submitted')]" /><filter name="waiting" string="Waiting for the supplier" domain="[('state', 'in', ('draft', 'changes'))]" /><filter name="done" string="Verified" domain="[('state', '=', 'verified')]" /></search>
+    </field></record>
+    <record id="check_form" model="ir.ui.view"><field name="name">os.vendor.check.form</field><field name="model">os.vendor.check</field><field name="arch" type="xml">
+        <form create="0" string="Supplier verification">
+            <header>
+                <button name="action_verify" type="object" string="Verify supplier" class="btn-primary" invisible="state != 'submitted'" />
+                <button name="action_send_back" type="object" string="Send back with changes" invisible="state != 'submitted'" />
+                <button name="action_confirm_bank" type="object" string="Bank account confirmed by phone" invisible="not bank_id or bank_ok" groups="account.group_validate_bank_account" confirm="Did you call the supplier on a number you found yourself, and compare the holder, account number and IFSC? After this, payouts can go to this account." />
+                <field name="state" widget="statusbar" statusbar_visible="draft,submitted,verified" />
+            </header>
+            <sheet>
+                <h1><field name="shop_id" readonly="1" /></h1>
+                <group>
+                    <group string="Business"><field name="legal_name" readonly="1" /><field name="kind" readonly="1" /><field name="gstin" readonly="1" /><field name="no_gst" readonly="1" invisible="not no_gst" /><field name="pan" readonly="1" /><field name="udyam" readonly="1" /><field name="size" readonly="1" /></group>
+                    <group string="What Floor checked"><field name="signals" nolabel="1" colspan="2" readonly="1" /><field name="bank_id" readonly="1" /><field name="bank_ok" readonly="1" /></group>
+                </group>
+                <field name="section_ids">
+                    <list create="0" delete="0" editable="bottom" decoration-success="state == 'ok'" decoration-danger="state == 'fix'"><field name="key" /><field name="state" readonly="1" widget="badge" /><field name="note" placeholder="What the supplier has to change" />
+                        <button name="action_ok" type="object" string="Pass" class="btn-link" invisible="state in ('ok', 'todo')" /><button name="action_fix" type="object" string="Needs a change" class="btn-link" invisible="state in ('fix', 'todo')" /></list>
+                </field>
+                <notebook>
+                    <page string="Documents"><field name="doc_ids"><list editable="bottom" create="0"><field name="kind" readonly="1" /><field name="name" column_invisible="1" /><field name="file" filename="name" readonly="1" /><field name="expires_on" /></list></field></page>
+                    <page string="What they do"><group><field name="process_ids" widget="many2many_tags" readonly="1" /></group><field name="machine_ids" readonly="1"><list><field name="name" /><field name="count" /><field name="size" /><field name="tolerance" /></list></field></page>
+                    <page string="Agreement"><group><field name="agreed_on" readonly="1" /><field name="agreed_by" readonly="1" /><field name="agreed_ip" readonly="1" /><field name="agreed_version" readonly="1" /></group></page>
+                </notebook>
+            </sheet>
+            <chatter />
+        </form>
+    </field></record>
+    <record id="action_checks" model="ir.actions.act_window"><field name="name">Supplier verification</field><field name="res_model">os.vendor.check</field><field name="view_mode">list,form</field><field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nobody to verify</p><p>Suppliers land here when they send their details.</p></field></record>
+
+    <record id="file_list" model="ir.ui.view"><field name="name">os.vendor.file.list</field><field name="model">os.vendor.file</field><field name="arch" type="xml">
+        <list create="0" editable="bottom" decoration-bf="state == 'sent'" decoration-danger="state == 'fix'"><field name="create_date" string="Sent" readonly="1" /><field name="purchase_id" readonly="1" /><field name="kind" readonly="1" /><field name="ref" readonly="1" /><field name="name" column_invisible="1" /><field name="file" filename="name" readonly="1" /><field name="state" readonly="1" widget="badge" /><field name="note" /><field name="shared" readonly="1" />
+            <button name="action_ok" type="object" string="Accept" class="btn-link" invisible="state == 'ok'" /><button name="action_fix" type="object" string="Ask again" class="btn-link" invisible="state == 'fix'" /><button name="action_share" type="object" string="Show to buyer" class="btn-link" invisible="state != 'ok' or shared" confirm="The buyer will be able to download this file. Does it leave out the shop's name, address and logo?" /><button name="action_share" type="object" string="Hide from buyer" class="btn-link" invisible="not shared" /></list>
+    </field></record>
+    <record id="file_search" model="ir.ui.view"><field name="name">os.vendor.file.search</field><field name="model">os.vendor.file</field><field name="arch" type="xml"><search><field name="purchase_id" /><field name="ref" /><filter name="todo" string="To check" domain="[('state', '=', 'sent'), ('kind', '!=', 'photo')]" /></search></field></record>
+    <record id="action_files" model="ir.actions.act_window"><field name="name">Certificates from shops</field><field name="res_model">os.vendor.file</field><field name="view_mode">list</field><field name="context">{'search_default_todo': 1}</field></record>
+
+    <record id="shipment_list" model="ir.ui.view"><field name="name">os.vendor.shipment.list</field><field name="model">os.vendor.shipment</field><field name="arch" type="xml"><list create="0"><field name="name" /><field name="purchase_id" /><field name="supplier_id" /><field name="carrier" /><field name="tracking" /><field name="sent_on" /><field name="eta" /><field name="state" widget="badge" decoration-info="state == 'sent'" decoration-success="state == 'received'" /></list></field></record>
+    <record id="shipment_form" model="ir.ui.view"><field name="name">os.vendor.shipment.form</field><field name="model">os.vendor.shipment</field><field name="arch" type="xml">
+        <form create="0" edit="0"><header><field name="state" widget="statusbar" /></header><sheet><h1><field name="name" /></h1><group><group><field name="purchase_id" /><field name="supplier_id" /><field name="sent_on" /><field name="received_on" /></group><group><field name="carrier" /><field name="tracking" /><field name="vehicle" /><field name="eway" /><field name="eta" /><field name="weight" /></group></group>
+            <field name="line_ids"><list><field name="line_id" /><field name="qty" /></list></field><field name="box_ids"><list><field name="number" /><field name="contents" /><field name="qty" /><field name="weight" /><field name="length" /><field name="width" /><field name="height" /></list></field></sheet></form>
+    </field></record>
+    <record id="action_shipments" model="ir.actions.act_window"><field name="name">Shipments from shops</field><field name="res_model">os.vendor.shipment</field><field name="view_mode">list,form</field></record>
+
+    <record id="purchase_form" model="ir.ui.view"><field name="name">purchase.order.form.vendor</field><field name="model">purchase.order</field><field name="inherit_id" ref="ordershed_akbar.purchase_order_form" /><field name="arch" type="xml">
+        <xpath expr="//page[@name='os_updates']" position="inside">
+            <group string="The shop"><group><field name="os_answer" readonly="1" /><field name="os_promised" /><field name="os_decline_why" readonly="1" invisible="not os_decline_why" /></group><group><field name="os_need_material" /><field name="os_need_report" /></group></group>
+            <field name="os_shipment_ids" readonly="1"><list><field name="name" /><field name="carrier" /><field name="tracking" /><field name="eta" /><field name="state" /></list></field>
+            <field name="os_file_ids"><list create="0" editable="bottom"><field name="kind" readonly="1" /><field name="ref" readonly="1" /><field name="name" column_invisible="1" /><field name="file" filename="name" readonly="1" /><field name="state" readonly="1" /><field name="note" /><field name="shared" readonly="1" /><button name="action_ok" type="object" string="Accept" class="btn-link" invisible="state == 'ok'" /><button name="action_fix" type="object" string="Ask again" class="btn-link" invisible="state == 'fix'" /><button name="action_share" type="object" string="Show or hide for buyer" class="btn-link" invisible="state != 'ok'" /></list></field>
+        </xpath>
+    </field></record>
+    <record id="job_form" model="ir.ui.view"><field name="name">os.supplier.job.form.vendor</field><field name="model">os.supplier.job</field><field name="inherit_id" ref="ordershed_supplier.supplier_job_form" /><field name="arch" type="xml">
+        <field name="needed_by" position="before"><field name="process_id" /><field name="need_material" /><field name="need_report" /></field>
+    </field></record>
+
+    <menuitem id="menu_root" name="Suppliers" sequence="18" web_icon="ordershed_vendor,static/description/icon.png" groups="purchase.group_purchase_user" />
+    <menuitem id="menu_checks" name="Verification" parent="menu_root" action="action_checks" sequence="1" />
+    <menuitem id="menu_jobs" name="Jobs to quote" parent="menu_root" action="ordershed_supplier.supplier_job_action" sequence="2" />
+    <menuitem id="menu_files" name="Certificates" parent="menu_root" action="action_files" sequence="3" />
+    <menuitem id="menu_shipments" name="Shipments" parent="menu_root" action="action_shipments" sequence="4" />
+    <menuitem id="menu_all" name="All suppliers" parent="menu_root" action="ordershed_supplier.supplier_action" sequence="5" />
+</odoo>

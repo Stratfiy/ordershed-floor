@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="said"><div t-if="said" t-attf-class="alert #{'alert-success' if said[0] == 'ok' else 'alert-warning'}" role="status" t-out="said[1]" /></template>
+    <template id="csrf"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" /></template>
+
+    <template id="shell" inherit_id="portal.portal_layout" name="Supplier app: menu">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <t t-set="osv" t-value="request.env.user._os_vendor_app()" />
+            <t t-if="osv">
+                <t t-set="here" t-value="request.httprequest.path" />
+                <t t-call="ordershed_app.sprite" />
+                <div class="osa-top" id="osa">
+                    <button type="button" class="osa-burger" data-osa-menu="1" aria-label="Menu"><t t-call="ordershed_app.icon" name="'menu'" /></button>
+                    <a href="/my/supplier" class="osa-logo"><img src="/ordershed_web_theme/static/img/logo.svg" alt="OrderShed" height="26" /></a>
+                    <span class="osv-side">Supplier</span>
+                    <button type="button" class="osa-ask" hidden="hidden" aria-label="Ask Decibyl, the OrderShed assistant"><span>Ask Decibyl</span></button>
+                    <details class="osa-me">
+                        <summary><span class="osa-company" t-out="osv['company'].name" /><i t-out="osv['initials']" /></summary>
+                        <div><strong t-out="request.env.user.name" /><a t-if="osv['both']" href="/my">Switch to buying</a><a href="/my/security">Password and security</a><a href="https://ordershed.com/contact/">Contact us</a><a href="/web/session/logout?redirect=/">Sign out</a></div>
+                    </details>
+                </div>
+                <nav class="osa-nav" aria-label="Main">
+                    <t t-foreach="[
+                        ('/my/supplier', 'home', 'Home', here in ('/my/supplier', '/my'), 0, True),
+                        ('/my/jobs', 'work', 'Jobs to quote', here.startswith('/my/jobs'), 0, osv['makes']),
+                        ('/my/supply', 'inbox', 'Orders', here.startswith('/my/supply'), osv['answer'], True),
+                        ('/my/catalogue', 'box', 'Catalogue and stock', here.startswith('/my/catalogue'), osv['low'], osv['sells']),
+                        ('/my/payouts', 'card', 'Payouts', here.startswith('/my/payouts'), 0, True)]" t-as="n">
+                        <t t-if="n[5]" t-call="ordershed_app.nav_link" href="n[0]" icon="n[1]" label="n[2]" on="n[3]" count="n[4]" />
+                    </t>
+                    <span class="osa-gap" />
+                    <a href="/my/supplier/verify" t-att-class="'on' if here.startswith('/my/supplier/verify') else None"><t t-call="ordershed_app.icon" name="'check'" /><span>Company profile</span>
+                        <b t-if="osv['check'].state != 'verified'" class="osv-dot" t-out="{'draft': 'To do', 'submitted': 'Checking', 'changes': 'Fix'}[osv['check'].state]" /></a>
+                </nav>
+                <div class="osa-shade" data-osa-menu="1" />
+            </t>
+        </xpath>
+    </template>
+
+    <template id="bar">
+        <div class="osa-track"><ol><li t-foreach="bar" t-as="b" t-att-class="b[2]"><i /><span t-out="b[1]" /></li></ol></div>
+    </template>
+
+    <template id="home" name="Supplier home">
+        <t t-call="portal.portal_layout">
+            <t t-set="check" t-value="home['check']" />
+            <div class="osa-head"><h1 t-out="company.name" />
+                <form action="/my/supplier/pause" method="post" class="osv-pause" t-if="osv and osv['makes'] and check.state == 'verified'"><t t-call="ordershed_vendor.csrf" />
+                    <button class="btn btn-secondary" t-out="'Take new jobs again' if company.os_paused else 'Pause new jobs'" /></form></div>
+            <t t-call="ordershed_vendor.said" />
+            <div t-if="welcome" class="alert alert-success">Welcome to OrderShed. Your email is confirmed and your account is ready.</div>
+
+            <div t-if="check.state in ('draft', 'changes')" class="osa-card osv-verify">
+                <div><h2 t-out="'Something needs a change' if check.state == 'changes' else 'Get verified to receive orders'" />
+                    <p class="muted"><t t-out="home['filled']" /> of <t t-out="home['sections']" /> sections filled. You can look at jobs meanwhile.</p>
+                    <span class="osv-meter" t-attf-style="--w:#{100 * home['filled'] // home['sections']}%" /></div>
+                <form t-if="home['filled'] == home['sections'] and check.state == 'draft'" action="/my/supplier/submit" method="post"><t t-call="ordershed_vendor.csrf" /><button class="btn btn-primary">Send for verification</button></form>
+                <a t-else="" href="/my/supplier/verify" class="btn btn-primary">Continue</a>
+            </div>
+            <div t-elif="check.state == 'submitted'" class="alert alert-info">We are checking your details<t t-if="check.submitted_on"> (sent <t t-out="check.submitted_on.strftime('%d %b')" />)</t>. We email you the result.</div>
+
+            <div class="osa-kpis">
+                <a href="/my/jobs" class="osa-card" t-if="osv and osv['makes']"><span>Jobs open for you</span><strong t-out="home['jobs']" /></a>
+                <a href="/my/catalogue" class="osa-card" t-else=""><span>Products listed</span><strong t-out="len(company.os_listing_ids)" /></a>
+                <a href="/my/supply" class="osa-card"><span>Orders in progress</span><strong t-out="home['busy']" /></a>
+                <a href="/my/payouts" class="osa-card"><span>Being paid</span><strong t-out="home['due']" /></a>
+                <a href="/my/payouts" class="osa-card"><span>Paid so far</span><strong t-out="home['paid']" /></a>
+            </div>
+
+            <div class="osa-card" id="todo">
+                <div class="osa-card-head"><h2>Waiting for you</h2></div>
+                <p t-if="not home['todo']" class="osa-empty">Nothing waits for you right now.</p>
+                <div t-foreach="home['todo']" t-as="t" class="osa-row"><t t-call="ordershed_app.icon" name="t[0]" /><span><strong t-out="t[1]" /><small t-out="t[2]" /></span><a t-att-href="t[3]" class="btn btn-secondary" t-out="t[4]" /></div>
+            </div>
+            <div class="osa-card" t-if="home['orders']"><div class="osa-card-head"><h2>Recent orders</h2><a href="/my/supply">View all</a></div>
+                <t t-call="ordershed_vendor.order_table" orders="home['orders']" /></div>
+        </t>
+    </template>
+
+    <template id="order_table">
+        <table class="osa-table"><thead><tr><th>Order</th><th class="hide-s">Parts</th><th>Where it is</th><th class="hide-s">Send by</th><th class="num">Amount</th></tr></thead>
+            <tbody><tr t-foreach="orders" t-as="po" t-att-data-href="'/my/supply/%d' % po.id" t-att-data-tags="'new' if po.os_answer == 'waiting' and po.state == 'purchase' else 'done' if po.state == 'cancel' or po.os_answer == 'declined' or po.receipt_status == 'full' else 'busy'">
+                <t t-set="bar" t-value="po._os_stage()" />
+                <td><a t-attf-href="/my/supply/#{po.id}"><strong t-out="po.name" /></a></td>
+                <td class="hide-s" t-out="po.order_line.filtered(lambda l: not l.display_type)[:1].name" />
+                <td><span t-if="po.state == 'cancel'" class="osa-badge">Cancelled</span><span t-elif="po.os_answer == 'declined'" class="osa-badge">Declined</span>
+                    <span t-elif="po.os_answer == 'waiting'" class="osa-badge warn">Accept or decline</span>
+                    <t t-else=""><span class="osa-steps"><i t-foreach="bar" t-as="b" t-att-class="b[2]" /></span><span class="osa-step-label" t-out="([b[1] for b in bar if b[2] == 'done'] or ['New'])[-1]" /></t></td>
+                <td class="hide-s text-nowrap" t-out="(po.os_promised or po.date_planned and po.date_planned.date()).strftime('%d %b') if po.os_promised or po.date_planned else ''" />
+                <td class="num" t-out="po.currency_id.format(po.amount_total)" />
+            </tr></tbody></table>
+    </template>
+</odoo>

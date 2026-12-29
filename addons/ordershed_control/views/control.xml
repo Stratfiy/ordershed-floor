@@ -24,7 +24,7 @@
                         </div>
                         <div class="col-lg-4"><h2 class="mb-0">Suppliers</h2><p class="text-muted">What shops are waiting for</p>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'new_shops'}" invisible="new_shops &lt; 0">
-                                <span>New suppliers to verify</span><field name="new_shops" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
+                                <span>Suppliers to verify</span><field name="new_shops" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
                             </button>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'jobs_open'}" invisible="jobs_open &lt; 0">
                                 <span>Jobs open for quotes</span><field name="jobs_open" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
@@ -34,6 +34,15 @@
                             </button>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'questions'}" invisible="questions &lt; 0">
                                 <span>Shop questions to answer</span><field name="questions" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
+                            </button>
+                            <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'unanswered'}" invisible="unanswered &lt; 0">
+                                <span>Orders a shop has not accepted</span><field name="unanswered" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
+                            </button>
+                            <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'certificates'}" invisible="certificates &lt; 0">
+                                <span>Certificates to check</span><field name="certificates" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
+                            </button>
+                            <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'on_the_way'}" invisible="on_the_way &lt; 0">
+                                <span>Shipments on the way</span><field name="on_the_way" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
                             </button>
                             <button name="open_list" type="object" class="btn btn-light border w-100 d-flex justify-content-between align-items-center text-start mb-2 py-2" context="{'what': 'shop_problem'}" invisible="shop_problem &lt; 0">
                                 <span>Problems reported by shops</span><field name="shop_problem" class="fw-bold fs-4 w-auto mb-0" readonly="1" />
@@ -66,6 +75,7 @@
                         <group>
                             <field name="buyer_app" widget="boolean_toggle" options="{'autosave': False}" />
                             <field name="pilots" placeholder="buyer@company.com, second@company.com" invisible="buyer_app" />
+                            <field name="supplier_app" widget="boolean_toggle" options="{'autosave': False}" />
                             <field name="prepaid" widget="boolean_toggle" options="{'autosave': False}" />
                         </group>
                         <button name="save_switches" type="object" string="Save switches" class="btn-primary" colspan="2" />

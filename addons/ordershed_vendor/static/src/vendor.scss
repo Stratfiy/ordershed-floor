@@ -1,0 +1,51 @@
+// The supplier app. Shared parts (menu, cards, tables, pop-ups) come from the buyer app, so both look the same.
+$ink: #1c2b3f; $accent: #2f6fb0; $line: #e0e6ee; $muted: #5b6b80;
+
+.osv-side { font-size: 12.5px; font-weight: 600; color: $muted; border-left: 1px solid $line; padding-left: 14px; }
+.osa-nav .osv-dot { background: #ffe5a8 !important; color: #553d00 !important; }
+[class^="osv-"] em, .osv-form em, .osa-dialog em { font-style: normal; font-weight: 450; color: $muted; }
+
+.osv-join { max-width: 720px; padding-block: 48px 72px;
+    h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 700; margin-bottom: 6px; } .lead { font-size: 17px; color: $muted; margin-bottom: 28px; }
+    legend { font-size: 15px; font-weight: 650; margin-bottom: 8px; } fieldset { margin-bottom: 20px; } .btn-lg { margin: 22px 0 14px; } .osv-code { font-size: 20px; letter-spacing: .3em; } }
+.osv-two, .osv-three { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; > .wide { grid-column: 1 / -1; } }
+.osv-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.osv-join label, .osv-form label { display: block; font-size: 13.5px; font-weight: 550; > .form-control, > .form-select { margin-top: 4px; } }
+.osv-pick { display: flex !important; gap: 11px; border: 1px solid #c6d1de; border-radius: 10px; padding: 14px; cursor: pointer; background: #fff; height: 100%; align-items: flex-start; margin: 0 !important;
+    input { margin-top: 3px; width: 17px; height: 17px; accent-color: $accent; flex: none; } strong { display: block; font-weight: 650; font-size: 14.5px; } small { color: $muted; font-weight: 450; font-size: 13px; }
+    &:has(input:checked) { border-color: $accent; background: #f0f6fd; box-shadow: inset 0 0 0 1px $accent; } &:has(input:focus-visible) { outline: 3px solid rgba(47, 111, 176, .4); } }
+.osv-up { text-transform: uppercase; &::placeholder { text-transform: none; } }
+
+.osv-verify { display: flex; align-items: center; gap: 20px; padding: 16px; > div { flex: 1; } p { margin: 2px 0 8px !important; } h2 { margin: 0 !important; } }
+.osv-meter { display: block; height: 6px; max-width: 360px; border-radius: 9px; background: #e3e9f0; overflow: hidden; &::after { content: ""; display: block; height: 100%; width: var(--w); background: #3f9d6a; border-radius: 9px; } }
+.osv-cols { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
+.osv-steps { list-style: none; margin: 0; padding: 8px; position: sticky; top: 68px;
+    a { display: flex; gap: 11px; padding: 10px; border-radius: 9px; color: $ink !important; text-decoration: none !important; align-items: center; &:hover { background: #f6f8fb; } }
+    i { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #b6c4d4; display: grid; place-items: center; font: 600 12px/1 inherit; font-style: normal; flex: none; color: $muted; }
+    strong { display: block; font-size: 14px; font-weight: 600; } small { color: $muted; font-size: 12.5px; display: block; }
+    .on a { background: #e9f1fa; } .sent i, .ok i { border: 0; .osa-i { width: 24px; height: 24px; color: $accent; } } .ok i .osa-i { color: #1b7a47; } .fix i { border-color: #b3261e; color: #b3261e; } .fix small { color: #b3261e; }
+    .osv-send { padding: 10px; border-top: 1px solid $line; margin-top: 6px; small { margin-top: 6px; } } }
+.osv-form { padding: 16px; label { margin-bottom: 12px; } h2 { margin-bottom: 12px !important; } h3 { margin: 14px 0 8px !important; } > .osv-two, > .osv-three { margin-bottom: 2px; }
+    footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid $line; margin: 16px -16px -16px; padding: 12px 16px; .btn-link { margin-right: auto; } } }
+.osv-tick { display: flex !important; gap: 9px; align-items: flex-start; font-weight: 500 !important; input { margin: 2px 0 0 !important; flex: none; } }
+.osv-groups { display: grid; gap: 12px; margin-bottom: 8px; fieldset { min-width: 0; } legend { font-size: 13px; font-weight: 600; color: $muted; margin-bottom: 6px; float: none; } }
+.osv-chip { display: inline-block !important; margin: 0 6px 6px 0 !important; position: relative; cursor: pointer; input { position: absolute; opacity: 0; inset: 0; }
+    span { display: block; border: 1px solid #c6d1de; border-radius: 8px; padding: 6px 11px; font-size: 13.5px; font-weight: 500; background: #fff; } input:checked + span { background: $accent; border-color: $accent; color: #fff; } input:focus-visible + span { outline: 3px solid rgba(47, 111, 176, .4); } &:hover span { border-color: $accent; } }
+.osv-row { display: grid; grid-template-columns: minmax(0, 2fr) 80px minmax(0, 1.5fr) minmax(0, 1fr) 34px; gap: 8px; margin-bottom: 8px; align-items: center; &.osv-box { grid-template-columns: minmax(0, 3fr) repeat(5, minmax(0, 1fr)) 34px; } &.osv-head { font-size: 12.5px; color: $muted; font-weight: 600; margin-bottom: 4px; } }
+.osv-x { border: 0; background: none; padding: 8px; color: $muted; border-radius: 7px; display: grid; place-items: center; &:hover { background: #f3f5f8; color: #b3261e; } .osa-i { width: 16px; height: 16px; } }
+.osv-doc { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid #edf1f5; > span { flex: 1; min-width: 0; small { display: block; overflow-wrap: anywhere; } } label { margin: 0 !important; } }
+.osv-file { position: relative; overflow: hidden; display: inline-flex !important; max-width: 260px; margin: 0 !important; cursor: pointer; span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } &:focus-within { outline: 3px solid rgba(47, 111, 176, .4); } }
+.osv-terms { border: 1px solid $line; border-radius: 10px; padding: 4px 16px 12px; max-height: 300px; overflow: auto; background: #f8fafc; margin-bottom: 14px; font-size: 13.5px; }
+.osv-inline { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; label { margin: 0 !important; min-width: 220px; } }
+.osv-answer { border-color: $accent !important; details { margin-top: 12px; summary { color: $muted; font-weight: 550; cursor: pointer; } form { margin-top: 10px; } } }
+.osv-says { form { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } details { margin-top: 10px; summary { cursor: pointer; color: $muted; } form { margin-top: 8px; } } }
+.osv-radio { display: grid; gap: 6px; label { display: flex; gap: 10px; align-items: center; border: 1px solid $line; border-radius: 9px; padding: 9px 12px; margin: 0; cursor: pointer; font-weight: 500; &:has(:checked) { border-color: $accent; background: #f0f6fd; } input { accent-color: $accent; } } }
+.osv-qty { display: flex; gap: 14px; align-items: center; > span { flex: 1; small { display: block; color: $muted; } } input { width: 130px; } }
+.osa-sum .osv-pay { justify-content: space-between; color: $ink; small { display: block; color: $muted; } strong { font-weight: 600; white-space: nowrap; &.paid { color: #1b7a47; } &.later { color: $muted; font-weight: 500; } } }
+
+@media (max-width: 991px) { .osv-cols { grid-template-columns: minmax(0, 1fr); } .osv-steps { position: static; } }
+@media (max-width: 700px) {
+    .osv-two, .osv-three { grid-template-columns: minmax(0, 1fr); } .osv-verify { flex-direction: column; align-items: stretch; .btn { width: 100%; } } .osv-side { display: none; } .osv-doc { flex-wrap: wrap; > span { flex-basis: 100%; } }
+    .osv-head { display: none !important; } .osv-row { grid-template-columns: minmax(0, 1fr) 70px 34px; border: 1px solid $line; border-radius: 10px; padding: 8px; input[name=m_name] { grid-column: 1; } input[name=m_size], input[name=m_tol] { grid-row: 2; } input[name=m_tol] { grid-column: 2 / 4; } .osv-x { grid-column: 3; grid-row: 1; }
+        &.osv-box { grid-template-columns: repeat(6, minmax(0, 1fr)); input[name=b_contents] { grid-column: 1 / 6; } .osv-x { grid-column: 6; } input[name=b_qty], input[name=b_weight] { grid-column: span 3; } input[name=b_l], input[name=b_w], input[name=b_h] { grid-column: span 2; } } }
+}

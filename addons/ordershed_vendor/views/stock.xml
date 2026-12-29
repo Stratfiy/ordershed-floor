@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="stock" name="Supplier: catalogue and stock">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>Catalogue and stock</h1><div><button type="button" class="btn btn-secondary" data-open="osv-upload">Upload a list</button><a href="/my/catalogue/new" class="btn btn-primary">Add a product</a></div></div>
+            <t t-call="ordershed_vendor.said" />
+            <div t-if="msg in ('saved', 'stock', 'pause', 'resume')" class="alert alert-success">Saved.</div>
+            <div t-if="msg in ('bad_number', 'bad_file')" class="alert alert-warning" t-out="'Stock and price must be numbers, price above zero.' if msg == 'bad_number' else 'Please upload a CSV under 2 MB with the columns of the template.'" />
+            <t t-if="msg == 'imported' and count"><t t-set="parts" t-value="count.split('-')" /><div class="alert alert-success">Added <t t-out="parts[0]" />, updated <t t-out="parts[1]" /><t t-if="parts[2] != '0'">, <t t-out="parts[2]" /> rows had problems</t>.</div>
+                <ul t-if="request.session.get('os_import_errors')" class="bad"><li t-foreach="request.session.get('os_import_errors')" t-as="err" t-out="err" /></ul></t>
+            <p class="muted">Buyers see your price plus <t t-out="'%g' % markup" />% and GST. We check each new product once. Price and stock changes go live at once.<t t-if="not verified"> Products go live after you are verified.</t></p>
+            <div t-if="not items" class="osa-card osa-blank"><t t-call="ordershed_app.icon" name="'box'" /><h2>List your first product</h2><p>Add one by one, or upload your price list as CSV.</p><a href="/my/catalogue/new" class="btn btn-primary">Add a product</a></div>
+            <div t-else="" class="osa-card">
+                <div class="osa-tools"><button type="button" data-tab="" aria-pressed="true">All</button><button type="button" data-tab="low" aria-pressed="false">Low</button><button type="button" data-tab="live" aria-pressed="false">Live</button><button type="button" data-tab="review" aria-pressed="false">Being checked</button><input type="search" data-find="1" placeholder="Search" aria-label="Search products" /></div>
+                <table class="osa-table"><thead><tr><th>Product</th><th class="hide-s">Status</th><th class="num">Your price</th><th class="num">In stock</th><th /></tr></thead><tbody>
+                    <tr t-foreach="items" t-as="i" t-attf-data-tags="#{i.state} #{'low' if i.low else ''}"><td><a t-attf-href="/my/catalogue/#{i.id}"><strong t-out="i.name" /></a><small><t t-out="i.part_number" /><t t-if="i.brand">, <t t-out="i.brand" /></t></small><small t-if="i.state == 'rejected' and i.reject_reason" class="bad" t-out="i.reject_reason" /></td>
+                        <td class="hide-s"><span t-att-class="'osa-badge ' + {'live': 'good', 'review': 'warn', 'rejected': 'bad'}.get(i.state, '')" t-out="{'live': 'Live', 'review': 'Being checked', 'paused': 'Paused', 'rejected': 'Not accepted'}[i.state]" /></td>
+                        <td class="num" t-out="i.currency_id.format(i.price)" /><td class="num"><a t-attf-href="/my/catalogue/#{i.id}/history"><strong t-out="'%g' % i.stock_qty" /></a><small t-if="i.low" class="bad">low</small></td>
+                        <td class="num"><button type="button" class="btn btn-secondary" data-stock="1" t-att-data-id="i.id" t-att-data-label="i.name" t-att-data-qty="'%g' % i.stock_qty">Change stock</button></td></tr></tbody></table>
+                <p data-none="1" hidden="hidden" class="osa-empty pt-3">Nothing matches.</p></div>
+            <dialog class="osa-dialog" id="osv-stock" aria-label="Change stock"><form method="post"><t t-call="ordershed_vendor.csrf" /><header><h2 data-label="1">Change stock</h2><button type="button" data-close="1" aria-label="Close"><t t-call="ordershed_app.icon" name="'x'" /></button></header>
+                <div class="osa-body"><p class="muted mb-0">In stock now: <strong data-now="1" /></p><fieldset class="osv-radio"><label><input type="radio" name="kind" value="added" checked="1" /><span>Add pieces</span></label><label><input type="radio" name="kind" value="removed" /><span>Take out pieces</span></label><label><input type="radio" name="kind" value="counted" /><span>I counted the shelf</span></label></fieldset>
+                    <div class="two"><label class="form-label">Pieces<input name="qty" type="number" step="any" min="0" required="1" class="form-control" /></label><label class="form-label">Note <em>optional</em><input name="note" class="form-control" maxlength="200" /></label></div></div>
+                <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Save</button></footer></form></dialog>
+            <dialog class="osa-dialog" id="osv-upload" aria-label="Upload a list"><form action="/my/catalogue/upload" method="post" enctype="multipart/form-data"><t t-call="ordershed_vendor.csrf" /><header><h2>Upload a list</h2><button type="button" data-close="1" aria-label="Close"><t t-call="ordershed_app.icon" name="'x'" /></button></header>
+                <div class="osa-body"><p class="mb-0">Rows match on your part number, so the same file again updates price and stock. <a href="/my/catalogue/template.csv">Download the template</a></p><label class="osa-drop"><t t-call="ordershed_app.icon" name="'up'" /><strong>Choose a CSV file</strong><small>Up to 2 MB</small><input type="file" name="csv_file" accept=".csv" required="1" /></label></div>
+                <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Upload</button></footer></form></dialog>
+        </t>
+    </template>
+    <template id="stock_history" name="Supplier: stock history">
+        <t t-call="portal.portal_layout"><div class="osa-head"><h1 t-out="item.name" /><div><a href="/my/catalogue" class="btn btn-secondary">Back to stock</a></div></div><t t-call="ordershed_vendor.said" />
+            <p><strong t-out="'%g' % item.stock_qty" /> in stock<t t-if="item.min_stock">, warning at <t t-out="'%g' % item.min_stock" /></t>.</p>
+            <div class="osa-card"><p t-if="not moves" class="osa-empty pt-3">No changes yet.</p><table t-else="" class="osa-table"><thead><tr><th>When</th><th>What</th><th class="hide-s">By</th><th class="num">Change</th><th class="num">After</th></tr></thead><tbody>
+                <tr t-foreach="moves" t-as="m"><td class="text-nowrap" t-out="m.create_date.strftime('%d %b %Y')" /><td><t t-out="dict(m._fields['kind'].selection)[m.kind]" /><small t-if="m.note" t-out="m.note" /></td><td class="hide-s" t-out="m.who" /><td class="num" t-out="'%+g' % m.change" /><td class="num" t-out="'%g' % m.after" /></tr></tbody></table></div></t>
+    </template>
+    <template id="item_min" inherit_id="ordershed_seller.portal_catalogue_item" name="Seller: low stock level">
+        <xpath expr="//input[@name='stock_qty']/.." position="after"><div class="col-md-4" t-if="request.env['res.users']._os_vendor_on()"><label class="form-label">Tell me when below (optional)</label><input name="min_stock" type="number" step="1" min="0" class="form-control" t-att-value="'%g' % item.min_stock if item else None" /></div></xpath>
+    </template>
+</odoo>

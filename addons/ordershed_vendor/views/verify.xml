@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="verify" name="Supplier: verification">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>Company profile</h1><span class="muted" t-out="{'draft': 'Fill in each section, then send it for verification', 'submitted': 'We are checking your details', 'changes': 'Change the marked sections', 'verified': 'Verified'}[check.state]" /></div>
+            <t t-call="ordershed_vendor.said" />
+            <div t-if="error" class="alert alert-warning" role="alert" t-out="error" />
+            <div class="osv-cols">
+                <ol class="osa-card osv-steps">
+                    <li t-foreach="sections" t-as="s" t-att-class="('on ' if s[0].key == key else '') + s[0].state"><a t-attf-href="/my/supplier/verify/#{s[0].key}" t-att-aria-current="'step' if s[0].key == key else None">
+                        <i><t t-if="s[0].state in ('sent', 'ok')" t-call="ordershed_app.icon" name="'check'" /><t t-elif="s[0].state == 'fix'">!</t><t t-else="" t-out="s_index + 1" /></i>
+                        <span><strong t-out="s[1]" /><small t-out="{'todo': s[2], 'sent': 'Filled', 'ok': 'Verified', 'fix': 'Needs a change'}[s[0].state]" /></span></a></li>
+                    <li class="osv-send" t-if="check.state == 'draft'"><form action="/my/supplier/submit" method="post"><t t-call="ordershed_vendor.csrf" />
+                        <button class="btn btn-primary w-100" t-att-disabled="'disabled' if left else None">Send for verification</button><small t-if="left" class="muted">Still to fill: <t t-out="', '.join(left)" /></small></form></li>
+                </ol>
+                <div>
+                    <t t-set="now" t-value="check._section(key)" />
+                    <div t-if="now.state == 'fix' and now.note" class="alert alert-warning"><strong>Please change:</strong> <t t-out="now.note" /></div>
+                    <form t-attf-action="/my/supplier/verify/#{key}" method="post" enctype="multipart/form-data" class="osa-card osv-form">
+                        <t t-call="ordershed_vendor.csrf" />
+                        <t t-call="ordershed_vendor.verify_{{key}}" />
+                        <footer><button class="btn btn-primary" t-out="'Accept' if key == 'agreement' else 'Save'" /></footer>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="verify_business">
+        <h2>Business details</h2>
+        <t t-set="v" t-value="lambda name, record: values.get(name) if values.get(name) is not None else (record or '')" />
+        <div class="osv-two">
+            <label>Legal name<input name="legal_name" class="form-control" required="1" maxlength="160" t-att-value="v('legal_name', check.legal_name)" /></label>
+            <label>Business type<select name="kind" class="form-select" required="1"><option value="">Choose</option><option t-foreach="types" t-as="k" t-att-value="k[0]" t-att-selected="k[0] == v('kind', check.kind) or None" t-out="k[1]" /></select></label>
+        </div>
+        <div t-if="check.in_india" class="osv-two">
+            <label>GSTIN<input name="gstin" class="form-control osv-up" maxlength="15" placeholder="33ABCDE1234F1Z5" t-att-value="v('gstin', check.gstin)" /></label>
+            <label>PAN<input name="pan" class="form-control osv-up" maxlength="10" required="1" placeholder="ABCDE1234F" t-att-value="v('pan', check.pan)" /></label>
+            <label class="osv-tick wide"><input type="checkbox" name="no_gst" value="1" class="form-check-input" t-att-checked="(values.get('no_gst') or check.no_gst) or None" /> We are not registered for GST</label>
+            <label>Udyam number <em>if you have one</em><input name="udyam" class="form-control osv-up" maxlength="19" placeholder="UDYAM-TN-02-0012345" t-att-value="v('udyam', check.udyam)" /></label>
+            <label>Size on the Udyam certificate<select name="size" class="form-select"><option value="">Not registered</option><option t-foreach="[('micro', 'Micro'), ('small', 'Small'), ('medium', 'Medium')]" t-as="k" t-att-value="k[0]" t-att-selected="k[0] == v('size', check.size) or None" t-out="k[1]" /></select></label>
+        </div>
+        <label t-else="">Company registration or tax number<input name="registration" class="form-control" maxlength="60" required="1" t-att-value="v('registration', company.os_registration)" /></label>
+        <h3>Address</h3>
+        <label>Street<input name="street" class="form-control" required="1" maxlength="200" t-att-value="v('street', company.street)" /></label>
+        <div class="osv-three">
+            <label>City<input name="city" class="form-control" required="1" maxlength="80" t-att-value="v('city', company.city)" /></label>
+            <label>State<select name="state_id" class="form-select"><option value="">Choose</option><option t-foreach="states" t-as="st" t-att-value="st.id" t-att-selected="str(st.id) == str(v('state_id', company.state_id.id)) or None" t-out="st.name" /></select></label>
+            <label>PIN or postcode<input name="zip" class="form-control" required="1" maxlength="12" t-att-value="v('zip', company.zip)" /></label>
+        </div>
+    </template>
+
+    <template id="verify_work">
+        <h2>What you do</h2>
+        <div class="osv-two">
+            <label class="osv-pick"><input type="checkbox" name="makes" value="1" data-shows="osv-makes" t-att-checked="company._os_does_make() or None" /><span><strong>Make parts to drawing</strong><small>You get jobs that fit the processes below</small></span></label>
+            <label class="osv-pick"><input type="checkbox" name="sells" value="1" data-shows="osv-sells" t-att-checked="company.os_is_seller or None" /><span><strong>Sell from a catalogue</strong><small>You list parts with price and stock</small></span></label>
+        </div>
+        <div id="osv-makes">
+            <h3>Processes in your shop</h3><p class="muted">Only what you run yourself. You get jobs for these.</p>
+            <div class="osv-groups"><fieldset t-foreach="groups" t-as="g"><legend t-out="g[0]" />
+                <label t-foreach="g[1]" t-as="p" class="osv-chip"><input type="checkbox" name="process" t-att-value="p.id" t-att-checked="p in company.os_process_ids or None" /><span t-out="p.name" /></label></fieldset></div>
+            <h3>Machines</h3>
+            <div class="osv-rows" data-rows="machine">
+                <div class="osv-row osv-head"><span>Machine</span><span>How many</span><span>Largest part</span><span>Best tolerance</span><span /></div>
+                <t t-foreach="list(company.os_machine_ids) + [None]" t-as="m"><div class="osv-row" data-row="1">
+                    <input name="m_name" class="form-control" maxlength="120" placeholder="Haas VF-2" aria-label="Machine" t-att-value="m and m.name" /><input name="m_count" type="number" min="1" class="form-control" aria-label="How many" t-att-value="m and m.count or 1" />
+                    <input name="m_size" class="form-control" maxlength="60" placeholder="760 x 400 x 500 mm" aria-label="Largest part" t-att-value="m and m.size or None" /><input name="m_tol" class="form-control" maxlength="60" placeholder="± 0.02 mm" aria-label="Best tolerance" t-att-value="m and m.tolerance or None" />
+                    <button type="button" class="osv-x" data-remove="1" aria-label="Remove"><t t-call="ordershed_app.icon" name="'x'" /></button></div></t>
+            </div>
+            <button type="button" class="btn btn-secondary" data-add="machine">Add a machine</button>
+            <label class="mt-3">Materials you work with<input name="materials" class="form-control" maxlength="300" placeholder="Al 6061, SS 304, EN8, Delrin" t-att-value="company.os_materials" /></label>
+        </div>
+        <div id="osv-sells">
+            <h3>What you sell</h3>
+            <div t-if="categories" class="osv-groups"><fieldset><label t-foreach="categories" t-as="c" class="osv-chip"><input type="checkbox" name="category" t-att-value="c.id" t-att-checked="c in company.os_category_ids or None" /><span t-out="c.name" /></label></fieldset></div>
+            <label>Brands you make or may sell<input name="brands" class="form-control" maxlength="300" t-att-value="company.os_brands" /></label>
+            <p class="muted">Add products, prices and stock under <a href="/my/catalogue">Catalogue and stock</a>.</p>
+        </div>
+    </template>
+
+    <template id="verify_bank">
+        <h2>Bank account for payouts</h2>
+        <p class="muted">It has to be in your business name. We call you to confirm it before the first payment, and again whenever it changes.</p>
+        <p t-if="bank">Now: <strong t-out="bank.holder_name" />, account ending <strong t-out="(bank.account_number or '')[-4:]" /> <span t-if="bank.allow_out_payment" class="osa-badge good">Confirmed</span></p>
+        <label>Account holder<input name="holder" class="form-control" required="1" maxlength="160" t-att-value="values.get('holder') or bank.holder_name or check.legal_name" /></label>
+        <div class="osv-two">
+            <label>Account number<input name="number" class="form-control" autocomplete="off" inputmode="text" maxlength="34" t-att-required="None if bank else '1'" t-att-placeholder="'Leave empty to keep it' if bank else None" /></label>
+            <label>Account number again<input name="again" class="form-control" autocomplete="off" maxlength="34" t-att-required="None if bank else '1'" /></label>
+            <label><t t-out="'IFSC' if check.in_india else 'SWIFT code'" /><input name="ifsc" class="form-control osv-up" required="1" maxlength="11" t-att-value="values.get('ifsc') or bank.bank_bic" /></label>
+        </div>
+    </template>
+
+    <template id="verify_documents">
+        <h2>Documents</h2>
+        <p class="muted">PDF or a clear photo, up to 10 MB each. Only our verification team sees them.</p>
+        <div t-foreach="doc_kinds" t-as="d" class="osv-doc" t-if="d[0] in need or d[0] in ('iso', 'other') or check.doc_ids.filtered(lambda x: x.kind == d[0])">
+            <t t-set="have" t-value="check.doc_ids.filtered(lambda x: x.kind == d[0])" />
+            <span><strong t-out="d[1]" /> <em t-if="d[0] not in need">optional</em><small t-foreach="have" t-as="f"><a t-attf-href="/my/supplier/doc/#{f.id}" target="_blank" t-out="f.name" /><t t-if="f.expires_on">, valid until <t t-out="f.expires_on.strftime('%d %b %Y')" /></t></small></span>
+            <label t-if="d[0] == 'iso'" class="osv-until">Valid until<input type="date" name="until_iso" class="form-control" /></label>
+            <label class="btn btn-secondary osv-file"><span t-out="'Replace' if have and d[0] not in ('iso', 'other') else 'Choose file'" /><input type="file" t-attf-name="doc_#{d[0]}" accept=".pdf,.jpg,.jpeg,.png" t-att-multiple="'1' if d[0] in ('iso', 'other') else None" /></label>
+        </div>
+    </template>
+
+    <template id="verify_agreement">
+        <h2>Agreement</h2>
+        <p t-if="check.agreed_on" class="alert alert-success">Accepted by <t t-out="check.agreed_by" /> on <t t-out="check.agreed_on.strftime('%d %b %Y')" />.</p>
+        <div class="osv-terms" tabindex="0">
+            <h3>Confidentiality</h3>
+            <p>Drawings, models, prices and anything else we share for a job are confidential. Use them only to quote and make that job. Don't show them to anyone outside your company unless we agree in writing. Don't make the parts for anyone else. Delete or return the files when we ask.</p>
+            <h3>Supply</h3>
+            <p>Make parts to the drawing and the order. Tell us early about any problem or delay. Send the certificates an order asks for; they must be true and belong to those parts. Don't pass work to another shop without our written consent. We inspect parts when they arrive, and parts that don't meet the drawing are repaired, remade or not paid for.</p>
+            <h3>Payment</h3>
+            <p>Each order shows its payment steps. We pay the bank account confirmed here, against your tax invoice.</p>
+            <p class="muted">Version <t t-out="terms" />. Between your company and NAutomation Labs Private Limited (OrderShed).</p>
+        </div>
+        <label class="osv-tick"><input type="checkbox" name="nda" value="1" required="1" class="form-check-input" /> We keep drawings and prices confidential</label>
+        <label class="osv-tick"><input type="checkbox" name="terms" value="1" required="1" class="form-check-input" /> We accept the supply and payment terms, and I may sign for the company</label>
+        <label>Your full name<input name="agreed_by" class="form-control" required="1" maxlength="120" autocomplete="name" t-att-value="values.get('agreed_by') or request.env.user.name" /></label>
+    </template>
+</odoo>

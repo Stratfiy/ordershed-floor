@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="process_1" model="os.process"><field name="name">CNC turning</field><field name="group">machining</field><field name="sequence">1</field></record>
+    <record id="process_2" model="os.process"><field name="name">CNC milling, 3 axis</field><field name="group">machining</field><field name="sequence">2</field></record>
+    <record id="process_3" model="os.process"><field name="name">CNC milling, 4 and 5 axis</field><field name="group">machining</field><field name="sequence">3</field></record>
+    <record id="process_4" model="os.process"><field name="name">Swiss turning</field><field name="group">machining</field><field name="sequence">4</field></record>
+    <record id="process_5" model="os.process"><field name="name">Grinding</field><field name="group">machining</field><field name="sequence">5</field></record>
+    <record id="process_6" model="os.process"><field name="name">Wire cut and EDM</field><field name="group">machining</field><field name="sequence">6</field></record>
+    <record id="process_7" model="os.process"><field name="name">Gear cutting</field><field name="group">machining</field><field name="sequence">7</field></record>
+    <record id="process_8" model="os.process"><field name="name">Drilling and boring</field><field name="group">machining</field><field name="sequence">8</field></record>
+    <record id="process_9" model="os.process"><field name="name">Laser cutting</field><field name="group">sheet</field><field name="sequence">9</field></record>
+    <record id="process_10" model="os.process"><field name="name">Sheet metal bending</field><field name="group">sheet</field><field name="sequence">10</field></record>
+    <record id="process_11" model="os.process"><field name="name">Welding and fabrication</field><field name="group">sheet</field><field name="sequence">11</field></record>
+    <record id="process_12" model="os.process"><field name="name">Punching and stamping</field><field name="group">sheet</field><field name="sequence">12</field></record>
+    <record id="process_13" model="os.process"><field name="name">Tube bending</field><field name="group">sheet</field><field name="sequence">13</field></record>
+    <record id="process_14" model="os.process"><field name="name">Injection moulding</field><field name="group">forming</field><field name="sequence">14</field></record>
+    <record id="process_15" model="os.process"><field name="name">Rubber moulding</field><field name="group">forming</field><field name="sequence">15</field></record>
+    <record id="process_16" model="os.process"><field name="name">Vacuum casting</field><field name="group">forming</field><field name="sequence">16</field></record>
+    <record id="process_17" model="os.process"><field name="name">Die casting</field><field name="group">forming</field><field name="sequence">17</field></record>
+    <record id="process_18" model="os.process"><field name="name">Investment and sand casting</field><field name="group">forming</field><field name="sequence">18</field></record>
+    <record id="process_19" model="os.process"><field name="name">Forging</field><field name="group">forming</field><field name="sequence">19</field></record>
+    <record id="process_20" model="os.process"><field name="name">Aluminium extrusion</field><field name="group">forming</field><field name="sequence">20</field></record>
+    <record id="process_21" model="os.process"><field name="name">3D printing, plastic</field><field name="group">additive</field><field name="sequence">21</field></record>
+    <record id="process_22" model="os.process"><field name="name">3D printing, metal</field><field name="group">additive</field><field name="sequence">22</field></record>
+    <record id="process_23" model="os.process"><field name="name">Composite and carbon fibre layup</field><field name="group">additive</field><field name="sequence">23</field></record>
+    <record id="process_24" model="os.process"><field name="name">Anodising</field><field name="group">finish</field><field name="sequence">24</field></record>
+    <record id="process_25" model="os.process"><field name="name">Plating</field><field name="group">finish</field><field name="sequence">25</field></record>
+    <record id="process_26" model="os.process"><field name="name">Powder coating and painting</field><field name="group">finish</field><field name="sequence">26</field></record>
+    <record id="process_27" model="os.process"><field name="name">Heat treatment</field><field name="group">finish</field><field name="sequence">27</field></record>
+    <record id="process_28" model="os.process"><field name="name">Polishing and blasting</field><field name="group">finish</field><field name="sequence">28</field></record>
+    <record id="process_29" model="os.process"><field name="name">Laser marking</field><field name="group">finish</field><field name="sequence">29</field></record>
+    <record id="process_30" model="os.process"><field name="name">PCB assembly</field><field name="group">electro</field><field name="sequence">30</field></record>
+    <record id="process_31" model="os.process"><field name="name">Cable and wire harness</field><field name="group">electro</field><field name="sequence">31</field></record>
+    <record id="seq_shipment" model="ir.sequence">
+        <field name="name">Shop shipment</field><field name="code">os.vendor.shipment</field><field name="prefix">SHP/%(year)s/</field><field name="padding">4</field><field name="company_id" eval="False" />
+    </record>
+</odoo>

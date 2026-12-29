@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="action_report_packing" model="ir.actions.report">
+        <field name="name">Shop packing list</field><field name="model">os.vendor.shipment</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_vendor.report_packing</field><field name="print_report_name">'Packing list %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_os_vendor_shipment" /><field name="binding_type">report</field>
+    </record>
+    <record id="action_report_labels" model="ir.actions.report">
+        <field name="name">Shop box labels</field><field name="model">os.vendor.shipment</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordershed_vendor.report_labels</field><field name="print_report_name">'Labels %s' % object.name.replace('/', '-')</field>
+        <field name="paperformat_id" ref="ordershed_docs.paper_label" /><field name="binding_model_id" ref="model_os_vendor_shipment" /><field name="binding_type">report</field>
+    </record>
+
+    <template id="report_packing">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="s"><t t-call="web.external_layout">
+            <t t-set="company" t-value="s.purchase_id.company_id" /><t t-set="to" t-value="s._ship_to()" /><t t-set="shop" t-value="s.supplier_id.commercial_partner_id" />
+            <div class="page osd"><t t-call="ordershed_docs.doc_style" />
+                <h1>Packing list</h1><div class="osd-no"><span t-out="s.name" /> · order <span t-out="s.purchase_id.name" /></div>
+                <table class="osd-facts"><tr>
+                    <td><span class="k">From</span><span t-out="shop.name" /><br /><span t-out="shop.city or ''" /></td>
+                    <td><span class="k">Ship to</span><span t-out="to.name" /><div t-out="to" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}" /></td>
+                    <td><span class="k">Boxes</span><span t-out="len(s.box_ids)" /></td>
+                    <td><span class="k">Total weight</span><span t-out="'%g kg' % s.weight if s.weight else '-'" /></td>
+                </tr></table>
+                <table class="osd-t"><thead><tr><th>Part</th><th class="r">Ordered</th><th class="r">In this shipment</th></tr></thead>
+                    <tbody><tr t-foreach="s.line_ids" t-as="l"><td t-out="l.line_id.name" /><td class="r" t-out="'%g' % l.line_id.product_qty" /><td class="r" t-out="'%g' % l.qty" /></tr></tbody></table>
+                <table class="osd-t" style="margin-top:14px"><thead><tr><th>Box</th><th>What is inside</th><th class="r">Pieces</th><th class="r">Kg</th><th class="r">L x W x H cm</th></tr></thead>
+                    <tbody><tr t-foreach="s.box_ids" t-as="b"><td t-out="b.number" /><td t-out="b.contents" /><td class="r" t-out="'%g' % b.qty if b.qty else ''" /><td class="r" t-out="'%g' % b.weight if b.weight else ''" />
+                        <td class="r" t-out="'%g x %g x %g' % (b.length, b.width, b.height) if b.length else ''" /></tr></tbody></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_labels">
+        <t t-call="web.html_container">
+            <div class="article osd" style="font-family: Figtree, Arial, sans-serif; color:#131416"><t t-call="ordershed_docs.doc_style" />
+                <t t-foreach="docs" t-as="s"><t t-set="to" t-value="s._ship_to()" />
+                    <div t-foreach="s.box_ids" t-as="b" style="page-break-after: always; page-break-inside: avoid;">
+                        <div style="font-size:8pt; color:#4a5a70; margin:2px 0">Ship to</div>
+                        <div style="font-size:12pt; font-weight:700" t-out="to.name" />
+                        <div style="font-size:9pt" t-out="to" t-options="{'widget': 'contact', 'fields': ['address', 'phone'], 'no_marker': True}" />
+                        <table class="osd-facts" style="margin-top:8px"><tr>
+                            <td><span class="k">Shipment</span><b t-out="s.name" /></td><td><span class="k">Order</span><b t-out="s.purchase_id.name" /></td>
+                        </tr><tr>
+                            <td><span class="k">Box</span><b><t t-out="b.number" /> of <t t-out="len(s.box_ids)" /></b></td><td><span class="k">Kg</span><b t-out="'%g' % b.weight if b.weight else '-'" /></td>
+                        </tr><tr><td colspan="2"><span class="k">Inside</span><span t-out="b.contents" /></td></tr></table>
+                        <div style="text-align:center; margin-top:8px"><img t-att-src="s._barcode(s._box_code(b))" style="width:100%; height:auto" /></div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

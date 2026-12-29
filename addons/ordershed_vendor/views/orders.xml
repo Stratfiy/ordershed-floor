@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="orders" name="Supplier: orders">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>Orders</h1></div><t t-call="ordershed_vendor.said" />
+            <div t-if="not orders" class="osa-card osa-blank"><t t-call="ordershed_app.icon" name="'inbox'" /><h2>No orders yet</h2><p>When a quote of yours is chosen, or a buyer orders from your catalogue, the order comes here.</p></div>
+            <div t-else="" class="osa-card">
+                <div class="osa-tools"><button type="button" data-tab="" aria-pressed="true">All</button><button type="button" data-tab="new" aria-pressed="false">New</button><button type="button" data-tab="busy" aria-pressed="false">In progress</button><button type="button" data-tab="done" aria-pressed="false">Finished</button>
+                    <input type="search" data-find="1" placeholder="Search" aria-label="Search orders" /></div>
+                <t t-call="ordershed_vendor.order_table" />
+                <p data-none="1" hidden="hidden" class="osa-empty pt-3">Nothing matches.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="order" name="Supplier: one order">
+        <t t-call="portal.portal_layout">
+            <t t-set="open" t-value="po._os_open_for_shop()" /><t t-set="ships" t-value="po.os_shipment_ids.filtered(lambda s: s.state != 'cancel')" />
+            <div class="osa-head"><h1>Order <t t-out="po.name" /></h1><div t-if="open and to_ship"><button type="button" class="btn btn-secondary" data-open="osv-update">Send an update</button><a t-attf-href="/my/supply/#{po.id}/ship" class="btn btn-primary">Create shipment</a></div></div>
+            <t t-call="ordershed_vendor.said" />
+            <div t-if="po.state == 'cancel'" class="alert alert-warning">This order was cancelled.</div>
+            <div t-elif="po.os_answer == 'declined'" class="alert alert-info">You declined this order.</div>
+            <t t-elif="po.os_answer == 'accepted'" t-call="ordershed_vendor.bar" />
+
+            <div t-if="po.os_answer == 'waiting' and po.state == 'purchase'" class="osa-card osv-form osv-answer">
+                <h2>Can you take this order?</h2>
+                <form t-attf-action="/my/supply/#{po.id}/answer" method="post" class="osv-inline"><t t-call="ordershed_vendor.csrf" />
+                    <label>We send the parts on<input type="date" name="promised" class="form-control" required="1" t-att-min="today" t-att-value="max(today, po.date_planned.date()) if po.date_planned else today" /></label><button name="answer" value="yes" class="btn btn-primary">Accept order</button></form>
+                <details><summary>We can't take it</summary><form t-attf-action="/my/supply/#{po.id}/answer" method="post" class="osv-inline"><t t-call="ordershed_vendor.csrf" />
+                    <label>Why?<input name="why" class="form-control" required="1" maxlength="300" placeholder="No capacity until March" /></label><button name="answer" value="no" class="btn btn-secondary">Decline</button></form></details>
+            </div>
+
+            <div class="osa-cols"><div>
+                <div class="osa-card"><div class="osa-card-head"><h2>What to make or send</h2><a t-if="job.drawing" t-attf-href="/my/jobs/#{job.id}/drawing">Download the drawing</a></div>
+                    <table class="osa-table"><thead><tr><th>Part</th><th class="num">Quantity</th><th class="num hide-s">Price</th><th class="num">Amount</th></tr></thead>
+                        <tbody><tr t-foreach="po.order_line.filtered(lambda l: not l.display_type)" t-as="l"><td><strong t-out="l.name" /><small t-if="l.product_qty != l._os_to_ship()"><t t-out="'%g' % (l.product_qty - l._os_to_ship())" /> packed or sent</small></td>
+                            <td class="num" t-out="'%g' % l.product_qty" /><td class="num hide-s" t-out="po.currency_id.format(l.price_unit)" /><td class="num" t-out="po.currency_id.format(l.price_subtotal)" /></tr></tbody></table>
+                    <p t-if="job and (job.material or job.tolerance or job.finish)" class="osa-empty pt-3"><t t-out="', '.join(filter(None, [job.material, job.tolerance, job.finish]))" /></p></div>
+
+                <div class="osa-card" id="files" t-if="po.os_answer == 'accepted'"><div class="osa-card-head"><h2>Certificates and photos</h2><button t-if="open" type="button" class="btn btn-secondary" data-open="osv-file">Add a file</button></div>
+                    <p t-if="missing" class="osa-empty"><t t-call="ordershed_app.icon" name="'alert'" /> Needed before you ship: <strong t-out="', '.join(missing)" /></p>
+                    <p t-elif="not po.os_file_ids" class="osa-empty">Add photos or certificates here.</p>
+                    <div t-foreach="po.os_file_ids" t-as="f" class="osa-row"><t t-call="ordershed_app.icon" name="'doc'" />
+                        <span><strong t-out="dict(kinds)[f.kind]" /><small><a t-attf-href="/my/supply/file/#{f.id}" target="_blank" t-out="f.name" /><t t-if="f.ref">, <t t-out="f.ref" /></t></small><small t-if="f.state == 'fix'" class="bad">Send again: <t t-out="f.note" /></small></span>
+                        <span t-att-class="'osa-badge flex-grow-0 ' + {'ok': 'good', 'fix': 'bad', 'sent': ''}[f.state]" t-out="{'ok': 'Accepted', 'fix': 'Send again', 'sent': 'Being checked'}[f.state]" />
+                        <form t-if="f.state != 'ok' and open" t-attf-action="/my/supply/file/#{f.id}/remove" method="post"><t t-call="ordershed_vendor.csrf" /><button class="osv-x" aria-label="Remove this file"><t t-call="ordershed_app.icon" name="'x'" /></button></form></div></div>
+
+                <div class="osa-card" t-if="ships"><div class="osa-card-head"><h2>Shipments</h2></div>
+                    <div t-foreach="ships" t-as="s" class="osa-row"><t t-call="ordershed_app.icon" name="'truck'" /><span><strong t-out="s.name" /><small><t t-out="len(s.box_ids)" /> box<t t-if="len(s.box_ids) != 1">es</t><t t-if="s.carrier">, <t t-out="s.carrier" /> <t t-out="s.tracking or s.vehicle" /></t></small></span>
+                        <span t-att-class="'osa-badge flex-grow-0 ' + {'packed': 'warn', 'sent': 'info', 'received': 'good'}[s.state]" t-out="{'packed': 'Packed', 'sent': 'On the way', 'received': 'Received'}[s.state]" /><a t-attf-href="/my/supply/shipment/#{s.id}" class="btn btn-secondary">Open</a></div></div>
+
+                <div class="osa-card osv-form" id="invoice" t-if="open"><h2>Your invoice</h2>
+                    <p t-foreach="bills" t-as="b"><strong t-out="b.ref or b.name" />, <t t-out="po.currency_id.format(b.amount_total)" /> <span t-attf-class="osa-badge #{'good' if b.state == 'posted' else ''}" t-out="'Accepted' if b.state == 'posted' else 'Being checked'" /></p>
+                    <form t-if="not bills" t-attf-action="/my/supply/#{po.id}/invoice" method="post" enctype="multipart/form-data"><t t-call="ordershed_vendor.csrf" />
+                        <div class="osv-three"><label>Invoice number<input name="number" class="form-control" required="1" maxlength="40" /></label><label>Date<input type="date" name="date" class="form-control" required="1" t-att-value="today" /></label><label>Total with GST<input type="number" step="0.01" min="0" name="total" class="form-control" required="1" /></label></div>
+                        <label class="btn btn-secondary osv-file"><span>Choose the invoice</span><input type="file" name="invoice_file" accept=".pdf,.jpg,.jpeg,.png" required="1" /></label> <button class="btn btn-primary">Send invoice</button></form></div>
+
+                <div class="osa-card" t-if="updates"><div class="osa-card-head"><h2>Updates</h2></div>
+                    <div t-foreach="updates" t-as="u" class="osa-row"><t t-call="ordershed_app.icon" name="'alert' if u.step == 'problem' else 'check'" /><span><strong t-out="dict(u._fields['step'].selection)[u.step]" /><small><t t-out="u.create_date.strftime('%d %b, %H:%M')" /><t t-if="u.expected">, new date <t t-out="u.expected.strftime('%d %b')" /></t></small><small t-if="u.note" t-out="u.note" /></span></div></div>
+            </div>
+            <aside class="osa-card osa-sum"><div class="osa-card-head"><h2>Payment</h2></div><div class="osa-body">
+                <div><span>Order</span><strong t-out="po.currency_id.format(po.amount_untaxed)" /></div><div><span>GST</span><strong t-out="po.currency_id.format(po.amount_tax)" /></div><div class="total"><span>Total</span><strong t-out="po.currency_id.format(po.amount_total)" /></div>
+                <ul t-if="pays"><li t-foreach="pays" t-as="p" class="osv-pay"><span><t t-out="p['what']" /><small t-out="p['text']" /><small t-if="p['utr']">UTR <t t-out="p['utr']" /></small></span><strong t-att-class="p['group']" t-out="p['money']" /></li></ul>
+                <div t-if="po.os_promised" class="total"><span>You promised</span><strong t-out="po.os_promised.strftime('%d %b %Y')" /></div></div></aside>
+            </div>
+
+            <dialog class="osa-dialog" id="osv-update" aria-label="Send an update" t-if="open"><form t-attf-action="/my/supply/#{po.id}/update" method="post"><t t-call="ordershed_vendor.csrf" />
+                <header><h2>Send an update</h2><button type="button" data-close="1" aria-label="Close"><t t-call="ordershed_app.icon" name="'x'" /></button></header>
+                <div class="osa-body"><fieldset class="osv-radio"><label t-foreach="stages + [('problem', 'There is a problem or delay')]" t-as="s"><input type="radio" name="step" t-att-value="s[0]" required="1" /><span t-out="s[1]" /></label></fieldset>
+                    <label class="form-label">Note <em>our team reads it</em><textarea name="note" rows="2" class="form-control" maxlength="1000" /></label><label class="form-label">New date, only if it changes<input type="date" name="expected" class="form-control" t-att-min="today" /></label></div>
+                <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Send</button></footer></form></dialog>
+            <dialog class="osa-dialog" id="osv-file" aria-label="Add a file" t-if="open"><form t-attf-action="/my/supply/#{po.id}/file" method="post" enctype="multipart/form-data"><t t-call="ordershed_vendor.csrf" />
+                <header><h2>Add a file</h2><button type="button" data-close="1" aria-label="Close"><t t-call="ordershed_app.icon" name="'x'" /></button></header>
+                <div class="osa-body"><label class="form-label">What is it?<select name="kind" class="form-control form-select" required="1"><option t-foreach="kinds" t-as="k" t-att-value="k[0]" t-out="k[1]" /></select></label>
+                    <label class="osa-drop"><t t-call="ordershed_app.icon" name="'up'" /><strong>Choose files or take a photo</strong><small>PDF, JPG or PNG, 10 MB each</small><input type="file" name="files" multiple="1" accept=".pdf,.jpg,.jpeg,.png" required="1" /></label>
+                    <label class="form-label">Heat, lot or report number <em>optional</em><input name="ref" class="form-control" maxlength="60" /></label></div>
+                <footer><button type="button" class="btn btn-secondary" data-close="1">Cancel</button><button class="btn btn-primary">Send</button></footer></form></dialog>
+        </t>
+    </template>
+
+    <template id="ship" name="Supplier: create shipment">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>New shipment for <t t-out="po.name" /></h1></div><t t-call="ordershed_vendor.said" />
+            <div t-if="error" class="alert alert-warning" role="alert" t-out="error" />
+            <div t-if="missing" class="alert alert-warning">Upload first: <strong t-out="', '.join(missing)" />. <a t-attf-href="/my/supply/#{po.id}#files">Add the files</a></div>
+            <form t-attf-action="/my/supply/#{po.id}/ship" method="post" class="osa-card osv-form"><t t-call="ordershed_vendor.csrf" />
+                <h2>How many are you sending?</h2>
+                <div t-foreach="lines" t-as="l" class="osv-qty"><span><strong t-out="l[0].name" /><small><t t-out="'%g' % l[1]" /> of <t t-out="'%g' % l[0].product_qty" /> still to send</small></span><input type="number" step="any" min="0" t-att-max="l[1]" t-attf-name="qty_#{l[0].id}" class="form-control" t-att-value="'%g' % l[1]" aria-label="Pieces" /></div>
+                <h2 class="mt-3">Boxes</h2>
+                <div class="osv-rows" data-rows="box">
+                    <div class="osv-row osv-box osv-head"><span>What is inside</span><span>Pieces</span><span>Kg</span><span>L cm</span><span>W cm</span><span>H cm</span><span /></div>
+                    <div class="osv-row osv-box" data-row="1"><input name="b_contents" class="form-control" maxlength="200" aria-label="What is inside" t-att-value="lines and lines[0][0].name.split(',')[0]" /><input name="b_qty" type="number" step="any" min="0" class="form-control" aria-label="Pieces" placeholder="Pieces" /><input name="b_weight" type="number" step="any" min="0" class="form-control" aria-label="Kg" placeholder="Kg" />
+                        <input name="b_l" type="number" step="any" min="0" class="form-control" aria-label="Length cm" placeholder="L" /><input name="b_w" type="number" step="any" min="0" class="form-control" aria-label="Width cm" placeholder="W" /><input name="b_h" type="number" step="any" min="0" class="form-control" aria-label="Height cm" placeholder="H" />
+                        <button type="button" class="osv-x" data-remove="1" aria-label="Remove this box"><t t-call="ordershed_app.icon" name="'x'" /></button></div>
+                </div>
+                <button type="button" class="btn btn-secondary" data-add="box">Add a box</button>
+                <footer><a t-attf-href="/my/supply/#{po.id}" class="btn btn-secondary">Cancel</a><button class="btn btn-primary">Create shipment</button></footer>
+            </form>
+        </t>
+    </template>
+
+    <template id="shipment" name="Supplier: one shipment">
+        <t t-call="portal.portal_layout">
+            <t t-set="to" t-value="s._ship_to()" />
+            <div class="osa-head"><h1>Shipment <t t-out="s.name" /></h1><div><a t-attf-href="/my/supply/shipment/#{s.id}/labels.pdf" target="_blank" class="btn btn-secondary">Print box labels</a><a t-attf-href="/my/supply/shipment/#{s.id}/packing.pdf" target="_blank" class="btn btn-secondary">Packing list</a></div></div>
+            <t t-call="ordershed_vendor.said" />
+            <div class="osa-cols"><div>
+                <form t-if="s.state == 'packed'" t-attf-action="/my/supply/shipment/#{s.id}" method="post" class="osa-card osv-form"><t t-call="ordershed_vendor.csrf" />
+                    <h2>When it leaves</h2>
+                    <div class="osv-two"><label>Transporter<input name="carrier" class="form-control" required="1" maxlength="80" placeholder="VRL, Blue Dart, own vehicle" /></label><label>Tracking or LR number<input name="tracking" class="form-control" maxlength="60" /></label>
+                        <label>Vehicle number <em>if by road</em><input name="vehicle" class="form-control osv-up" maxlength="20" /></label><label>E-way bill number <em>if needed</em><input name="eway" class="form-control" maxlength="20" inputmode="numeric" /></label>
+                        <label>Expected to arrive<input type="date" name="eta" class="form-control" /></label></div>
+                    <footer><button name="do" value="cancel" formnovalidate="1" class="btn btn-link">Cancel shipment</button><button name="do" value="send" class="btn btn-primary">Mark as sent</button></footer></form>
+                <div t-else="" class="osa-card osv-form"><h2 t-out="{'sent': 'On the way', 'received': 'Received by OrderShed', 'cancel': 'Cancelled'}[s.state]" />
+                    <p t-if="s.carrier"><t t-out="s.carrier" /> <t t-out="s.tracking or s.vehicle" /><t t-if="s.eta and s.state == 'sent'">, expected <t t-out="s.eta.strftime('%d %b')" /></t></p><p t-if="s.received_on">Received on <t t-out="s.received_on.strftime('%d %b %Y')" /></p>
+                    <a t-attf-href="/my/supply/#{po.id}">Back to order <t t-out="po.name" /></a></div>
+                <div class="osa-card"><div class="osa-card-head"><h2>Boxes</h2></div><table class="osa-table"><thead><tr><th>Box</th><th>Inside</th><th class="num">Pieces</th><th class="num">Kg</th></tr></thead><tbody><tr t-foreach="s.box_ids" t-as="b"><td t-out="b.number" /><td t-out="b.contents" /><td class="num" t-out="'%g' % b.qty if b.qty else ''" /><td class="num" t-out="'%g' % b.weight if b.weight else ''" /></tr></tbody></table></div>
+            </div><aside class="osa-card osa-sum"><div class="osa-card-head"><h2>Ship to</h2></div><div class="osa-body"><address class="mb-0"><strong t-out="to.name" /><br /><t t-out="to" t-options="{'widget': 'contact', 'fields': ['address', 'phone'], 'no_marker': True}" /></address></div></aside></div>
+        </t>
+    </template>
+
+    <template id="payouts" name="Supplier: payouts">
+        <t t-call="portal.portal_layout">
+            <div class="osa-head"><h1>Payouts</h1></div>
+            <div class="osa-kpis"><div class="osa-card"><span>Being paid</span><strong t-out="pay['sums']['due']" /></div><div class="osa-card"><span>Coming later</span><strong t-out="pay['sums']['later']" /></div><div class="osa-card"><span>Being checked</span><strong t-out="pay['sums']['check']" /></div><div class="osa-card"><span>Paid</span><strong t-out="pay['sums']['paid']" /></div></div>
+            <div t-if="not bank" class="alert alert-warning">Add your bank account so we can pay you. <a href="/my/supplier/verify/bank">Add it</a></div>
+            <p t-else="" class="muted">Paid to <t t-out="bank.holder_name" />, account ending <t t-out="(bank.account_number or '')[-4:]" />. <a href="/my/supplier/verify/bank">Change</a></p>
+            <div class="osa-card"><p t-if="not pay['rows']" class="osa-empty pt-3">Payments show here after your first order.</p>
+                <table t-else="" class="osa-table"><thead><tr><th>Order</th><th>For</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody>
+                    <tr t-foreach="pay['rows']" t-as="r"><td><a t-attf-href="/my/supply/#{r['po'].id}"><strong t-out="r['po'].name" /></a></td><td t-out="r['what']" />
+                        <td><span t-att-class="'osa-badge ' + {'paid': 'good', 'due': 'info', 'check': 'warn', 'later': ''}[r['group']]" t-out="{'paid': 'Paid', 'due': 'Being paid', 'check': 'Being checked', 'later': 'Later'}[r['group']]" /><small><t t-out="r['text']" /><t t-if="r['utr']">, UTR <t t-out="r['utr']" /></t><t t-if="r['payment']">, <a t-attf-href="/my/payouts/advice/#{r['payment'].id}.pdf" target="_blank">payment advice</a></t></small></td>
+                        <td class="num" t-out="r['money']" /></tr></tbody></table></div>
+        </t>
+    </template>
+
+    <template id="buyer_says" inherit_id="sale.sale_order_portal_template" name="Buyer: parts arrived">
+        <xpath expr="//div[hasclass('o_portal_sale_sidebar')]" position="before">
+            <t t-if="request.env['res.users']._os_vendor_on() and sale_order.state == 'sale' and not request.env.user._is_public()">
+                <t t-set="said" t-value="request.session.pop('os_vendor_said', None)" /><t t-call="ordershed_vendor.said" />
+                <t t-set="os_at" t-value="sale_order.sudo().os_path()['key']" />
+                <div t-if="os_at in ('shipped', 'delivered', 'invoiced', 'closed')" class="osa-card osv-form osv-says"><form t-if="os_at == 'shipped'" t-attf-action="/my/orders/#{sale_order.id}/says" method="post"><t t-call="ordershed_vendor.csrf" /><span>Did your parts arrive?</span> <button name="step" value="delivered" class="btn btn-primary">Yes, they arrived</button></form>
+                    <details><summary>Something is wrong</summary><form t-attf-action="/my/orders/#{sale_order.id}/says" method="post" class="osv-inline"><t t-call="ordershed_vendor.csrf" /><label>What is wrong?<input name="note" class="form-control" required="1" maxlength="1000" /></label><button name="step" value="problem_buyer" class="btn btn-secondary">Tell OrderShed</button></form></details></div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="job_gate" inherit_id="ordershed_supplier.portal_job" name="Supplier: agreement before drawings">
+        <xpath expr="//div[@id='os_portal_job']/h3" position="after">
+            <t t-if="request.env.user._os_vendor_app() and not job.is_sample"><t t-set="os_ck" t-value="company._os_check()" />
+                <div t-if="not company._os_verified() and not (os_ck.agreed_on and os_ck._section('business').state in ('sent', 'ok'))" class="alert alert-warning">Fill in your business details and accept the agreement to open the drawing and send a price. <a href="/my/supplier/verify">Continue</a></div>
+                <p t-if="job.need_material or job.need_report" class="muted">Send with the parts: <t t-out="' and '.join(filter(None, [job.need_material and 'material test certificate', job.need_report and 'inspection report']))" />.</p></t>
+        </xpath>
+    </template>
+</odoo>

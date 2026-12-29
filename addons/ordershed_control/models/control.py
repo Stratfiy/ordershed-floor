@@ -5,7 +5,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
-SWITCHES = {"bot_team": "floor_akbar.on", "bot_public": "floor_akbar.public", "bot_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on"}
+SWITCHES = {"bot_team": "floor_akbar.on", "bot_public": "floor_akbar.public", "bot_ai": "floor_akbar.ai", "buyer_app": "ordershed_app.on", "supplier_app": "ordershed_vendor.on"}
 
 
 def _running(env):
@@ -23,10 +23,13 @@ def _lists(env):
         "quoted": ("Quotes waiting for the buyer", "sale.order", [("state", "=", "sent")]),
         "running": ("Orders running", "sale.order", [("id", "in", _running(env))]),
         "buyer_problem": ("Problems reported by buyers", "os.order.update", [("step", "=", "problem_buyer"), ("create_date", ">", now - timedelta(days=30))]),
-        "new_shops": ("New suppliers to verify", "res.partner", [("os_supplier_type", "!=", False), ("os_trust", "in", (False, "new")), ("parent_id", "=", False)]),
+        "new_shops": ("Suppliers to verify", "os.vendor.check", [("state", "=", "submitted")]),
         "jobs_open": ("Jobs open for quotes", "os.supplier.job", [("state", "=", "open"), live]),
         "shop_quotes": ("Shop quotes to choose from", "os.supplier.quote", [("state", "=", "sent"), ("job_id.state", "=", "open"), live]),
         "questions": ("Shop questions to answer", "os.supplier.query", [("state", "=", "open")]),
+        "unanswered": ("Orders a shop has not accepted", "purchase.order", [("state", "=", "purchase"), ("os_answer", "in", ("waiting", "declined"))]),
+        "certificates": ("Certificates to check", "os.vendor.file", [("state", "=", "sent"), ("kind", "!=", "photo")]),
+        "on_the_way": ("Shipments on the way", "os.vendor.shipment", [("state", "=", "sent")]),
         "shop_problem": ("Problems reported by shops", "os.order.update", [("step", "=", "problem"), ("create_date", ">", now - timedelta(days=30))]),
         "payouts": ("Payouts that need a person", "os.payout.step", [("state", "in", ("hold", "failed"))]),
         "enquiries": ("Open enquiries", "crm.lead", [("probability", "<", 100)]),
@@ -46,6 +49,7 @@ class Control(models.TransientModel):
     bot_public = fields.Boolean("Decibyl for website visitors, buyers and suppliers")
     bot_ai = fields.Boolean("Decibyl uses the AI model")
     buyer_app = fields.Boolean("New buyer screens for every buyer")
+    supplier_app = fields.Boolean("Supplier app: sign-up, verification, orders, shipments")
     pilots = fields.Char("Buyers who see them first")
     prepaid = fields.Boolean("Buyers pay before work starts")
     outlook = fields.Char(compute="_compute_ready")
@@ -60,6 +64,9 @@ class Control(models.TransientModel):
     jobs_open = fields.Integer(compute="_compute_counts")
     shop_quotes = fields.Integer(compute="_compute_counts")
     questions = fields.Integer(compute="_compute_counts")
+    unanswered = fields.Integer(compute="_compute_counts")
+    certificates = fields.Integer(compute="_compute_counts")
+    on_the_way = fields.Integer(compute="_compute_counts")
     shop_problem = fields.Integer(compute="_compute_counts")
     payouts = fields.Integer(compute="_compute_counts")
     enquiries = fields.Integer(compute="_compute_counts")

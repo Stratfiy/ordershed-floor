@@ -51,6 +51,7 @@ const SVG =
 // [test on "xmlid name", icon, tint]; first match wins
 const RULES = [
     [/floor_today|\btoday\b/, "sun", "amber"],
+    [/ordershed_vendor/, "factory", "blue"],
     [/ordershed_control/, "gauge", "blue"],
     [/approval/, "check", "green"],
     [/akbar/, "decibyl", "blue"],

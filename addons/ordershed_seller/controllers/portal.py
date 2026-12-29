@@ -6,7 +6,7 @@ from odoo.http import request
 
 MAX_IMAGE = 5 * 1024 * 1024
 MAX_CSV = 2 * 1024 * 1024
-FIELDS = ("name", "part_number", "brand", "hsn", "description", "price", "moq", "lead_days", "stock_qty")
+FIELDS = ("name", "part_number", "brand", "hsn", "description", "price", "moq", "lead_days", "stock_qty", "min_stock")
 
 
 class SellerCatalogue(http.Controller):

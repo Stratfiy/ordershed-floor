@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="join" name="Supplier: join">
+        <t t-call="website.layout"><div class="container osv-join" id="os_join">
+            <h1>Sell on OrderShed</h1>
+            <p class="lead">Get jobs that fit your shop, set your own price, and follow every payment. Joining is free.</p>
+            <div t-if="error" class="alert alert-warning" role="alert" t-out="error" />
+            <form action="/suppliers/join/submit" method="post">
+                <t t-call="ordershed_vendor.csrf" />
+                <p class="d-none" aria-hidden="true"><input type="text" name="website_url" tabindex="-1" autocomplete="off" /></p>
+                <fieldset><legend>What do you do?</legend>
+                    <div class="osv-two">
+                        <label class="osv-pick"><input type="checkbox" name="makes" value="1" t-att-checked="values.get('makes') or None" /><span><strong>Make parts to drawing</strong><small>Machining, sheet metal, moulding, printing, finishing</small></span></label>
+                        <label class="osv-pick"><input type="checkbox" name="sells" value="1" t-att-checked="values.get('sells') or None" /><span><strong>Sell from stock</strong><small>Standard parts, materials and spares from a catalogue</small></span></label>
+                    </div></fieldset>
+                <div class="osv-two">
+                    <label>Company<input name="company" class="form-control" required="1" maxlength="120" autocomplete="organization" t-att-value="values.get('company')" /></label>
+                    <label>Your name<input name="name" class="form-control" required="1" maxlength="120" autocomplete="name" t-att-value="values.get('name')" /></label>
+                    <label>Work email<input name="email" type="email" class="form-control" required="1" maxlength="160" autocomplete="email" t-att-value="values.get('email')" /></label>
+                    <label>Phone<input name="phone" type="tel" class="form-control" required="1" maxlength="30" autocomplete="tel" t-att-value="values.get('phone')" /></label>
+                    <label>Country<select name="country_id" class="form-select"><option t-foreach="countries" t-as="c" t-att-value="c.id" t-att-selected="c.id == (values.get('country_id') or india) or None" t-out="c.name" /></select></label>
+                </div>
+                <button class="btn btn-primary btn-lg">Email me a code</button>
+                <p class="small text-muted">Already joined? <a href="/web/login?redirect=/my/supplier">Sign in</a>.</p>
+            </form>
+        </div></t>
+    </template>
+
+    <template id="join_code" name="Supplier: confirm email">
+        <t t-call="website.layout"><div class="container osv-join">
+            <h1>Check your email</h1>
+            <p class="lead">We sent a 6-digit code to <strong t-out="email" />.</p>
+            <div t-if="error" class="alert alert-warning" role="alert" t-out="error" /><div t-if="said" class="alert alert-success" role="status" t-out="said" />
+            <form action="/suppliers/join/code" method="post">
+                <t t-call="ordershed_vendor.csrf" />
+                <div class="osv-two">
+                    <label>Code<input name="code" class="form-control osv-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required="1" autofocus="1" /></label>
+                    <label>Choose a password<input name="password" type="password" class="form-control" minlength="8" required="1" autocomplete="new-password" /></label>
+                </div>
+                <button class="btn btn-primary btn-lg">Create my account</button>
+            </form>
+            <form action="/suppliers/join/code" method="post" class="mt-3"><t t-call="ordershed_vendor.csrf" /><button name="again" value="1" class="btn btn-link px-0">Send a new code</button> <a href="/suppliers/join" class="ms-3">Change the email</a></form>
+        </div></t>
+    </template>
+</odoo>
